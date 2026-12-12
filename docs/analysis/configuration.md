@@ -72,7 +72,7 @@ Sources: [v27.25.1 release](https://github.com/DS-Homebrew/TWiLightMenu/releases
 
 ## 4. Proposed libmacro configuration model
 
-Use a separate small text configuration, provisionally INI. A candidate location is `<resolved device>:/_nds/libmacro/settings.ini` (not a selected path). A single file with a global section and stable emulator IDs is initially simpler than many per-emulator files. Do not introduce per-game libmacro settings unless a concrete requirement emerges. Native per-game settings remain untouched. No parser dependency has been selected; evaluate a bounded parser that builds with devkitARM and BlocksDS. Example only:
+Use a separate small text configuration, provisionally INI. A candidate location is `<resolved device>:/_nds/libmacro/settings.ini` (not a selected path). Macro Mode and normal quit confirmation are device-wide preferences shared by all integrated emulators. The project owner explicitly rejected per-emulator overrides and per-emulator configuration UI for these two preferences during AP12 review. Use one optional global file, read by libmacro at startup; manual editing is sufficient. Native emulator settings remain independent. Native per-game settings remain untouched. No parser dependency has been selected; evaluate a bounded parser that builds with devkitARM and BlocksDS. Example only:
 
 ```ini
 [meta]
@@ -80,21 +80,18 @@ format_version=1
 
 [global]
 macro_mode=inherit
-
-[emulator.gimlids]
-macro_mode=inherit
+confirm_quit=on
 ```
 
-For macro mode, resolve an explicit emulator override (`on` or `off`), then an explicit global value, then a valid read-only launcher preference, then a built-in fallback (`off` proposed for normal dual-screen compatibility). `inherit` is absence of an override, not false. Other frontend settings do not implicitly come from TWiLight. Hotkeys remain undecided; do not assign a default chord in AP09. An explicit runtime change should affect the current session; persistence requires a deliberate user action and must distinguish requested preference from effective value. A temporary display override must not rewrite a native `ScreenSwap` / `MAIN_ON_BOTTOM` preference. A dedicated Macro device may need an explicit `on` setting if no launcher config is accessible. Record the source of the effective value for diagnostics.
+For macro mode, resolve an explicit global override (`on` or `off`), then a valid read-only launcher preference, then a built-in fallback (`off` proposed for normal dual-screen compatibility). `inherit` is absence of an override, not false. Quit confirmation resolves the global `confirm_quit` value (`on` or `off`), then the proposed built-in default `on`. TWiLight is not a source of quit-confirmation policy. Other frontend settings do not implicitly come from TWiLight. Hotkeys remain undecided; do not assign a default chord in AP09. Read both global preferences at startup; no emulator-specific setting or runtime configuration UI is required. Distinguish the requested preference from its effective value. A temporary display override must not rewrite a native `ScreenSwap` / `MAIN_ON_BOTTOM` preference. A dedicated Macro device may need an explicit `on` setting if no launcher config is accessible. Record the source of the effective value for diagnostics.
 
-| Emulator override | Global value | TWiLight value | Effective macro mode |
-| --- | --- | --- | --- |
-| on | off | 0 | on |
-| off | on | 1 | off |
-| inherit | on | 0 | on |
-| inherit | inherit | 1 | on |
-| inherit | inherit | 0 | off |
-| inherit | inherit | missing/invalid | off (proposed fallback) |
+| Global value | TWiLight value | Effective macro mode |
+| --- | --- | --- |
+| on | any | on |
+| off | any | off |
+| inherit or missing | 1 | on |
+| inherit or missing | 0 | off |
+| inherit or missing | missing/invalid | off (proposed fallback) |
 
 ### Loading and saving
 
@@ -105,10 +102,10 @@ Load native configuration through the original code, then resolve libmacro polic
 | ID | Requirement |
 | --- | --- |
 | CONFIG-001 | Keep native configuration and compatibility databases authoritative for emulator-specific settings. |
-| CONFIG-002 | Store libmacro-owned settings separately. |
+| CONFIG-002 | Store libmacro-owned settings separately; Macro Mode and quit confirmation are device-wide and require no per-emulator overrides or configuration UI. |
 | CONFIG-003 | Resolve overrides deterministically and distinguish inherit from explicit off. |
 | CONFIG-004 | Read the TWiLight macro preference without modifying launcher files. |
-| CONFIG-005 | Use stable emulator identifiers and version the libmacro schema. |
+| CONFIG-005 | Version the libmacro schema. |
 | CONFIG-006 | Validate inputs; tolerate missing or malformed configuration without crashing. |
 | CONFIG-007 | Preserve native settings, working directory and dirty-state semantics during temporary frontend overrides. |
 | CONFIG-008 | Make persistence explicit and avoid writes from IRQs or timing-critical paths. |
@@ -120,8 +117,8 @@ Load native configuration through the original code, then resolve libmacro polic
 - Compare pristine and modified emulator startup with existing native settings, including game-specific compatibility records and control profiles. Hash or back up test configuration files before and after read-only operations.
 - Exercise the resolution table, missing/malformed INIs, unknown versions and keys, explicit off, duplicate keys (policy to be decided), and separate SD/flashcard files. Check that the current working directory is unchanged.
 - Verify the launcher value against the actual DSi SD card and native launches; test without TWiLight, as well as dual-screen hardware. Verify filesystem mount names after native initialization in both SDK families.
-- Test explicit saves, read-only media, full media, interrupted writes using disposable copies, and recovery. Confirm temporary overrides do not leak into native autosaves.
-- Decide path, file layout, parser, schema, stable identifiers and default/fallback policy during AP12. Do not import minIni or another parser before licensing and toolchain review.
-- No hardware measurements or integration code yet. Per-game libmacro options and multi-device conflict policy beyond the proposed active-device rule remain open.
+- If library-owned settings writes are introduced later, test explicit saves, read-only media, full media, interrupted writes using disposable copies, and recovery. Manual configuration-file editing is sufficient initially. Confirm temporary overrides do not leak into native autosaves.
+- Decide path, file layout, parser, schema and default/fallback policy before implementation. Do not import minIni or another parser before licensing and toolchain review.
+- No hardware measurements or integration code yet. Multi-device conflict policy beyond the proposed active-device rule remains open. Test identical effective Macro Mode and quit-confirmation preferences across integrated emulators on the same device.
 
 Next: AP10 — Persistent data and save-state management.

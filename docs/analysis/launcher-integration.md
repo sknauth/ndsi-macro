@@ -105,19 +105,16 @@ The nds-bootstrap controls documentation also lists L+R+Down+B as a return-to-lo
 
 ### Configurable quit confirmation
 
-Quit confirmation must be configurable. The common policy applies to normal Quit to Launcher requests from the Quick Menu and shared hotkeys. Native quit paths should honor the same policy when integrated; avoid duplicate confirmation dialogs. Hardware emergency shutdown is outside this UI policy.
+Quit confirmation must be configurable globally for all integrated emulators. The owner clarified during AP12 review that there must be no per-emulator override or dedicated configuration UI for this preference. The common policy applies to normal Quit to Launcher requests from the Quick Menu and shared hotkeys. Native quit paths should honor the same policy when integrated; avoid duplicate confirmation dialogs. Hardware emergency shutdown is outside this UI policy.
 
 Proposed extension to the AP09 libmacro configuration (key names and default remain provisional):
 
 ```ini
 [global]
 confirm_quit=on
-
-[emulator.gimlids]
-confirm_quit=inherit
 ```
 
-The global value accepts `on` or `off`; an emulator override accepts `inherit`, `on` or `off`. An explicit emulator override wins over the global value. The proposed built-in default is `on`. TWiLight's Macro setting is not a source of quit-confirmation policy.
+The global value accepts `on` or `off` and is read from the optional shared libmacro configuration file at startup. Manual editing is sufficient; no per-emulator setting is required. The proposed built-in default is `on`. TWiLight's Macro setting is not a source of quit-confirmation policy.
 
 With confirmation enabled, show a cancellable confirmation on the active display before committing to shutdown. On cancellation, restore the previous pause, audio and input state. With confirmation disabled, proceed directly to the same coordinated shutdown sequence. Disabling confirmation must never bypass pending-write checks, native cleanup, or error reporting. Write failures remain a separate decision and must not silently cause exit. Keep native menus usable until their quit actions can be integrated safely.
 
@@ -135,7 +132,7 @@ With confirmation enabled, show a cancellable confirmation on the active display
 | LAUNCH-008 | Respect SDK/bootstub ownership and actual execution mode. |
 | LAUNCH-009 | Maintain Macro display and input policy through startup and exit. |
 | LAUNCH-010 | Validate return destination and failure cases on real hardware. |
-| LAUNCH-011 | Make normal quit confirmation configurable globally and per emulator; preserve safe shutdown regardless of confirmation policy. |
+| LAUNCH-011 | Make normal quit confirmation configurable globally through libmacro only, with no per-emulator overrides or configuration UI; preserve safe shutdown regardless of confirmation policy. |
 
 ## Test plan and open issues
 
@@ -146,6 +143,6 @@ With confirmation enabled, show a cancellable confirmation on the active display
 5. Test actual return destination and mode on DSi XL Macro, then on intact dual-screen hardware and flashcard/DS mode where available. Record whether the upper backlight remains off and whether the launcher restores the prior selection. Do not assume return-to-selection from a successful restart.
 6. Verify NesDS ARM7 reset path and safe replacement handshake, exact libnds runtime behavior for each selected toolchain, and compatibility of bootstub memory with native emulator allocations. Audit shutdown ordering and write error reporting before enabling shared quit hotkeys.
 
-7. Test confirmation enabled and disabled from the common menu and hotkey, cancellation, global inheritance and emulator overrides, repeated key presses, native dialog duplication, and write failures with confirmation disabled. Verify that both accepted paths perform the same cleanup.
+7. Test confirmation enabled and disabled from the common menu and hotkey, cancellation, consistent global policy across integrated emulators and missing configuration fallback, repeated key presses, native dialog duplication, and write failures with confirmation disabled. Verify that both accepted paths perform the same cleanup.
 
 Configurable quit confirmation is a user requirement. The proposed configuration keys, default, deployment names, launcher file, launch lifecycle and remaining requirements are provisional. No repository was modified; no code was copied into libmacro; no build or physical hardware test was performed.
