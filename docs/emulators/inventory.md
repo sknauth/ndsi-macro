@@ -31,5 +31,5 @@ Quit Application: LEFT SHOULDER + RIGHT SHOULDER + DPAD DOWN + BUTTON B
 | GameYob | Gameboy, Gamboy Color | unknown | excellent | none | settings menu: LEFT SHOULDER + RIGHT SHOULDER | yes, dedicated menu entry | menu entry to quit | |
 | S8DS | SG-1000, SG-3000, OMV, SG-100 II, MARK III, Master System, Master System 2, Game Gear, Mega Drive| v1.1.8 2026-07-30 | Good, dependens on emulated system | configurable | menu: LEFT SHOULDER + RIGHT SHOULDER | yes, settings: emulator at bottom screen, top screen power off | menu: quit emulator | |
 | nesDS | NES | v2.1 | Excellent | fully configurable | configurable | setting for bottom game screen | quit: L + R + D + B | |
-| NitroGrafix | v0.9.0 | Excellent | configurable | L + R, touch on bottom scrren shows settings menu | powersave + bottom screen | quit: menu entry | |
+| NitroGrafix | TurboGrafix / PC-Engine | v0.9.0 | Excellent | configurable | L + R, touch on bottom scrren shows settings menu | powersave + bottom screen | quit: menu entry | |
 | 
