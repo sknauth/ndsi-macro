@@ -16,6 +16,7 @@ The project is also a learning environment for embedded programming and AI-assis
 - Full single-screen usability, including virtual keyboards where applicable.
 - Seamless integration with TWiLight Menu++, including its Macro Mode setting as a default, direct content launch and return to the launcher where supported.
 - Continued support for standalone operation and normal dual-screen devices.
+- Device-wide Macro Mode and configurable quit confirmation, without emulator-specific overrides or dedicated settings menus for either preference.
 - Preserve native emulation performance and avoid unnecessary changes to emulation cores.
 - Develop a native KC85/3 and KC85/4 emulator (working name: `KC85DS`) using the shared frontend.
 
@@ -25,13 +26,24 @@ The project is also a learning environment for embedded programming and AI-assis
 | --- | --- | --- |
 | GimliDS | Commodore 64 | [wavemotion-dave/GimliDS](https://github.com/wavemotion-dave/GimliDS) |
 | StellaDS | Atari 2600 | [wavemotion-dave/StellaDS](https://github.com/wavemotion-dave/StellaDS) |
-| To be selected | TBD | A different upstream author is required |
+| GameYob | Game Boy / Game Boy Color | [Stewmath/GameYob](https://github.com/Stewmath/GameYob) |
+| S8DS | Sega 8-bit and other supported systems | [FluBBaOfWard/S8DS](https://github.com/FluBBaOfWard/S8DS) |
+| NesDS | NES / Famicom | [DS-Homebrew/NesDS](https://github.com/DS-Homebrew/NesDS) |
+| NitroGrafx | PC Engine / TurboGrafx-16 | [FluBBaOfWard/NitroGrafx](https://github.com/FluBBaOfWard/NitroGrafx) |
 
-The third reference implementation is intended to expose architectural differences early and prevent the library from becoming specific to a single author's codebase. The initial selection is not yet complete.
+These six references cover independently authored native architectures, devkitARM/libnds and BlocksDS/Wonderful. GimliDS is the first implementation target; the other references inform the design and subsequent portability work. See the [inventory](docs/emulators/inventory.md) for observations of installed binaries and the [pinned source baseline](docs/analysis/baseline.md) for the actual source revisions, build requirements and preliminary license findings. Tested binaries are not assumed to match those revisions.
+
+## Architecture direction
+
+Start with a working native Macro integration in GimliDS, then extract demonstrated common functionality into `libmacro`. Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing and native persistence. Emulator-specific adapters implement safe transitions and operations. A small common Quick Menu alongside native advanced menus is a proposed later step; no public library API or renderer has been selected.
+
+Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses the global libmacro preference or its built-in default; disabling confirmation never skips safe shutdown. Neither preference requires an emulator-local override or configuration UI. The file format, path, parser and built-in defaults remain proposals.
 
 ## Status
 
-Planning and discovery. No implementation or toolchain has been selected and validated yet. The initial task is to inventory candidate emulators and study their architecture, licensing and usability.
+The initial comparative static source analysis (AP01–AP12) is documented. The [common architecture proposal](docs/analysis/common-architecture.md) consolidates the findings and distinguishes agreed constraints from open design decisions. No validated build environment, baseline build, implementation or comparative hardware measurements have been established by the analysis. Licensing review and detailed UX design remain open.
+
+The next technical step is a reproducible, unmodified GimliDS build and a recorded DSi XL hardware baseline, before any emulator patches. Other reference emulators will likewise need unmodified baselines before their integration.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
 

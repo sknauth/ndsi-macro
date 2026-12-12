@@ -4,7 +4,7 @@
 
 This project is a learning environment for embedded development and AI-assisted software engineering. Favor understandable, verifiable changes over rapid feature generation. The project owner makes architectural decisions and performs hardware validation; AI agents assist with research, implementation, review and debugging.
 
-Read `README.md` and `ROADMAP.md` before starting work. Preserve agreed project goals and scope.
+Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/baseline.md` and `docs/analysis/common-architecture.md` and the relevant topic analysis for implementation tasks. Preserve agreed project goals and scope. Treat proposed interfaces and defaults as provisional, not approved by the mere existence of a committed analysis document.
 
 ## Workflow
 
@@ -22,16 +22,20 @@ Read `README.md` and `ROADMAP.md` before starting work. Preserve agreed project 
 - Preserve upstream-specific optimizations and keep changes to time-critical CPU, graphics and audio paths minimal.
 - Design for more than one upstream author. Validate abstractions against independently developed emulators.
 - Support Macro Mode and normal dual-screen operation. Keep standalone use possible.
-- Treat TWiLight Menu++ Macro Mode as a default, with read-only configuration access. Support explicit overrides and sensible fallback behavior; verify version-specific details.
+- Treat Macro Mode as a device-wide preference. Resolve an explicit global libmacro override first, then the read-only TWiLight Menu++ Macro preference, then a built-in fallback. Never write TWiLight settings. Verify version-specific details and actual mount paths.
+- Normal quit confirmation must be globally configurable independently of Macro Mode. Both preferences apply to all integrated emulators; do not introduce per-emulator overrides or dedicated configuration UI for them. Disabling quit confirmation must never skip safe shutdown, pending writes, cleanup or error handling. Configuration format, path, parser and default values remain provisional.
 - Do not impose a common save-state format on different emulators. Expose emulator-specific capabilities through appropriate interfaces.
-- Avoid speculative APIs and unnecessary abstraction. Extract shared functionality from demonstrated integration needs.
+- Avoid speculative APIs and unnecessary abstraction. Establish the native GimliDS Macro integration first, then extract demonstrated shared functionality. Keep emulator-specific adapters local to their emulator.
+- Preserve native ARM7 firmware, main loop, timing, input sampling, graphics and audio resource ownership. Do not assign new VRAM, DMA, timers, IRQs or FIFO channels without a verified resource audit. Separate LCD routing, engine/layer power and backlight policy.
+- Coordinate input suppression, display transitions, pause ownership and native audio state at safe execution boundaries. Preserve prior pause and mute states; avoid blocking UI or filesystem operations in IRQ or timing-critical paths.
+- Preserve native advanced menus and specialist controls. A shared Quick Menu is a later candidate, not a requirement for the first native Macro proof.
 - For KC85DS, maintain a separation between the emulated system and the native frontend. Consider existing components rather than automatically reimplementing them.
 
 ## Embedded development and verification
 
 - Prefer documented hardware and SDK interfaces; verify register use and timing assumptions.
 - Consider ARM9/ARM7 responsibilities, memory limits, VRAM, DMA, alignment and resource ownership where relevant.
-- Establish reproducible, unmodified upstream builds before patching reference emulators.
+- Establish reproducible, unmodified upstream builds before patching reference emulators. Start with GimliDS; record pinned source, SDK/compiler versions, image digest (when containerized), build command and artifact hash. Keep both devkitARM and BlocksDS families in scope without assuming binary or source portability.
 - Measure performance on real hardware before claiming full speed or no regressions. Record hardware, build revision, settings and measurement method.
 - Use host-side tests and emulator-based tests where useful, but do not treat them as substitutes for physical-device validation.
 - Check hotkey conflicts, input state transitions, touch routing, menu visibility, startup and return-to-launcher behavior where applicable.

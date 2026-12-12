@@ -2,42 +2,50 @@
 
 This roadmap is incremental and exploratory. Milestones describe intended outcomes, not delivery dates. Decisions may change when source analysis or hardware measurements provide new evidence.
 
-## M0 — Emulator inventory and baseline builds
+The initial static source analysis (AP01–AP12) is documented; build, hardware and implementation gates remain open. See the [baseline](docs/analysis/baseline.md) and [common architecture proposal](docs/analysis/common-architecture.md).
 
-- [ ] Prepare an inventory of candidate DS/DSi emulators, including hands-on usability observations.
-- [ ] Complete the initial reference selection: GimliDS, StellaDS and at least one emulator by a different author. ColecoDS is not part of the initial reference set.
-- [ ] Identify upstream repositories, exact revisions, licenses and build requirements.
-- [ ] Select and document a reproducible build environment; evaluate a containerized devkitARM setup against upstream requirements.
-- [ ] Build the reference emulators without modifications and establish hardware baselines.
+## M0 — Emulator inventory and baseline builds (current technical focus)
+
+- [x] Prepare an inventory of candidate DS/DSi emulators, including hands-on usability observations.
+- [x] Complete the initial reference selection: GimliDS, StellaDS, GameYob, S8DS, NesDS and NitroGrafx. ColecoDS is not part of the initial reference set.
+- [x] Identify upstream repositories, exact reference revisions, preliminary license evidence and build requirements (AP01–AP03). Full license and dependency review remains open.
+- [ ] Select and document a reproducible containerized devkitARM environment for GimliDS; record SDK/compiler versions, image digest, source revision, build command and artifact hash.
+- [ ] Build unmodified GimliDS and establish a real DSi XL hardware baseline.
+- [ ] Establish pinned unmodified builds and hardware baselines for the remaining references before modifying each of them, including the BlocksDS/Wonderful family.
 
 ## M1 — Comparative source and architecture analysis
 
-- [ ] Compare input handling, hotkeys, display routing, touch input, menu flow, configuration, file loading and launcher integration.
-- [ ] Identify graphics/audio ownership, timing-sensitive code and frontend integration boundaries.
-- [ ] Review licensing and upstream maintenance considerations.
-- [ ] Establish a common UX specification and identify candidate reusable code.
-- [ ] Investigate the TWiLight Menu++ Macro Mode setting, its location and semantics for relevant versions and storage devices.
-- [ ] Document findings before selecting a library API or upstream integration strategy.
+- [x] Compare input handling, hotkeys, display routing, touch input, menu flow, configuration, file loading and launcher integration.
+- [x] Identify graphics/audio ownership, timing-sensitive code and frontend integration boundaries.
+- [x] Document preliminary licensing findings (AP03); identify unresolved permissions.
+- [ ] Complete the license and dependency review required before combining or distributing code; evaluate upstream maintenance considerations.
+- [x] Identify candidate reusable concepts and code, including NDS_Shared, without importing code or assets.
+- [ ] Establish a common UX specification, including conflict-aware default hotkeys and renderer decisions as evidence becomes available.
+- [x] Identify TWiLight Menu++ v27.25.1 Macro Mode setting, source-level path and SD/flashcard selection semantics (AP09).
+- [ ] Verify actual filesystem accessibility and setting resolution on hardware.
+- [x] Document AP01–AP12 and consolidate the architecture proposal before selecting a library API or upstream integration strategy.
 
 ## M2 — Native Macro Mode in GimliDS
 
-- [ ] Provide usable single-screen gameplay, keyboard and menus on the lower display.
+- [ ] Provide usable single-screen gameplay, keyboard, native menus and file chooser on the lower display.
 - [ ] Define conflict-aware display/menu hotkeys and prevent unintended touch input.
-- [ ] Respect the TWiLight Menu++ Macro Mode setting as a default when available.
+- [ ] Respect the read-only TWiLight Menu++ Macro Mode preference with an optional device-wide override; no emulator-specific setting or dedicated configuration UI.
+- [ ] Integrate native pause/resume and device-wide configurable normal quit confirmation without bypassing pending writes or cleanup. Verify native exit/return where supported; full direct-content launcher integration remains M5.
 - [ ] Preserve standalone and dual-screen behavior; investigate safe upper-backlight control.
 - [ ] Verify on real hardware against the unmodified baseline.
 
 ## M3 — Shared native frontend library (libmacro)
 
-- [ ] Extract proven display-routing and input-handling functionality from the reference work.
+- [ ] Extract proven display, input, configuration and lifecycle functionality from the native GimliDS integration; avoid a speculative API.
 - [ ] Define a minimal interface between the library and each emulator.
-- [ ] Integrate with StellaDS and exercise the interface with the independently authored reference emulator early.
+- [ ] Integrate with StellaDS and exercise the interface with an independently authored reference emulator early (GameYob is proposed). Validate portability to BlocksDS before claiming SDK independence.
 - [ ] Keep time-critical rendering and audio paths native to each emulator unless measurements justify a change.
 
 ## M4 — Consistent in-game experience
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
-- [ ] Introduce shared configuration and menu components as justified by the reference implementations.
+- [ ] Extend shared configuration and introduce a small common Quick Menu alongside native advanced menus as justified by the reference implementations. Keep Macro Mode and quit confirmation centrally configured.
+- [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.
 
@@ -48,7 +56,7 @@ This roadmap is incremental and exploratory. Milestones describe intended outcom
 - [ ] Verify configuration precedence and fallback behavior when launched standalone.
 - [ ] Validate launch and return behavior on hardware, including applicable storage paths.
 
-Proposed precedence: explicit emulator override, TWiLight Menu++ default, library fallback. An unset override must be distinguishable from explicitly enabling or disabling Macro Mode. Final semantics depend on source analysis and testing. Reading the Macro Mode default is already part of M1–M2, not deferred until M5.
+Agreed configuration policy: explicit global libmacro Macro preference, then the read-only TWiLight Menu++ preference, then a built-in fallback. An unset override is distinct from explicit on/off. Quit confirmation is also global, independent of Macro Mode and TWiLight settings; disabling it must not bypass safe shutdown. Neither preference has per-emulator overrides or requires a configuration UI. File format, path, parser and default values remain provisional. Reading the Macro default and testing native exit are already part of M1–M2; full direct content launch remains M5. Use TWiLight extension-based launch configurations where supported, initially without launcher source patches.
 
 ## M6 — Validation and expansion
 
@@ -71,9 +79,12 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 
 ## Open decisions
 
-- Third reference emulator and final candidate inventory.
+- Future candidate selection beyond the six initial references.
 - Toolchain and pinned build environment.
 - Upstream integration strategy (forks, patches, submodules or another approach).
 - Project licensing, library API and exact hotkey mappings.
-- Configuration format, menu rendering and division of responsibilities.
+- Configuration path, format, parser, schema and built-in defaults (global scope is agreed).
+- Menu rendering, safe native lifecycle hooks, persistence error reporting and exact adapter boundaries.
+- Direct C64 disk autostart policy and verified launcher return behavior.
+- Quantitative hardware acceptance criteria, including timing and resource usage.
 - KC85 emulation components and accuracy/performance trade-offs.
