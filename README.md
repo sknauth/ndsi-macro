@@ -10,6 +10,10 @@ This project explores a shared native frontend library (working name: `libmacro`
 
 The project is also a learning environment for embedded programming and AI-assisted software development.
 
+## Learning experiments
+
+The [experiments](experiments/README.md) form an independent learning path from a first Nintendo DS homebrew program to a small emulator. Each planned experiment has its own build, a hands-on exercise and a hardware test, with single-screen Macro support wherever practical.
+
 ## Goals
 
 - Consistent controls, hotkeys and in-game menus across supported emulators.
