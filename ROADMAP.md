@@ -2,15 +2,15 @@
 
 This roadmap is incremental and exploratory. Milestones describe intended outcomes, not delivery dates. Decisions may change when source analysis or hardware measurements provide new evidence.
 
-The initial static source analysis (AP01–AP12) is documented; build, hardware and implementation gates remain open. See the [baseline](docs/analysis/baseline.md) and [common architecture proposal](docs/analysis/common-architecture.md).
+The initial static source analysis (AP01–AP12) is documented. The GimliDS baseline is established and M2a passed its DSi XL Macro regression tests. Broader hardware validation remains open. See the [baseline](docs/analysis/baseline.md) and [common architecture proposal](docs/analysis/common-architecture.md).
 
-## M0 — Emulator inventory and baseline builds (current technical focus)
+## M0 — Emulator inventory and baseline builds
 
 - [x] Prepare an inventory of candidate DS/DSi emulators, including hands-on usability observations.
 - [x] Complete the initial reference selection: GimliDS, StellaDS, GameYob, S8DS, NesDS and NitroGrafx. ColecoDS is not part of the initial reference set.
 - [x] Identify upstream repositories, exact reference revisions, preliminary license evidence and build requirements (AP01–AP03). Full license and dependency review remains open.
-- [ ] Select and document a reproducible containerized devkitARM environment for GimliDS; record SDK/compiler versions, image digest, source revision, build command and artifact hash.
-- [ ] Build unmodified GimliDS and establish a real DSi XL hardware baseline.
+- [x] Establish the pinned GimliDS build environment and record the image digest, packages, source revision, build command and artifact hash. See the [GimliDS baseline](docs/emulators/gimlids.md).
+- [x] Build unmodified GimliDS and establish an initial functional DSi XL Macro hardware baseline.
 - [ ] Establish pinned unmodified builds and hardware baselines for the remaining references before modifying each of them, including the BlocksDS/Wonderful family.
 
 ## M1 — Comparative source and architecture analysis
@@ -27,12 +27,22 @@ The initial static source analysis (AP01–AP12) is documented; build, hardware 
 
 ## M2 — Native Macro Mode in GimliDS
 
-- [ ] Provide usable single-screen gameplay, keyboard, native menus and file chooser on the lower display.
-- [ ] Define conflict-aware display/menu hotkeys and prevent unintended touch input.
-- [ ] Respect the read-only TWiLight Menu++ Macro Mode preference with an optional device-wide override; no emulator-specific setting or dedicated configuration UI.
-- [ ] Integrate native pause/resume and device-wide configurable normal quit confirmation without bypassing pending writes or cleanup. Verify native exit/return where supported; full direct-content launcher integration remains M5.
-- [ ] Preserve standalone and dual-screen behavior; investigate safe upper-backlight control.
-- [ ] Verify on real hardware against the unmodified baseline.
+### M2a — Native Macro proof (complete)
+
+- [x] Implement lower-screen gameplay, keyboard, native menus and file chooser. Add a provisional display hotkey and filter input across view changes.
+- [x] Resolve the device-wide Macro preference at startup from the optional global override, read-only TWiLight settings and built-in fallback.
+- [x] Pass the nine revision 2 hardware regression tests on DSi XL Macro. The project owner also confirmed **EXIT MENU** and return to TWiLight Menu++ via **QUIT GIMLIDS** in the initial run. See the [M2a hardware report](docs/emulators/gimlids-m2.md).
+
+### Outstanding validation
+
+- [ ] Verify normal dual-screen operation and native LCD Swap on intact hardware.
+- [ ] Check upper-backlight behavior, lid sleep and wake, and launcher handoff in other supported environments.
+- [ ] Verify standalone startup, SD and flashcard selection, and preference resolution and fallback on device.
+- [ ] Complete the matched baseline comparison for pacing, responsiveness and SID audio, and record outstanding media and error-path checks.
+
+### M2b — Quit lifecycle (pending)
+
+- [ ] Integrate device-wide configurable normal quit confirmation with native pause and resume. Preserve pending writes, cleanup and error handling on both confirmation paths. Full direct-content launcher integration remains M5.
 
 ## M3 — Shared native frontend library (libmacro)
 

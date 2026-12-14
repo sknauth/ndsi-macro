@@ -45,9 +45,7 @@ Macro Mode and normal quit confirmation are device-wide preferences for all inte
 
 ## Status
 
-The initial comparative static source analysis (AP01–AP12) is documented. The [common architecture proposal](docs/analysis/common-architecture.md) consolidates the findings and distinguishes agreed constraints from open design decisions. No validated build environment, baseline build, implementation or comparative hardware measurements have been established by the analysis. Licensing review and detailed UX design remain open.
-
-The next technical step is a reproducible, unmodified GimliDS build and a recorded DSi XL hardware baseline, before any emulator patches. Other reference emulators will likewise need unmodified baselines before their integration.
+The initial comparative static source analysis (AP01–AP12) is documented in the [common architecture proposal](docs/analysis/common-architecture.md). GimliDS has a pinned [unmodified build and DSi XL Macro baseline](docs/emulators/gimlids.md). The [native Macro Mode proof (M2a)](docs/emulators/gimlids-m2.md) is complete. The project owner reported nine of nine revision 2 regression tests passed on DSi XL Macro and confirmed return to TWiLight Menu++ in the initial run. The roadmap tracks the remaining hardware coverage and the pending M2b quit lifecycle work.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
 
