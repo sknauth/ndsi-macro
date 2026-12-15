@@ -43,9 +43,13 @@ Start with a working native Macro integration in GimliDS, then extract demonstra
 
 Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses the global libmacro preference or its built-in default; disabling confirmation never skips safe shutdown. Neither preference requires an emulator-local override or configuration UI. The file format, path, parser and built-in defaults remain proposals.
 
+Each emulator fork keeps an upstream-only default branch. The project keeps its integration work on separate branches and uses version-controlled regression tests to check updates. See the [integration and verification workflow](docs/emulators/integration-workflow.md) for branch policy and reproducible build and test commands.
+
 ## Status
 
 The initial comparative static source analysis (AP01–AP12) is documented in the [common architecture proposal](docs/analysis/common-architecture.md). GimliDS has a pinned [unmodified build and DSi XL Macro baseline](docs/emulators/gimlids.md). The [native Macro Mode proof (M2a)](docs/emulators/gimlids-m2.md) is complete. The project owner reported nine of nine revision 2 regression tests passed on DSi XL Macro and confirmed return to TWiLight Menu++ in the initial run. The roadmap tracks the remaining hardware coverage and the pending M2b quit lifecycle work.
+
+Run the [M2a host regression suite](docs/emulators/gimlids-m2.md#host-regression-tests) with `python3 tests/gimlids-m2a/run.py ../GimliDS` from a workspace with sibling checkouts.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
 

@@ -32,6 +32,7 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Implement lower-screen gameplay, keyboard, native menus and file chooser. Add a provisional display hotkey and filter input across view changes.
 - [x] Resolve the device-wide Macro preference at startup from the optional global override, read-only TWiLight settings and built-in fallback.
 - [x] Pass the nine revision 2 hardware regression tests on DSi XL Macro. The project owner also confirmed **EXIT MENU** and return to TWiLight Menu++ via **QUIT GIMLIDS** in the initial run. See the [M2a hardware report](docs/emulators/gimlids-m2.md).
+- [x] Preserve and rerun the 17 configuration cases and five input sequences as [version-controlled host tests](docs/emulators/gimlids-m2.md#host-regression-tests). Document the [upstream integration workflow](docs/emulators/integration-workflow.md).
 
 ### Outstanding validation
 
@@ -72,7 +73,7 @@ Agreed configuration policy: explicit global libmacro Macro preference, then the
 
 - [ ] Verify portability across the initial reference emulators and evaluate additional candidates.
 - [ ] Document integration, performance, limitations and regression tests.
-- [ ] Evaluate upstream contributions and a sustainable maintenance strategy.
+- [ ] Revisit upstream contributions where useful. Submitting or landing changes upstream remains optional.
 
 ## M7 — KC85DS (independent emulator development)
 
@@ -91,7 +92,7 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 
 - Future candidate selection beyond the six initial references.
 - Toolchain and pinned build environment.
-- Upstream integration strategy (forks, patches, submodules or another approach).
+- How to pin and consume the future shared library across emulator builds.
 - Project licensing, library API and exact hotkey mappings.
 - Configuration path, format, parser, schema and built-in defaults (global scope is agreed).
 - Menu rendering, safe native lifecycle hooks, persistence error reporting and exact adapter boundaries.

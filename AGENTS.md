@@ -20,6 +20,7 @@ Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/b
 
 - Aim for a shared native frontend library (`libmacro`), not a full replacement for existing emulation cores.
 - Preserve upstream-specific optimizations and keep changes to time-critical CPU, graphics and audio paths minimal.
+- Put new behavior in focused modules. Connect them through narrow emulator-specific integration points, and keep emulator-specific adapters in their forks.
 - Design for more than one upstream author. Validate abstractions against independently developed emulators.
 - Support Macro Mode and normal dual-screen operation. Keep standalone use possible.
 - Treat Macro Mode as a device-wide preference. Resolve an explicit global libmacro override first, then the read-only TWiLight Menu++ Macro preference, then a built-in fallback. Never write TWiLight settings. Verify version-specific details and actual mount paths.
@@ -38,6 +39,8 @@ Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/b
 - Establish reproducible, unmodified upstream builds before patching reference emulators. Start with GimliDS; record pinned source, SDK/compiler versions, image digest (when containerized), build command and artifact hash. Keep both devkitARM and BlocksDS families in scope without assuming binary or source portability.
 - Measure performance on real hardware before claiming full speed or no regressions. Record hardware, build revision, settings and measurement method.
 - Use host-side tests and emulator-based tests where useful, but do not treat them as substitutes for physical-device validation.
+- Keep automated regression tests and their runners in version control. Exercise production code where practical and stub hardware or filesystem boundaries as needed. Record the command, source revision, environment and results.
+- Make host tests and native builds runnable non-interactively from clean checkouts for future GitHub Actions use. Keep the host suite independent of the console SDK where practical, and pin native build tools and dependencies. See [integration and verification](docs/emulators/integration-workflow.md).
 - Check hotkey conflicts, input state transitions, touch routing, menu visibility, startup and return-to-launcher behavior where applicable.
 - Report exactly what was built, tested or not tested. Never fabricate results.
 
@@ -45,7 +48,9 @@ Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/b
 
 - Record source URLs, upstream revisions and license terms before importing code.
 - Verify compatibility before combining or redistributing code. Preserve copyright and license notices.
-- Keep changes suitable for upstream review where feasible, and distinguish local integration from upstream fixes.
+- Keep each emulator fork's default branch (`main` or `master`) an upstream-only mirror. Synchronize it by fast-forwarding to the upstream default branch.
+- Bring upstream updates into project work on dedicated integration branches. Preserve published history through merges. Keep validated commits and their build records available.
+- Keep changes suitable for upstream review where feasible, and distinguish local integration from upstream fixes. Upstream submissions are optional and require the project owner's approval.
 - Do not commit proprietary ROMs, firmware, BIOS dumps, credentials or other material without appropriate redistribution rights.
 
 ## Documentation

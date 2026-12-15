@@ -43,9 +43,24 @@ The clean sequential build used the root Makefile with the [pinned legacy Docker
 - Both CPU targets compiled and the NDS image was packaged. The only build warning was the LTO wrapper's serial compilation notice.
 - The packed ARM7 payload matched the baseline byte-for-byte. The updated ARM9 payload is 847,784 bytes.
 - Five simulated host input sequences passed for the shortcut filter, including repeated START taps with L held, releasing L before START, extra buttons, touch and normal START. This check supplied input snapshots directly.
-- In the initial build, seventeen host cases passed for override precedence, inheritance, default values, malformed and duplicate settings, unsupported schemas, line bounds and read-only file access. This check supplied files in memory and did not exercise the console's FAT mounts.
+- In the initial build, seventeen host cases passed for override precedence, inheritance, default values, malformed and duplicate settings, unsupported schemas, line bounds and read-only file access. This check supplied temporary file fixtures and did not exercise the console's FAT mounts.
 
-## Regression procedure
+## Host regression tests
+
+The original 17 configuration cases and five input sequences are preserved in [`tests/gimlids-m2a`](../../tests/gimlids-m2a). Run them on Linux with Python 3 and a C++17 compiler using a linker that supports `--wrap` (such as GNU ld). The runner defaults to `c++`. Set `CXX` to select another compiler executable.
+
+From the project checkout, use the GimliDS revision shown below to reproduce the M2a result. Pass the path to any candidate GimliDS checkout to run against its current source during integration review.
+
+```bash
+git -C ../GimliDS rev-parse HEAD  # Expected for M2a: 722699beebf1c42698558d5abe863287807d4e66
+python3 tests/gimlids-m2a/run.py ../GimliDS
+```
+
+The configuration tests compile `MacroMode.cpp` and call `LoadMacroMode()`. They intercept `fopen` to supply temporary fixtures, require the production paths to be opened for reading, and check when TWiLight settings are consulted. The input harness compiles the shortcut filter extracted directly from `C64Display::PollKeyboard` in `Display.cpp`. It supplies held and newly pressed buttons, and simulates previously blocked buttons for the menu-return sequence. If an upstream merge moves the extraction boundaries, the runner fails and the harness needs review. The suite covers preference parsing and dispatch policy. FAT mount selection, the DS key scan, C64 keyboard matrix, LCD routing and actual menu transitions still require device verification.
+
+On 2026-12-15, the persisted suite passed **17 of 17 configuration cases** and **5 of 5 input sequences** against M2a revision `722699beebf1c42698558d5abe863287807d4e66` on Linux with GCC 14.2.0 and Python 3.13.5. The existing revision 2 NDS matched the SHA-256 recorded above. The nine hardware passes remain the project owner's earlier validation.
+
+## Hardware regression procedure
 
 Use this procedure to repeat the checks. The revision 2 result above records the reported test count and outcome.
 
