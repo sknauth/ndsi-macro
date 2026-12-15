@@ -35,7 +35,16 @@ int main()
     const char *off = "[SRLOADER]\nMACRO_MODE=0\n";
     const std::string longLauncher = "[SRLOADER]\nOTHER=" + std::string(512, 'x') + "\nMACRO_MODE=1\n";
     const std::string longRepeat = "[SRLOADER]\nMACRO_MODE=1\nMACRO_MODE=0" + std::string(512, ' ') + "\n";
-    const struct { const char *global; const char *launcher; bool macro; unsigned reads; } cases[] = {
+#ifdef GIMLIDS_M2B
+    const std::string longQuit = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on" + std::string(512, ' ') + "\n";
+#endif
+    const struct {
+        const char *global;
+        const char *launcher;
+        bool macro;
+        unsigned reads;
+        bool quit = false;
+    } cases[] = {
         {nullptr, nullptr, false, 1},
         {nullptr, on, true, 1},
         {nullptr, off, false, 1},
@@ -53,6 +62,18 @@ int main()
         {"[meta]\nformat_version=1\nformat_version=1\n[global]\nmacro_mode=off\n", on, true, 1},
         {"[meta]\nformat_version=1\n[global]\nmacro_mode=off\nmacro_mode=off\n", on, true, 1},
         {"[meta]\nformat_version=1\n[global]\nmacro_mode=garbage\nconfirm_quit=off\n", on, true, 1},
+#ifdef GIMLIDS_M2B
+        {"[meta]\nformat_version=1\n[global]\nmacro_mode=off\nconfirm_quit=on\n", on, false, 0, true},
+        {"[meta]\nformat_version=1\n[global]\nmacro_mode=on\nconfirm_quit=off\n", off, true, 0},
+        {"[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n", on, true, 1, true},
+        {nullptr, "[SRLOADER]\nMACRO_MODE=1\nconfirm_quit=on\n", true, 1},
+        {"[meta]\nformat_version=1\n[global]\nconfirm_quit=inherit\n", on, true, 1},
+        {"[meta]\nformat_version=1\n[global]\nconfirm_quit=on\nconfirm_quit=on\n", off, false, 1},
+        {"[meta]\nformat_version=2\n[global]\nconfirm_quit=on\n", off, false, 1},
+        {"[meta]\nformat_version=1\n[other]\nconfirm_quit=on\n", off, false, 1},
+        {longQuit.c_str(), off, false, 1},
+        {"\xef\xbb\xbf[meta]\r\nformat_version=1\r\n[global]\r\n  confirm_quit = on ; comment\r\n", nullptr, false, 1, true},
+#endif
     };
 
     std::size_t caseNumber = 0;
@@ -62,7 +83,15 @@ int main()
         launcherIni = test.launcher;
         launcherReads = 0;
         LoadMacroMode();
-        if (macroMode != test.macro || launcherReads != test.reads) {
+        bool matches = macroMode == test.macro && launcherReads == test.reads;
+#ifdef GIMLIDS_M2B
+        if (confirmQuit != test.quit) {
+            std::fprintf(stderr, "Configuration case %zu expected confirm_quit=%d, got %d.\n",
+                         caseNumber, test.quit, confirmQuit);
+            matches = false;
+        }
+#endif
+        if (!matches) {
             std::fprintf(stderr,
                          "Configuration case %zu failed. Expected Macro Mode %d and %u launcher reads, got %d and %u.\n",
                          caseNumber, test.macro, test.reads, macroMode, launcherReads);

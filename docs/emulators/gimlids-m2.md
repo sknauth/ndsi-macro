@@ -79,4 +79,4 @@ Use this procedure to repeat the checks. The revision 2 result above records the
 - Compare pacing, responsiveness and SID audio with the unmodified baseline under matched conditions. Record detailed media and BIOS error-path checks where results are still outstanding.
 - Verify native launcher handoff in other supported launch environments. The initial DSi XL Macro return to TWiLight Menu++ is recorded above.
 
-Global quit confirmation and checked shutdown writes are deferred to M2b.
+See [M2b](gimlids-m2b.md) for global quit confirmation, the native quit shortcut and checked shutdown writes.

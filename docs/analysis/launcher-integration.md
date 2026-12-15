@@ -114,7 +114,7 @@ Proposed extension to the AP09 libmacro configuration (key names and default rem
 confirm_quit=on
 ```
 
-The global value accepts `on` or `off` and is read from the optional shared libmacro configuration file at startup. Manual editing is sufficient; no per-emulator setting is required. The proposed built-in default is `on`. TWiLight's Macro setting is not a source of quit-confirmation policy.
+The global value accepts `on` or `off` and is read from the optional shared libmacro configuration file at startup. The agreed built-in default is `off`. Edit the shared file manually. Quit confirmation is independent of TWiLight's Macro setting. See [GimliDS M2b](../emulators/gimlids-m2b.md) for implementation and verification.
 
 With confirmation enabled, show a cancellable confirmation on the active display before committing to shutdown. On cancellation, restore the previous pause, audio and input state. With confirmation disabled, proceed directly to the same coordinated shutdown sequence. Disabling confirmation must never bypass pending-write checks, native cleanup, or error reporting. Write failures remain a separate decision and must not silently cause exit. Keep native menus usable until their quit actions can be integrated safely.
 
@@ -145,4 +145,4 @@ With confirmation enabled, show a cancellable confirmation on the active display
 
 7. Test confirmation enabled and disabled from the common menu and hotkey, cancellation, consistent global policy across integrated emulators and missing configuration fallback, repeated key presses, native dialog duplication, and write failures with confirmation disabled. Verify that both accepted paths perform the same cleanup.
 
-Configurable quit confirmation is a user requirement. The proposed configuration keys, default, deployment names, launcher file, launch lifecycle and remaining requirements are provisional. No repository was modified; no code was copied into libmacro; no build or physical hardware test was performed.
+This analysis predates implementation. The agreed configuration and quit path are recorded in [GimliDS M2b](../emulators/gimlids-m2b.md). Direct-content launch and launcher handoff beyond the environments documented in the milestone reports remain open.

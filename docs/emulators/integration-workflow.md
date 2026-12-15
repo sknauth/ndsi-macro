@@ -14,7 +14,7 @@ Run the current regression tests against the integration checkout, build with th
 
 GimliDS provides two commands that can be used as separate future GitHub Actions jobs.
 
-- **Host regression suite.** Check out the project and the selected GimliDS revision into sibling directories, then run `python3 tests/gimlids-m2a/run.py ../GimliDS` from the project checkout. The runner reports failures through its exit status and builds in a temporary directory. See the [dependencies and coverage](gimlids-m2.md#host-regression-tests).
+- **Host regression suite.** Check out the project and the selected GimliDS revision into sibling directories, then run `python3 tests/gimlids-m2b/run.py ../GimliDS` from the project checkout. This runs the M2a tests and the M2b quit cases. Use `tests/gimlids-m2a/run.py` for the validated M2a revision. Both runners report failures through their exit status and build in a temporary directory. See the [M2b dependencies and coverage](gimlids-m2b.md#host-regression-tests).
 - **Native build.** Check out the selected GimliDS revision in an isolated build directory and run the [pinned legacy Docker build](gimlids.md#legacy-build-and-repeatability). The upstream Makefile overwrites `GimliDS.nds` in that directory. A future job can retain the NDS, build log and SHA-256 as artifacts. Other emulators need their own pinned toolchains and existing native build entry points.
 
 Keep physical-device results tied to the build revision and artifact hash. The [M2a hardware procedure](gimlids-m2.md#hardware-regression-procedure) covers device behavior such as LCD routing, touch, FAT volume selection and launcher handoff.

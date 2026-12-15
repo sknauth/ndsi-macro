@@ -41,14 +41,18 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Verify standalone startup, SD and flashcard selection, and preference resolution and fallback on device.
 - [ ] Complete the matched baseline comparison for pacing, responsiveness and SID audio, and record outstanding media and error-path checks.
 
-### M2b — Quit lifecycle (pending)
+### M2b — Quit lifecycle (complete)
 
-- [ ] Integrate device-wide configurable normal quit confirmation with native pause and resume. Preserve pending writes, cleanup and error handling on both confirmation paths. Full direct-content launcher integration remains M5.
+- [x] Route native **QUIT GIMLIDS** and the two-second **L + R + Down + B** shortcut through one path in Macro and dual-screen modes. Support global `confirm_quit=on/off`, default off, with native pause restoration after cancel.
+- [x] Check pending writes before native cleanup and SDK exit. Extend the host suite and build the [M2b hardware test build](docs/emulators/gimlids-m2b.md#hardware-test-build).
+- [x] Record the owner's [hardware result](docs/emulators/gimlids-m2b.md#hardware-validation). Quit and cancel worked as intended, with 14 of 15 checks passed and D64 persistence untested.
+- [ ] Verify D64 persistence in fast-drive and True Drive modes. Keep the remaining [persistence and hardware validation](docs/emulators/gimlids-m2b.md#outstanding-validation) open. Full direct-content launcher integration remains M5.
 
 ## M3 — Shared native frontend library (libmacro)
 
 - [ ] Extract proven display, input, configuration and lifecycle functionality from the native GimliDS integration; avoid a speculative API.
 - [ ] Define a minimal interface between the library and each emulator.
+- [ ] Address the [M2b display limitations](docs/emulators/gimlids-m2b.md#known-ui-limitations) in the shared libmacro dialog. Preserve the gameplay view when showing confirmation and verify title rendering from gameplay, keyboard and native menus.
 - [ ] Integrate with StellaDS and exercise the interface with an independently authored reference emulator early (GameYob is proposed). Validate portability to BlocksDS before claiming SDK independence.
 - [ ] Keep time-critical rendering and audio paths native to each emulator unless measurements justify a change.
 
@@ -67,7 +71,7 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Verify configuration precedence and fallback behavior when launched standalone.
 - [ ] Validate launch and return behavior on hardware, including applicable storage paths.
 
-Agreed configuration policy: explicit global libmacro Macro preference, then the read-only TWiLight Menu++ preference, then a built-in fallback. An unset override is distinct from explicit on/off. Quit confirmation is also global, independent of Macro Mode and TWiLight settings; disabling it must not bypass safe shutdown. Neither preference has per-emulator overrides or requires a configuration UI. File format, path, parser and default values remain provisional. Reading the Macro default and testing native exit are already part of M1–M2; full direct content launch remains M5. Use TWiLight extension-based launch configurations where supported, initially without launcher source patches.
+An explicit global libmacro Macro preference takes precedence over the read-only TWiLight Menu++ preference and the built-in fallback. An unset override is distinct from explicit on/off. Quit confirmation is global and independent of Macro Mode and TWiLight settings. In M2b, `confirm_quit=on/off` defaults to off and both quit entry points use the same safe shutdown. Both preferences are edited in the global file. Reading the Macro default and testing native exit are part of M1–M2. Full direct content launch remains M5. Use TWiLight extension-based launch configurations where supported, initially without launcher source patches.
 
 ## M6 — Validation and expansion
 
@@ -94,7 +98,7 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 - Toolchain and pinned build environment.
 - How to pin and consume the future shared library across emulator builds.
 - Project licensing, library API and exact hotkey mappings.
-- Configuration path, format, parser, schema and built-in defaults (global scope is agreed).
+- Shared library configuration format, path, parser and schema evolution beyond the implemented M2 settings.
 - Menu rendering, safe native lifecycle hooks, persistence error reporting and exact adapter boundaries.
 - Direct C64 disk autostart policy and verified launcher return behavior.
 - Quantitative hardware acceptance criteria, including timing and resource usage.
