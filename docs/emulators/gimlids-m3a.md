@@ -1,6 +1,6 @@
 # GimliDS M3a — Extract libmacro
 
-M3a moves the policy already exercised by M2b into `libmacro`. The acceptance criterion is functional equivalence to the [M2b hardware build](gimlids-m2b.md). The published test candidate passed the host suites and native build. M3a remains open pending hardware acceptance.
+M3a is complete. It moves the policy already exercised by M2b into `libmacro`. The published candidate passed the host suites, native build and the agreed hardware acceptance against the [M2b baseline](gimlids-m2b.md). The architecture review is complete and accepted.
 
 ## Architecture and files
 
@@ -16,6 +16,12 @@ M3a moves the policy already exercised by M2b into `libmacro`. The acceptance cr
 
 The library uses the C++ standard library and C file I/O. The ARM9 Makefile compiles its sources for the target so that the host test and DS build share the same implementation. The default assumes sibling checkouts. `LIBMACRO_DIR` can point to an absolute path when the library is elsewhere. The shared Quick Menu and confirmation renderer are scheduled for M3b. The existing renderer retains the [M2b UI limitations](gimlids-m2b.md#known-ui-limitations).
 
+## Accepted architecture review
+
+- **Version binding.** Each emulator will reference a specific compatible libmacro revision as the integrations mature. M3a supplies source from the sibling checkout and records both exact commit SHAs for the candidate. The mechanism for enforcing the dependency revision in future builds is an open implementation decision.
+- **C and C++ interoperability.** Keep the implementation and current GimliDS interface in C++. Add a narrow C-compatible boundary if a C caller needs one, with C linkage and types usable from C. Keep C++ implementation types behind that boundary. M3a establishes neither a C API nor a binary ABI promise.
+- **Common hotkeys.** Centralize shared hotkey definitions and recognition policy in libmacro as that functionality is extracted. Emulator adapters keep physical input sampling and native mappings and resolve conflicts at their integration points. M3a preserves the M2 bindings. The provisional L+R+SELECT Quick Menu chord remains subject to [conflict review](../analysis/input.md#quick-menu-hotkey-candidate).
+
 ## Host verification
 
 From `ndsi-macro`, with Linux, GCC 14.2.0 and Python 3.13.5 for this run:
@@ -29,7 +35,7 @@ python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro
 | M2b archive at `af37c6a8ed087fb0a45c4f0af07dd4949b9527da` | 27 passed | 5 passed | 6 passed |
 | M3a extraction | 27 passed | 5 passed | 6 passed |
 
-The runner also ran the original 17-case configuration subset. The six quit scenarios include hold and rearming behavior, Macro cancellation, cancellation while already paused, menu confirmation, retry after a cartridge write failure, and blocked shutdown for the two disk paths. The host harness supplies the DS hardware and storage boundaries. Actual screen routing, audio, disk readback and launcher handoff are device checks.
+The runner also ran the original 17-case configuration subset. The six quit scenarios include hold and rearming behavior, Macro cancellation, cancellation while already paused, menu confirmation, retry after a cartridge write failure, and blocked shutdown for the two disk paths. The host harness supplies the DS hardware and storage boundaries.
 
 The M3a suite was rerun from Git archives of the exact source revisions listed below and passed with the same results. The committed build inputs matched the isolated native build source files byte for byte.
 
@@ -63,4 +69,6 @@ sha256sum GimliDS.nds
 
 ## Hardware acceptance
 
-Compare the M3a and M2b builds using the same launch path, preferences and disposable media. Repeat the [M2a display regression procedure](gimlids-m2.md#hardware-regression-procedure) and the [M2b quit procedure](gimlids-m2b.md#hardware-regression-procedure). Check L+START with held touch and the two-second quit shortcut with and without confirmation, then compare cancellation, menu return and launcher handoff in Macro and dual-screen modes. Expect the same known confirmation rendering behavior as M2b. Repeat the Fast Drive persistence readback and record the True Drive directory error separately from any M3a regression.
+The project owner reported **17 of 17 M3a hardware checks passed** on a Nintendo DSi XL Macro with `GimliDS-M3a-libmacro.nds`. This is the aggregate result for the M3a run. The report did not supply individual case results against the new catalog IDs. The accepted scope is functional equivalence to M2b on that device.
+
+For a repeat run, use the [hardware regression suite](../testing/hardware-regression.md) and its [baseline comparison](../testing/hardware-regression.md#baseline-comparison) guidance. The [previously outstanding M2a](gimlids-m2.md#outstanding-validation) and [M2b checks](gimlids-m2b.md#outstanding-validation) remain open, including True Drive persistence, intact dual-screen coverage, other launch and storage configurations, and detailed media and error-path checks where results remain outstanding.

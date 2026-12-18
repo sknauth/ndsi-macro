@@ -62,14 +62,7 @@ On 2026-12-15, the persisted suite passed **17 of 17 configuration cases** and *
 
 ## Hardware regression procedure
 
-Use this procedure to repeat the checks. The revision 2 result above records the reported test count and outcome.
-
-1. Copy `GimliDS-M2-Macro-r2.nds` to the SD card beside the first test build or the baseline. Keep the existing BIOS files and use the same test media and native game settings for both binaries.
-2. Launch from TWiLight Menu++ with its Macro Mode on and with `macro_mode=inherit` or no override. Check that the intro is followed by the native keyboard without a hotkey overlay. Open the main menu and both media choosers on the lower LCD, then switch to BASIC. Check that the upper backlight stays off where it is observable. Test a launch with a required BIOS file temporarily unavailable on a separate test card or copy.
-3. At BASIC, hold L and repeatedly tap START. Check for one switch per press and no unsolicited `LOAD` command. Then hold both buttons for several seconds and release L first while still holding START. Verify that no `LOAD` appears until START is released and pressed again on its own. Also try L + START with one more button held and verify that neither the view switch nor autoload triggers. Hold a keyboard key with the stylus while switching to the C64 picture, then switch back without lifting it. Check for no repeated or stuck C64 key and no new key until the stylus is lifted. Tap over menu icons while the game is visible and verify that no menu opens.
-4. Type a short BASIC command with the native keyboard, return to the C64 picture and check the result. Mount a known-good CRT, PRG and D64, then retest joystick, key mappings, START, SELECT, L/R with the D-pad and L+R turbo. Hold B or a direction briefly when leaving a menu and check that it does not reach the guest until released. Compare pacing and SID audio with the baseline under the same settings.
-5. On an intact device, test the override off with TWiLight Macro Mode on, then the override on with it off. Test inheritance with TWiLight off and verify both screens, native LCD Swap and native controls. Where available, repeat using standalone launch and flashcard storage. Use a test volume without either INI to exercise fallback.
-6. On supported hardware, check lid sleep/wake in each view. Quit using the native menu after activity has settled, record the return destination and backlight state, and relaunch. Record the hardware model, launcher version, preference source and artifact hash for each run.
+Repeat the display, input and startup checks using the [shared hardware regression suite](../testing/hardware-regression.md). The [GimliDS cases](../testing/hardware-regression.md#gimlids) `HWR-GIM-01` through `HWR-GIM-05` capture the native M2a scenarios. Select launcher, menu, pacing, screen, preference and sleep variants from the general and capability-dependent sections as appropriate.
 
 ## Outstanding validation
 

@@ -67,13 +67,7 @@ Artifact `GimliDS-M2b-quit.nds` is in the GimliDS checkout. Its source is record
 
 ## Hardware regression procedure
 
-Use the same BIOS and test media as M2a. Make disposable copies of disks and cartridge saves for write tests. Record the device, launcher, configuration, artifact SHA-256 and outcome for each run.
-
-1. On a DSi XL Macro, leave `confirm_quit` absent, then repeat with explicit `off`. Quit through the shortcut and **QUIT GIMLIDS**. Check launcher return and relaunch in each case. With the shortcut, try a short hold and an interrupted hold first to verify neither quits. Repeat the two-second hold with Turbo active and check that timing remains approximately the same.
-2. With `confirm_quit=on`, try the shortcut in both Macro views and through the main menu, disk/cart menus, options and file chooser. Check that the dialog is visible on the lower screen and waits for release. Cancel with **B**, verify the exact view, selection, input and SID audio resume, then accept with a fresh **A** and verify launcher return. Repeat the menu-based quit and exercise **EXIT MENU** separately.
-3. On intact dual-screen hardware, repeat both entry points with confirmation enabled and disabled. Check cancellation with both native LCD Swap positions, normal input behavior afterward and a successful return. If supported, verify lid sleep/wake during a partial hold before trying a fresh hold.
-4. With known writable media, verify an EasyFlash save and a GMOD2 EEPROM save made shortly before quit. Restart the emulator and read them back. To check a write failure, use a test volume prepared with a directory at the cartridge's expected save-file path. Verify that the error is visible with confirmation off and that dismissing it returns to the emulator. The host suite checks retry after the storage error clears.
-5. In fast-drive mode, test ending a C64 file write normally and verify the resulting image after quit. Also try quitting with a guest output file open, then close it and retry. In True Drive mode, try quitting while the guest is busy and again after the drive goes idle. Verify both disk images on a PC. Observe the launcher's resulting LCD and backlight state after a successful exit.
+Repeat quit and shutdown checks using the [shared hardware regression suite](../testing/hardware-regression.md). The [capability-dependent cases](../testing/hardware-regression.md#capability-dependent-tests) `HWR-CAP-05` through `HWR-CAP-09` cover sleep and quit behavior where applicable. The [GimliDS cases](../testing/hardware-regression.md#gimlids) `HWR-GIM-06` through `HWR-GIM-12` cover the legacy dialog and native persistence. Add `HWR-GEN-02` for **EXIT MENU** and `HWR-GEN-04` for launcher return and relaunch.
 
 ## Outstanding validation
 

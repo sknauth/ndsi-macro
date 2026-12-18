@@ -51,11 +51,12 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 ## M3 — Shared native frontend library (libmacro)
 
-### M3a — Extract existing functionality
+### M3a — Extract existing functionality (complete)
 
 - [x] Extract the configuration, display shortcut input filter and quit policy used by GimliDS into a small `libmacro` source library. Keep hardware access and native emulator operations in GimliDS.
 - [x] Run the M2b regression suite, build the native test artifact, and publish the [matching source revisions and artifact checksum](docs/emulators/gimlids-m3a.md#native-build).
-- [ ] Verify functional equivalence to M2b on hardware and complete joint review before closing M3a.
+- [x] Verify functional equivalence to M2b on the DSi XL Macro. The project owner reported [17 of 17 hardware checks passed](docs/emulators/gimlids-m3a.md#hardware-acceptance).
+- [x] Complete and accept the [architecture review](docs/emulators/gimlids-m3a.md#accepted-architecture-review).
 
 ### M3b — Shared Quick Menu and confirmation dialog
 
@@ -111,7 +112,7 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 
 - Future candidate selection beyond the six initial references.
 - Toolchain and pinned build environment.
-- How to pin and consume the future shared library across emulator builds.
+- How emulator builds will enforce the agreed binding to a specific libmacro revision.
 - Project licensing, library API and exact hotkey mappings.
 - Shared library configuration format, path, parser and schema evolution beyond the implemented M2 settings.
 - Menu rendering, safe native lifecycle hooks, persistence error reporting and exact adapter boundaries.

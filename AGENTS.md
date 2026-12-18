@@ -13,7 +13,7 @@ Follow the [development and validation workflow](docs/emulators/integration-work
 1. Implement the agreed change.
 2. Run automated regression tests and the native build.
 3. Commit and push the test candidate to the agreed branches. Record the exact commit SHA in each participating repository and the artifact filename and SHA-256 together.
-4. Validate that candidate on hardware. Until device results are recorded, its status is a built test candidate with hardware validation pending.
+4. Validate that candidate on hardware. Select applicable cases from the [hardware regression suite](docs/testing/hardware-regression.md) according to the changes and their impact. Record results in the milestone report. Until device results are recorded, hardware validation is pending.
 5. Review the architecture, implementation and verification together with the project owner. Make corrections in follow-up commits, preserve published history, and repeat the affected verification for the new candidate.
 6. Close the milestone after joint review and acceptance. Record the outcome and any agreed deferrals in the milestone report and roadmap.
 
@@ -49,6 +49,7 @@ Follow the [development and validation workflow](docs/emulators/integration-work
 - Measure performance on real hardware before claiming full speed or no regressions. Record hardware, build revision, settings and measurement method.
 - Use host-side tests and emulator-based tests where useful, but do not treat them as substitutes for physical-device validation.
 - Keep automated regression tests and their runners in version control. Exercise production code where practical and stub hardware or filesystem boundaries as needed. Record the command, source revision, environment and results.
+- Keep hardware procedures in the shared catalog under stable IDs. Add or update cases when device behavior or capabilities change. Record the selected cases, variants, outcomes and deferred coverage in the milestone report. Preserve the scope of any result reported only as an aggregate.
 - Make host tests and native builds runnable non-interactively from clean checkouts for future GitHub Actions use. Keep the host suite independent of the console SDK where practical, and pin native build tools and dependencies. See [integration and verification](docs/emulators/integration-workflow.md).
 - Check hotkey conflicts, input state transitions, touch routing, menu visibility, startup and return-to-launcher behavior where applicable.
 - Report exactly what was built, tested or not tested. Never fabricate results.

@@ -143,7 +143,17 @@ Keep the existing sibling forks separate. Follow the [integration and verificati
 
 Two SDK families remain in scope: devkitARM/libnds (GimliDS, StellaDS, GameYob, NesDS) and BlocksDS/Wonderful (S8DS, NitroGrafx). Build native upstream unchanged first. Evaluate containerized environments against upstream Makefiles and CI; pin actual versions and digests, including recursive submodules where required. Compile reusable code separately for each validated target. Host-side tests should cover pure policy without DS headers where practical. GimliDS has a [pinned reference build](../emulators/gimlids.md#legacy-build-and-repeatability), and host and native build commands should be suitable for future GitHub Actions jobs. Resolve library licensing and compatibility before combining/distributing code. Unresolved S8DS/NitroGrafx and component terms remain blockers for reuse/distribution.
 
+### Accepted M3a architecture decisions
+
+- Emulator integrations will bind to a specific compatible libmacro revision. M3a records paired source commits in the build report. The future mechanism for enforcing the binding in the build is open.
+- Keep libmacro's existing implementation in C++. Where an emulator needs to call it from C, expose a narrow C-compatible interface with C linkage and keep C++ types and implementation details private. Choose the surface from actual call sites.
+- Keep common frontend hotkey definitions and recognition policy in libmacro as shared behavior is extracted. Keep sampling, native bindings and emulator-specific conflict handling in adapters. The Quick Menu binding remains provisional and requires conflict checks.
+
+The [M3a review record](../emulators/gimlids-m3a.md#accepted-architecture-review) describes the scope of these decisions.
+
 ## 11. Validation gates
+
+Choose physical-device cases from the [hardware regression suite](../testing/hardware-regression.md) according to the changes and record the results in the milestone report.
 
 | Gate | Evidence required |
 | --- | --- |
