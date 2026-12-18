@@ -23,6 +23,12 @@ def build_quit_test(source, tests, build, compiler, extra_sources):
     if overlay.is_file():
         shutil.copyfile(overlay, build / "FrontendOverlay.cpp")
         extra_sources = [*extra_sources, build / "FrontendOverlay.cpp"]
+    native_actions = source / "NativeActions.cpp"
+    if native_actions.is_file():
+        for header in ("diskmenu.h", "1541d64.h", "mainmenu.h"):
+            (build / header).touch()
+        shutil.copyfile(native_actions, build / "NativeActions.cpp")
+        extra_sources = [*extra_sources, build / "NativeActions.cpp"]
 
     cartridge = (source / "Cartridge.cpp").read_text(encoding="utf-8")
     start = cartridge.index("void Cartridge::CartFrame(void)")
@@ -35,6 +41,23 @@ def build_quit_test(source, tests, build, compiler, extra_sources):
          tests / "quit.cpp", *extra_sources, "-o", executable], check=True,
     )
     return executable
+
+
+def run_snapshot_test(source, tests, build, compiler):
+    c64 = (source / "C64.cpp").read_text(encoding="utf-8")
+    sections = []
+    for start, end in (
+        ("static bool ReadSnapshotBlock", "/*\n *  Save 1541 state"),
+        ("bool C64::LoadREUState", "/*\n *  Save 1541 GCR state"),
+        ("bool C64::Load1541JobState", "bool C64::HasSnapshotMedia"),
+        ("bool C64::SaveSnapshot", "/*\n *  C64_GP32.i"),
+    ):
+        first = c64.index(start)
+        sections.append(c64[first:c64.index(end, first)])
+    (build / "native_snapshot.inc").write_text("\n".join(sections), encoding="utf-8")
+    executable = build / "snapshot"
+    subprocess.run([*compiler, "-I", build, tests / "snapshot.cpp", "-o", executable], check=True)
+    subprocess.run([executable], cwd=build, check=True)
 
 
 def main():
@@ -57,11 +80,14 @@ def main():
         settings_sources.append(library / "src" / "settings.cpp")
         quit_sources.append(library / "src" / "quit_policy.cpp")
     m3b = (source / "FrontendOverlay.cpp").is_file()
+    m3c = (source / "NativeActions.cpp").is_file()
     if m3b:
         if not args.libmacro:
             parser.error("--libmacro is required for the M3b checkout")
         compiler.append("-DGIMLIDS_M3B")
         quit_sources.append(library / "src" / "menu.cpp")
+    if m3c:
+        compiler.append("-DGIMLIDS_M3C")
 
     try:
         subprocess.run(m2a_command, check=True)
@@ -83,6 +109,9 @@ def main():
                 subprocess.run([*compiler, tests.parent / "libmacro-menu" / "menu.cpp",
                                 library / "src" / "menu.cpp", "-o", menu], check=True)
                 subprocess.run([menu], cwd=build, check=True)
+            if m3c:
+                cases += ["snapshot-context", "snapshot-actions", "reset-action", "emulator-menu"]
+                run_snapshot_test(source, tests.parent / "gimlids-m3c", build, compiler)
             for case in cases:
                 subprocess.run([quit_test, case], cwd=build, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

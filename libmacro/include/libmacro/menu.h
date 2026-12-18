@@ -26,7 +26,8 @@ struct MenuUi {
 };
 
 Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial);
-bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation);
+bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation,
+               const char *confirmControls = "A: QUIT     B: CANCEL");
 
 }
 

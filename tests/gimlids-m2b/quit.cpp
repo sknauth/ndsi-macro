@@ -9,6 +9,11 @@
 #include <deque>
 #include <string>
 #include <string_view>
+#ifdef GIMLIDS_M3C
+#include "NativeActions.h"
+#include <cstring>
+#include <sys/stat.h>
+#endif
 
 bool macroMode = false;
 bool confirmQuit = false;
@@ -29,6 +34,13 @@ void vramSetBankD(u8 mode) { VRAM_D_CR = 0x80 | mode; }
 void vramSetBankE(u8 mode) { VRAM_E_CR = 0x80 | mode; }
 #endif
 
+#ifdef GIMLIDS_M3C
+DrivePrefs TheDrivePrefs;
+char CartFilename[256];
+int bDelayLoadPRG = 0, bDelayLoadCRT = 0;
+u8 bKeyboardShowing = 0;
+#endif
+
 namespace {
 constexpr u32 Chord = KEY_L | KEY_R | KEY_DOWN | KEY_B;
 constexpr unsigned TwoSeconds = 101;
@@ -47,6 +59,31 @@ bool drewOnSub = false;
 std::deque<u32> DialogInput(u32 held, u32 answer)
 {
     return {held, held, 0, answer, 0, 0};
+}
+#endif
+#ifdef GIMLIDS_M3C
+bool mediaReady = false;
+bool saveSuccess = true;
+SnapshotLoadResult loadResult = SnapshotLoadResult::Loaded;
+unsigned saves = 0, loads = 0, menuOpens = 0, keyboardRestores = 0;
+std::string snapshotPath;
+std::string resetCalls;
+bool nativeSwap = false;
+
+void SelectByDown(unsigned steps)
+{
+    input = {0, 0}; // Open overlay and draw the first frame.
+    for (unsigned step = 0; step < steps; ++step) {
+        input.push_back(KEY_DOWN);
+        input.push_back(0);
+    }
+    input.insert(input.end(), {KEY_A, 0, 0});
+}
+
+void AnswerDialog(u32 key)
+{
+    const auto answer = DialogInput(0, key);
+    input.insert(input.end(), answer.begin(), answer.end());
 }
 #endif
 Cartridge cart;
@@ -100,6 +137,50 @@ bool C64::IsPaused() const { return paused; }
 void C64::Pause() { assert(!paused); paused = true; }
 void C64::Resume() { assert(paused); paused = false; }
 
+#ifdef GIMLIDS_M3C
+bool C64::HasSnapshotMedia() const { return mediaReady; }
+bool C64::SaveSnapshot(const char *path)
+{
+    assert(IsPaused());
+    ++saves;
+    snapshotPath = path;
+    return saveSuccess;
+}
+SnapshotLoadResult C64::LoadSnapshot(const char *path)
+{
+    assert(IsPaused());
+    ++loads;
+    snapshotPath = path;
+    return loadResult;
+}
+void C64::RemoveCart() { assert(IsPaused()); resetCalls += 'C'; }
+void C64::PatchKernal(bool trueDrive)
+{
+    assert(IsPaused() && trueDrive == TheDrivePrefs.TrueDrive);
+    resetCalls += 'K';
+}
+void C64::Reset() { assert(IsPaused()); resetCalls += 'R'; }
+
+void check_and_make_sav_directory() { mkdir("sav", 0777); }
+void ShowKeyboard() { ++keyboardRestores; bKeyboardShowing = 1; }
+u8 MainMenu(C64 *machine)
+{
+    using libmacro::Action;
+    using libmacro::ActionBit;
+    assert(machine->IsPaused());
+    if (macroMode) assert(REG_POWERCNT & POWER_SWAP_LCDS);
+    const auto actions = frontend::QuickMenuActions(*machine, true);
+    assert(actions.available == (ActionBit(Action::Resume) | ActionBit(Action::Quit)));
+    assert(actions.supported & ActionBit(Action::EmulatorMenu));
+    ++menuOpens;
+    if (nativeSwap) REG_POWERCNT ^= POWER_SWAP_LCDS;
+    currentBrightness = 0;
+    dimDampen = 0;
+    bKeyboardShowing = 0;
+    return 0;
+}
+#endif
+
 u32 keysCurrent() { return physicalKeys; }
 
 void swiWaitForVBlank()
@@ -128,7 +209,15 @@ void swiWaitForVBlank()
 }
 
 u16 *bgGetMapPtr(int bg) { assert(bg == bg1b); return tileMap.data(); }
-void setBrightness(int screen, int value) { assert(screen == 2); subBrightness = value; }
+void setBrightness(int screen, int value)
+{
+    assert(screen == 2);
+#ifdef GIMLIDS_M3C
+    REG_MASTER_BRIGHT_SUB = value;
+#else
+    subBrightness = value;
+#endif
+}
 void lcdMainOnTop() { REG_POWERCNT |= POWER_SWAP_LCDS; }
 void lcdMainOnBottom() { REG_POWERCNT &= ~POWER_SWAP_LCDS; }
 
@@ -318,6 +407,95 @@ int main(int argc, char **argv)
         };
         OpenQuickMenu(c64);
         assert(QuitAccepted() && c64.IsPaused() && fastDrive.checks == 1 && trueDrive.checks == 1);
+        CheckRestoredDisplay(0);
+#endif
+#ifdef GIMLIDS_M3C
+    } else if (scenario == "snapshot-context") {
+        using libmacro::Action;
+        using libmacro::ActionBit;
+        const auto snapshot = ActionBit(Action::SaveState) | ActionBit(Action::LoadState);
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        std::strcpy(CartFilename, "demo.crt");
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        mediaReady = true;
+        assert((frontend::QuickMenuActions(c64, false).available & snapshot) == ActionBit(Action::SaveState));
+        assert(!(frontend::QuickMenuActions(c64, true).available & snapshot));
+        bDelayLoadCRT = 1;
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        bDelayLoadCRT = 0;
+        std::strcpy(CartFilename, "../demo.crt");
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        std::memset(CartFilename, 'x', sizeof(CartFilename));
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        std::memcpy(CartFilename + 248, ".crt", 5);
+        assert(!(frontend::QuickMenuActions(c64, false).available & snapshot));
+        std::memcpy(CartFilename + 247, ".crt", 5);
+        assert((frontend::QuickMenuActions(c64, false).available & snapshot) == ActionBit(Action::SaveState));
+        CartFilename[0] = 0;
+        std::strcpy(TheDrivePrefs.DrivePath[0], "drive.D64");
+        assert((frontend::QuickMenuActions(c64, false).available & snapshot) == ActionBit(Action::SaveState));
+        c64.paused = true;
+        AnswerDialog(KEY_A);
+        assert(frontend::RunSnapshotAction(c64, Action::SaveState) && snapshotPath == "sav/drive.gss");
+        CheckRestoredDisplay(0);
+    } else if (scenario == "snapshot-actions") {
+        mediaReady = true;
+        macroMode = true;
+        std::strcpy(CartFilename, "game.CRT");
+        std::strcpy(TheDrivePrefs.DrivePath[0], "drive.d64");
+        SelectByDown(1);
+        AnswerDialog(KEY_A);
+        OpenQuickMenu(c64);
+        assert(saves == 1 && loads == 0 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
+        FILE *file = std::fopen("sav/game.gss", "wb");
+        assert(file && std::fclose(file) == 0);
+        SelectByDown(2);
+        AnswerDialog(KEY_A);
+        OpenQuickMenu(c64);
+        assert(loads == 1 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
+        loadResult = SnapshotLoadResult::ResetAfterFailure;
+        SelectByDown(2);
+        AnswerDialog(KEY_A);
+        AnswerDialog(KEY_B); // Back from the reopened Quick Menu.
+        OpenQuickMenu(c64);
+        assert(loads == 2 && !c64.IsPaused());
+        saveSuccess = false;
+        SelectByDown(1);
+        AnswerDialog(KEY_A);
+        AnswerDialog(KEY_B);
+        OpenQuickMenu(c64);
+        assert(saves == 2 && !c64.IsPaused());
+        CheckRestoredDisplay(0);
+    } else if (scenario == "reset-action") {
+        TheDrivePrefs.TrueDrive = true;
+        SelectByDown(3);
+        AnswerDialog(KEY_B);
+        AnswerDialog(KEY_B);
+        OpenQuickMenu(c64);
+        assert(resetCalls.empty() && !c64.IsPaused());
+        SelectByDown(3);
+        AnswerDialog(KEY_A);
+        OpenQuickMenu(c64);
+        assert(resetCalls == "CKR" && !c64.IsPaused());
+        CheckRestoredDisplay(0);
+    } else if (scenario == "emulator-menu") {
+        macroMode = true;
+        SelectByDown(4);
+        OpenQuickMenu(c64);
+        assert(menuOpens == 1 && keyboardRestores == 1 && !bKeyboardShowing && !c64.IsPaused());
+        CheckRestoredDisplay(0);
+        REG_POWERCNT = POWER_SWAP_LCDS;
+        bKeyboardShowing = 1;
+        SelectByDown(4);
+        OpenQuickMenu(c64);
+        assert(menuOpens == 2 && keyboardRestores == 2 && bKeyboardShowing && !c64.IsPaused());
+        CheckRestoredDisplay(POWER_SWAP_LCDS);
+        macroMode = false;
+        nativeSwap = true;
+        c64.paused = true;
+        SelectByDown(4);
+        OpenQuickMenu(c64);
+        assert(menuOpens == 3 && keyboardRestores == 3 && bKeyboardShowing && c64.IsPaused());
         CheckRestoredDisplay(0);
 #endif
     } else {

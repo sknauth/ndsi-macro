@@ -65,10 +65,31 @@ struct Drive {
     unsigned checks = 0;
 };
 
+#ifdef GIMLIDS_M3C
+enum class SnapshotLoadResult { Loaded, Invalid, ResetAfterFailure };
+struct DrivePrefs {
+    char DrivePath[2][256]{};
+    bool TrueDrive = false;
+};
+extern DrivePrefs TheDrivePrefs;
+extern char CartFilename[256];
+void check_and_make_sav_directory();
+class C64;
+u8 MainMenu(C64 *);
+#endif
+
 struct C64 {
     bool IsPaused() const;
     void Pause();
     void Resume();
+#ifdef GIMLIDS_M3C
+    bool HasSnapshotMedia() const;
+    bool SaveSnapshot(const char *path);
+    SnapshotLoadResult LoadSnapshot(const char *path);
+    void RemoveCart();
+    void PatchKernal(bool);
+    void Reset();
+#endif
     Cartridge *TheCart;
     Drive *TheIEC;
     Drive *TheJob1541;

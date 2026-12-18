@@ -120,12 +120,13 @@ Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
     }
 }
 
-bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation)
+bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation,
+               const char *confirmControls)
 {
     constexpr int Top = 30;
     Panel(Top, 68, title);
     Text(10, Top + 32, detail, Ink);
-    Text(10, Top + 50, confirmation ? "A: QUIT     B: CANCEL" : "A OR B: RETURN", Ink);
+    Text(10, Top + 50, confirmation ? confirmControls : "A OR B: RETURN", Ink);
     ui.present(pixels);
     Release(ui);
 
