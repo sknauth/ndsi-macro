@@ -102,7 +102,17 @@ A minimal conceptual flow is physical snapshot -> frontend action resolution -> 
 
 ### Chord ambiguity
 
-An exact mask requires no additional held bits; a subset mask permits extra keys. Neither alone resolves overlapping chords: L+R may fire before L+R+A is completed. A design must decide whether to defer shorter chords, use a modifier, choose non-overlapping defaults, or apply another explicit policy. Delaying game input has a latency cost; do not select a global delay without measurement. Do not assume L+R is available in all controller modes. No common hotkey has been selected.
+An exact mask requires no additional held bits; a subset mask permits extra keys. Neither alone resolves overlapping chords: L+R may fire before L+R+A is completed. A design must decide whether to defer shorter chords, use a modifier, choose non-overlapping defaults, or apply another explicit policy. Delaying game input has a latency cost; do not select a global delay without measurement. Do not assume L+R is available in all controller modes. The Quick Menu candidate remains provisional.
+
+## Quick Menu hotkey candidate
+
+**L+R+SELECT** is the provisional global Quick Menu binding for M3. Before activating it, evaluate native actions and profiles and give a matched chord one explicit dispatch path. Verify simultaneous and sequential presses, partial chords and release order alongside M2a's L+START display shortcut and M2b's held L+R+Down+B quit shortcut.
+
+| Emulator | Existing inputs to check |
+| --- | --- |
+| GimliDS | L+R Turbo and SELECT for joystick-port swap or Turrican-specific input. The full Quick Menu chord must suppress these actions when matched. |
+| StellaDS | SELECT may reach the Atari console. L/R may be controller inputs. L+R+A and L+R+Y already serve screen swap and screenshots. |
+| GameYob | Default DS assignments include R for native menu and L for fast-forward, with configurable profiles. ARM7 also checks L+R+START+SELECT. Check any precedence involving the extra START key before enabling the candidate. |
 
 ## Validation plan
 
@@ -116,4 +126,4 @@ An exact mask requires no additional held bits; a subset mask permits extra keys
 
 ## Open questions and next steps
 
-Sampling ownership in BlocksDS and legacy libnds paths, exact launcher quit handling, complete controller mappings and source/binary mismatches need additional verification. No code was copied, no API or binding selected, and the above requirements remain proposals. Proceed to AP06 (graphics, VRAM and display routing), then AP07 (menu lifecycle), before finalizing shared input/display policy.
+Sampling ownership in BlocksDS and legacy libnds paths, exact launcher quit handling, complete controller mappings and source/binary mismatches need additional verification. M3a extracts the existing M2 shortcuts. Activation and conflict handling for the Quick Menu candidate remain future work. Proceed to AP06 (graphics, VRAM and display routing), then AP07 (menu lifecycle), before finalizing shared input/display policy.

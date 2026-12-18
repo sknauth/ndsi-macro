@@ -4,7 +4,14 @@ M2b routes **QUIT GIMLIDS** in the main menu and the same emulator-wide shortcut
 
 ## Hardware validation
 
-M2b is complete. The project owner reported **14 of 15 hardware regression checks passed** on `GimliDS-M2b-quit.nds`. The remaining check, **D64 persistence**, was untested. The owner confirmed that quit and cancel worked as intended. The result is an aggregate count, with the display observations below recorded separately.
+M2b is complete. The project owner reported **14 of 15 hardware regression checks passed** on `GimliDS-M2b-quit.nds`. Quit and cancel worked as intended. D64 persistence was untested in that initial run. The follow-up below records the additional observations.
+
+### D64 persistence follow-up
+
+| Drive mode | Owner's observation | Result |
+| --- | --- | --- |
+| Fast Drive | After quitting and restarting GimliDS, the owner remounted the image, loaded the directory, then loaded and ran the saved program. | PASS for this write and readback sequence. |
+| True Drive | Loading the directory returned `?FILE NOT FOUND`. | Directory read failed. Saved-program readback and write persistence remain unverified. |
 
 ### Known UI limitations
 
@@ -70,6 +77,6 @@ Use the same BIOS and test media as M2a. Make disposable copies of disks and car
 
 ## Outstanding validation
 
-- Verify D64 data readback after quit in fast-drive and True Drive modes. Exercise an open writable C64 file, a busy True Drive and a retry after the drive goes idle. Use disposable images.
+- Reproduce True Drive's directory read error and complete the write and readback sequence. Exercise an open writable C64 file in Fast Drive and a busy True Drive with retry after the drive goes idle. Use disposable images.
 - Keep detailed EasyFlash and GMOD2 save readback and storage error-path coverage open where individual results have yet to be recorded.
 - Retain the roadmap's outstanding checks for intact dual-screen hardware and LCD Swap, backlight and lid sleep/wake, standalone startup, SD and flashcard configurations, other launcher environments, and matched pacing and SID audio. The [M2a procedure](gimlids-m2.md#hardware-regression-procedure) covers the earlier regressions.

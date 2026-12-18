@@ -80,9 +80,9 @@ Normal quit reaches a safe foreground boundary, preserves the current pause stat
 
 ## 6. Capability-aware menu and operation interface
 
-Three menu approaches were compared in AP07. Recommend native menu adaptation first, then a small common Quick Menu plus native advanced menus. Complete native-menu replacement is out of scope initially. NDS_Shared is an important reference for tables and callbacks but is coupled to emulator-specific headers and tile rendering. No code or asset reuse is selected.
+Libmacro will provide a shared Quick Menu for Macro and dual-screen operation. The initial entries are **Resume**, **Save State**, **Load State**, **Reset**, **Emulator Menu** and **Quit**. Native menus, specialist controls and persistence formats remain available. **Emulator Menu** hands off to the emulator’s native menu. The shared confirmation dialog belongs to M3b and the GimliDS action adapter to M3c.
 
-A minimal eventual action vocabulary may cover resume, open native menu, native display controls where applicable, reset, save/load state, controls/hotkeys and quit. Macro Mode and quit confirmation are resolved centrally at startup, not exposed as emulator-local settings; this supersedes the earlier AP07 menu suggestion for Macro preferences. Native specialist actions (media mounting, C64 keyboard, Atari peripherals, Game Boy camera, FDS, CD-ROM, etc.) remain native. Expose both static support and dynamic availability, e.g. no content, busy EEPROM, empty slot, linked session, read-only media or unavailable launcher return. Unsupported actions should be omitted or visibly disabled; unavailable actions must not execute. Do not claim an operation succeeded when a native void API cannot report the result.
+The adapter supplies static capabilities and current availability, such as whether content is running, a state is loadable or storage is busy. Menu presentation and dispatch both respect that information. Macro Mode and quit confirmation are resolved centrally at startup. Native specialist actions such as media mounting, the C64 keyboard or Atari peripherals remain in the native frontend. The initial input candidate is **L+R+SELECT** and is subject to [conflict review](input.md#quick-menu-hotkey-candidate). The adapter also reports operation outcomes where the native API exposes them.
 
 Conceptual adapter responsibilities, not an API signature:
 
@@ -127,8 +127,11 @@ Preserve ROADMAP milestone order. The first milestone is not a full libmacro imp
 | M1 — design review | Review AP12, reconcile README/ROADMAP with six references and the agreed quit policy; mark only completed source-analysis tasks. UX details and legal review remain open. |
 | M2a — native Macro proof | Small GimliDS-only changes: bottom gameplay, native menu/keyboard/chooser reachable, correct touch filtering and release, no conflicting default hotkey, read-only TWiLight default and optional device-wide override, preserve dual-screen behavior. Verify safe backlight handling and repeated transitions. |
 | M2b — lifecycle | Integrate native pause/resume and global normal quit policy (both on/off, cancel, write errors); validate native exit and return where supported. No new serializer or slot system. |
-| M3 — extract libmacro | Extract proven policy and smallest interface from GimliDS. Evaluate source integration vs static library; verify StellaDS and an independent GameYob adapter early. Use evidence from S8DS/NitroGrafx to test BlocksDS portability before claiming SDK independence. |
-| M4 — common UX | Small shared Quick Menu; native advanced menus, capability-aware actions, safe common save/load and hotkeys. Expand only after native lifecycle is stable. |
+| M3a — extract libmacro | Extract the existing policy from GimliDS and verify functional equivalence to M2b. |
+| M3b — shared UI | Build the Quick Menu and shared confirmation dialog for both screen modes. |
+| M3c — GimliDS adapter | Connect the shared actions to GimliDS’s native operations and menu. |
+| M3d — additional adapters | Integrate StellaDS, then independently authored GameYob. Validate BlocksDS separately. |
+| M4 — common UX | Refine the shared controls, menu behavior and persistence feedback after the first integrations. |
 | M5 — launcher integration | Direct content launch, extension configs, validated path handling, safe return. Native startup/exit prerequisites may be tested in M2; complete direct launch remains M5 unless owner changes roadmap. |
 | M6 / M7 | Extend and validate remaining targets; KC85DS as independent native emulator, with early measured prototype allowed in parallel per ROADMAP. |
 
@@ -136,7 +139,7 @@ The initial M2 MVP deliberately does not include a general UI toolkit, replaceme
 
 ## 10. Repository and build proposal
 
-Keep the existing sibling forks separate. Follow the [integration and verification workflow](../emulators/integration-workflow.md) for upstream-only default branches, dedicated integration branches and preservation of published history. Keep emulator-specific glue in each fork and use focused modules for new behavior. The project repository holds the M2a host regressions under `tests/`. The future library layout, revision pinning and build integration remain open until the first extraction.
+Keep the existing sibling forks separate. Follow the [integration and verification workflow](../emulators/integration-workflow.md) for upstream-only default branches, dedicated integration branches and preservation of published history. The project repository holds `libmacro/` and the host regressions under `tests/`. The GimliDS ARM9 build compiles the library sources with the emulator toolchain. The emulator supplies key masks, timing, hardware routing, native persistence and a small quit adapter. See the [M3a report](../emulators/gimlids-m3a.md).
 
 Two SDK families remain in scope: devkitARM/libnds (GimliDS, StellaDS, GameYob, NesDS) and BlocksDS/Wonderful (S8DS, NitroGrafx). Build native upstream unchanged first. Evaluate containerized environments against upstream Makefiles and CI; pin actual versions and digests, including recursive submodules where required. Compile reusable code separately for each validated target. Host-side tests should cover pure policy without DS headers where practical. GimliDS has a [pinned reference build](../emulators/gimlids.md#legacy-build-and-repeatability), and host and native build commands should be suitable for future GitHub Actions jobs. Resolve library licensing and compatibility before combining/distributing code. Unresolved S8DS/NitroGrafx and component terms remain blockers for reuse/distribution.
 

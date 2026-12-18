@@ -1,0 +1,36 @@
+#include <libmacro/quit.h>
+
+namespace libmacro {
+
+void Quit::Sample(std::uint32_t held)
+{
+    if (active || (held & (chord | suspend)) != chord) samples = 0;
+    else if (samples <= holdIntervals && ++samples == holdIntervals + 1) pending = true;
+}
+
+std::uint32_t Quit::Filter(std::uint32_t held)
+{
+    // Keep the remaining parts of the complete chord blocked until release.
+    blocked &= held;
+    if ((held & chord) == chord) blocked |= chord;
+    return accepted ? 0 : held & ~blocked;
+}
+
+void Quit::Request(bool confirm, const QuitActions &actions)
+{
+    active = true;
+    pending = false;
+    const bool restoreRunning = !actions.isPaused(actions.context);
+    if (restoreRunning) actions.setPaused(actions.context, true);
+
+    if (!confirm || actions.confirm()) {
+        const char *error = actions.flushPendingWrites(actions.context);
+        if (error) actions.showError(error);
+        else accepted = true;
+    }
+
+    if (!accepted && restoreRunning) actions.setPaused(actions.context, false);
+    active = false;
+}
+
+}

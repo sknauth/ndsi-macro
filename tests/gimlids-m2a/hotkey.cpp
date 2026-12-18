@@ -2,6 +2,10 @@
 #include <cstdint>
 #include <cstdio>
 
+#ifdef GIMLIDS_LIBMACRO
+#include <libmacro/input.h>
+#endif
+
 using u32 = std::uint32_t;
 constexpr u32 KEY_A = 1u << 0;
 constexpr u32 KEY_START = 1u << 3;
@@ -13,22 +17,32 @@ struct Snapshot {
     u32 dispatched;
     bool switched;
 };
-static u32 blockedMacroKeys;
 static u32 prior;
+#ifdef GIMLIDS_LIBMACRO
+static libmacro::DisplayShortcut filter(KEY_L, KEY_START, KEY_TOUCH);
+#else
+static u32 blockedMacroKeys;
 static u32 pressed;
 u32 keysDown()
 {
     return pressed;
 }
+#endif
 
 Snapshot sample(u32 keys)
 {
+#ifdef GIMLIDS_LIBMACRO
+    const auto input = filter.Filter(keys, keys & ~prior);
+    prior = keys;
+    return {input.keys, input.toggleView};
+#else
     pressed = keys & ~prior;
     prior = keys;
 #include "macro_input_filter.inc"
             return {keys, true};
         }
     return {keys, false};
+#endif
 }
 
 void expect(u32 held, u32 dispatched, bool switched = false)
@@ -39,7 +53,12 @@ void expect(u32 held, u32 dispatched, bool switched = false)
 
 void reset(u32 blocked = 0)
 {
+#ifdef GIMLIDS_LIBMACRO
+    filter = libmacro::DisplayShortcut(KEY_L, KEY_START, KEY_TOUCH);
+    filter.BlockUntilReleased(blocked);
+#else
     blockedMacroKeys = blocked;
+#endif
     prior = 0;
 }
 

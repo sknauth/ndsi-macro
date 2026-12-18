@@ -8,6 +8,15 @@ Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/b
 
 ## Workflow
 
+Follow the [development and validation workflow](docs/emulators/integration-workflow.md#development-and-validation-workflow) in this order:
+
+1. Implement the agreed change.
+2. Run automated regression tests and the native build.
+3. Commit and push the test candidate to the agreed branches. Record the exact commit SHA in each participating repository and the artifact filename and SHA-256 together.
+4. Validate that candidate on hardware. Until device results are recorded, its status is a built test candidate with hardware validation pending.
+5. Review the architecture, implementation and verification together with the project owner. Make corrections in follow-up commits, preserve published history, and repeat the affected verification for the new candidate.
+6. Close the milestone after joint review and acceptance. Record the outcome and any agreed deferrals in the milestone report and roadmap.
+
 - Work incrementally on the current milestone. Do not start unrelated features or broad refactoring without agreement.
 - Inspect the actual source and build requirements before proposing implementation details. Distinguish verified facts from assumptions.
 - Explain non-obvious hardware behavior, trade-offs and changes so the project owner can understand them.
@@ -29,7 +38,7 @@ Read `README.md` and `ROADMAP.md` before starting work. Consult `docs/analysis/b
 - Avoid speculative APIs and unnecessary abstraction. Establish the native GimliDS Macro integration first, then extract demonstrated shared functionality. Keep emulator-specific adapters local to their emulator.
 - Preserve native ARM7 firmware, main loop, timing, input sampling, graphics and audio resource ownership. Do not assign new VRAM, DMA, timers, IRQs or FIFO channels without a verified resource audit. Separate LCD routing, engine/layer power and backlight policy.
 - Coordinate input suppression, display transitions, pause ownership and native audio state at safe execution boundaries. Preserve prior pause and mute states; avoid blocking UI or filesystem operations in IRQ or timing-critical paths.
-- Preserve native advanced menus and specialist controls. A shared Quick Menu is a later candidate, not a requirement for the first native Macro proof.
+- Preserve native menus, specialist controls and persistence formats. The shared Quick Menu serves Macro and dual-screen modes. Its initial actions are Resume, Save State, Load State, Reset, Emulator Menu and Quit, with availability based on emulator capabilities and current state. Treat L+R+SELECT as provisional until conflicts with existing bindings have been checked.
 - For KC85DS, maintain a separation between the emulated system and the native frontend. Consider existing components rather than automatically reimplementing them.
 
 ## Embedded development and verification

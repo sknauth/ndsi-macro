@@ -1,0 +1,57 @@
+# GimliDS M3a — Extract libmacro
+
+M3a moves the policy already exercised by M2b into `libmacro`. The acceptance criterion is functional equivalence to the [M2b hardware build](gimlids-m2b.md). The host suites and native build passed. Physical-device comparison is pending.
+
+## Architecture and files
+
+| Files | Role |
+| --- | --- |
+| `libmacro/include/libmacro/settings.h`, `libmacro/src/settings.cpp` | Read the existing global and TWiLight files and return the effective Macro Mode and quit confirmation preferences. The caller mounts and selects the volume first. |
+| `libmacro/include/libmacro/input.h`, `libmacro/src/input.cpp` | Filter held and newly pressed buttons for the existing display shortcut. Reserve START through release and carry held touch and menu input suppression across a transition. The caller supplies its key masks. |
+| `libmacro/include/libmacro/quit.h`, `libmacro/src/quit_policy.cpp` | Hold timing, key filtering, confirmation and pause ownership, checking pending writes and gating accepted quit. GimliDS supplies the key chord, VBlank interval count and callbacks for pause, confirmation, flush and error display. The VBlank IRQ samples input. The foreground executes the callbacks. |
+| `GimliDS/arm9/source/MacroMode.cpp`, `Display.cpp`, `Quit.cpp` | Adapt the existing startup, frame input and quit paths. The native code owns LCD routing, keyboard matrix and touch handling, dialog tile rendering, SID pause and resume, disk and cartridge writers, and SDK shutdown. |
+| `GimliDS/arm9/Makefile`, `GimliDS/arm9/source/QuitHold.h` | Compile the library sources with the existing ARM9 flags. The library quit controller replaces the fork-local hold counter header. |
+| `tests/gimlids-m2a/hotkey.cpp`, `tests/gimlids-m2a/run.py`, `tests/gimlids-m2b/run.py` | Reuse the same fixtures on the archived M2b source and on the extracted implementation. The M3a runner compiles the display filter directly and links the library into the real GimliDS settings and quit adapters. |
+| `AGENTS.md`, `README.md`, `ROADMAP.md`, `docs/analysis/`, `docs/emulators/` | Record M3 staging, Quick Menu and input decisions, D64 follow-up, and verification instructions. |
+
+The library uses the C++ standard library and C file I/O. The ARM9 Makefile compiles its sources for the target so that the host test and DS build share the same implementation. The default assumes sibling checkouts. `LIBMACRO_DIR` can point to an absolute path when the library is elsewhere. The shared Quick Menu and confirmation renderer are scheduled for M3b. The existing renderer retains the [M2b UI limitations](gimlids-m2b.md#known-ui-limitations).
+
+## Host verification
+
+From `ndsi-macro`, with Linux, GCC 14.2.0 and Python 3.13.5 for this run:
+
+```bash
+python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro
+```
+
+| Source under test | Configuration | Display shortcut | Quit lifecycle |
+| --- | --- | --- | --- |
+| M2b archive at `af37c6a8ed087fb0a45c4f0af07dd4949b9527da` | 27 passed | 5 passed | 6 passed |
+| M3a extraction | 27 passed | 5 passed | 6 passed |
+
+The runner also ran the original 17-case configuration subset. The six quit scenarios include hold and rearming behavior, Macro cancellation, cancellation while already paused, menu confirmation, retry after a cartridge write failure, and blocked shutdown for the two disk paths. The host harness supplies the DS hardware and storage boundaries. Actual screen routing, audio, disk readback and launcher handoff are device checks.
+
+## Native build
+
+`GimliDS-M3a-libmacro.nds` is in the GimliDS checkout. It was built from the `m3a/libmacro` working tree based on M2b `af37c6a8ed087fb0a45c4f0af07dd4949b9527da`, with the library and fork sources copied to an isolated build directory. Use the same [legacy SDK and toolchain](gimlids.md#legacy-build-and-repeatability). In an isolated GimliDS copy, with `LIBMACRO_DIR` pointing to the matching library source directory:
+
+```bash
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp \
+  -v "$PWD:/src" \
+  -v "$LIBMACRO_DIR:/ndsi-macro/libmacro:ro" \
+  -w /src \
+  devkitpro/devkitarm@sha256:a998edf6b06416b5c053edbcd879abfa22b1b88e9cd3f267f5c4ee9fec71a93a \
+  sh -c 'make clean && make -j1'
+
+sha256sum GimliDS.nds
+```
+
+- SHA-256 of the NDS is `2af9fcfa74df194fbc1dd9a9aa13250877a4916c8a257184a6a51f497bdda20b`.
+- The packed ARM7 payload is identical to M2b. ARM9 grew from 852,324 to 852,372 bytes. The ARM9 ITCM section stayed at 31,328 bytes. The only build warning was the LTO wrapper's serial compilation notice.
+- The sorted file-checksum list for `arm9/source` and `arm9/Makefile` has SHA-256 `0142b29e8b80f8ede660997d678e74343bba6ec501e15996a4daf602b8f76f4d`. The list for `libmacro/` has SHA-256 `8f7ed53637f5ae41ba0fb2515d674af3a2d490d2fccb674628ee5baa9135d925`. Compute each from its repository root with `find <paths> -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`.
+
+## Hardware acceptance
+
+Compare the M3a and M2b builds using the same launch path, preferences and disposable media. Repeat the [M2a display regression procedure](gimlids-m2.md#hardware-regression-procedure) and the [M2b quit procedure](gimlids-m2b.md#hardware-regression-procedure). Check L+START with held touch and the two-second quit shortcut with and without confirmation, then compare cancellation, menu return and launcher handoff in Macro and dual-screen modes. Expect the same known confirmation rendering behavior as M2b. Repeat the Fast Drive persistence readback and record the True Drive directory error separately from any M3a regression.

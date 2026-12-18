@@ -39,7 +39,7 @@ These six references cover independently authored native architectures, devkitAR
 
 ## Architecture direction
 
-Start with a working native Macro integration in GimliDS, then extract demonstrated common functionality into `libmacro`. Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing and native persistence. Emulator-specific adapters implement safe transitions and operations. A small common Quick Menu alongside native advanced menus is a proposed later step; no public library API or renderer has been selected.
+Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing, menus and persistence formats. M3a extracts the policy used by GimliDS into `libmacro` and keeps hardware access and operations in the emulator. The shared Quick Menu planned for M3b will serve Macro and dual-screen operation, with actions available according to emulator capabilities and current state.
 
 Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses `confirm_quit=on/off` in the global libmacro configuration and defaults to off. Both settings can be edited in the shared INI. Both quit entry points use the same safe shutdown.
 
@@ -47,9 +47,9 @@ Each emulator fork keeps an upstream-only default branch. The project keeps its 
 
 ## Status
 
-The initial comparative static source analysis (AP01–AP12) is documented in the [common architecture proposal](docs/analysis/common-architecture.md). GimliDS has a pinned [unmodified build and DSi XL Macro baseline](docs/emulators/gimlids.md). The project owner reported nine of nine revision 2 hardware regressions passed for [M2a](docs/emulators/gimlids-m2.md) and confirmed return to TWiLight Menu++ in the initial run. [M2b](docs/emulators/gimlids-m2b.md#hardware-validation) is complete with 14 of 15 hardware checks passed. Quit and cancel worked as intended. D64 persistence remains untested, and the known display issues are deferred to the shared libmacro dialog.
+The initial comparative static source analysis (AP01–AP12) is documented in the [common architecture proposal](docs/analysis/common-architecture.md). GimliDS has a pinned [unmodified build and DSi XL Macro baseline](docs/emulators/gimlids.md). The project owner reported nine of nine revision 2 hardware regressions passed for [M2a](docs/emulators/gimlids-m2.md) and confirmed return to TWiLight Menu++ in the initial run. [M2b](docs/emulators/gimlids-m2b.md#hardware-validation) is complete with 14 of 15 checks passed in the original hardware run. In the D64 follow-up, the owner reloaded and ran the saved program in Fast Drive mode. True Drive returned `?FILE NOT FOUND` when loading the directory, leaving persistence unverified in that mode. The known confirmation display issues are deferred to the shared dialog. The [M3a report](docs/emulators/gimlids-m3a.md) records the extraction and the test build.
 
-Run the [host regression suites](docs/emulators/gimlids-m2b.md#host-regression-tests) with `python3 tests/gimlids-m2b/run.py ../GimliDS` against an M2b checkout. The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
+Run the [M3a host regressions](docs/emulators/gimlids-m3a.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
 

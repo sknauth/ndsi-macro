@@ -26,29 +26,38 @@ def extract_input_filter(display):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gimlids", type=Path, help="path to the GimliDS source checkout")
+    parser.add_argument("--libmacro", type=Path, help="libmacro directory for M3a and later")
     args = parser.parse_args()
     source = args.gimlids.resolve() / "arm9" / "source"
     tests = Path(__file__).resolve().parent
     compiler = os.environ.get("CXX", "c++")
     flags = ["-std=c++17", "-Wall", "-Wextra", "-Werror"]
+    library = args.libmacro.resolve() if args.libmacro else None
 
     try:
         print(f"Testing GimliDS sources in {source}", flush=True)
         with TemporaryDirectory(prefix="gimlids-m2a-") as temp:
             build = Path(temp)
-            (build / "macro_input_filter.inc").write_text(
-                extract_input_filter(source / "Display.cpp"), encoding="utf-8"
-            )
+            settings_sources = [source / "MacroMode.cpp"]
+            hotkey_sources = [tests / "hotkey.cpp"]
+            if library:
+                flags += ["-DGIMLIDS_LIBMACRO", "-I", library / "include"]
+                settings_sources.append(library / "src" / "settings.cpp")
+                hotkey_sources.append(library / "src" / "input.cpp")
+            else:
+                (build / "macro_input_filter.inc").write_text(
+                    extract_input_filter(source / "Display.cpp"), encoding="utf-8"
+                )
             settings = build / "settings"
             hotkey = build / "hotkey"
             subprocess.run(
-                [compiler, *flags, "-I", source, source / "MacroMode.cpp",
+                [compiler, *flags, "-I", source, *settings_sources,
                  tests / "settings.cpp", "-Wl,--wrap=fopen", "-o", settings],
                 check=True,
             )
             subprocess.run([settings], cwd=build, check=True)
             subprocess.run(
-                [compiler, *flags, "-I", build, tests / "hotkey.cpp", "-o", hotkey],
+                [compiler, *flags, "-I", build, *hotkey_sources, "-o", hotkey],
                 check=True,
             )
             subprocess.run([hotkey], cwd=build, check=True)

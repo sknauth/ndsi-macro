@@ -45,21 +45,36 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 - [x] Route native **QUIT GIMLIDS** and the two-second **L + R + Down + B** shortcut through one path in Macro and dual-screen modes. Support global `confirm_quit=on/off`, default off, with native pause restoration after cancel.
 - [x] Check pending writes before native cleanup and SDK exit. Extend the host suite and build the [M2b hardware test build](docs/emulators/gimlids-m2b.md#hardware-test-build).
-- [x] Record the owner's [hardware result](docs/emulators/gimlids-m2b.md#hardware-validation). Quit and cancel worked as intended, with 14 of 15 checks passed and D64 persistence untested.
-- [ ] Verify D64 persistence in fast-drive and True Drive modes. Keep the remaining [persistence and hardware validation](docs/emulators/gimlids-m2b.md#outstanding-validation) open. Full direct-content launcher integration remains M5.
+- [x] Record the owner's [hardware result](docs/emulators/gimlids-m2b.md#hardware-validation). Quit and cancel worked as intended, with 14 of 15 checks passed before the D64 follow-up.
+- [x] Verify Fast Drive D64 persistence by remounting the disk after emulator restart and loading and running the saved program.
+- [ ] Diagnose True Drive's `?FILE NOT FOUND` on directory load and repeat the D64 write and readback check. Keep busy-drive, error-path and the remaining [persistence and hardware validation](docs/emulators/gimlids-m2b.md#outstanding-validation) open. Full direct-content launcher integration remains M5.
 
 ## M3 — Shared native frontend library (libmacro)
 
-- [ ] Extract proven display, input, configuration and lifecycle functionality from the native GimliDS integration; avoid a speculative API.
-- [ ] Define a minimal interface between the library and each emulator.
-- [ ] Address the [M2b display limitations](docs/emulators/gimlids-m2b.md#known-ui-limitations) in the shared libmacro dialog. Preserve the gameplay view when showing confirmation and verify title rendering from gameplay, keyboard and native menus.
-- [ ] Integrate with StellaDS and exercise the interface with an independently authored reference emulator early (GameYob is proposed). Validate portability to BlocksDS before claiming SDK independence.
-- [ ] Keep time-critical rendering and audio paths native to each emulator unless measurements justify a change.
+### M3a — Extract existing functionality
+
+- [x] Extract the configuration, display shortcut input filter and quit policy used by GimliDS into a small `libmacro` source library. Keep hardware access and native emulator operations in GimliDS.
+- [x] Run the M2b regression suite against the extraction and produce a [native hardware-test build](docs/emulators/gimlids-m3a.md).
+- [ ] Verify functional equivalence to M2b on hardware.
+
+### M3b — Shared Quick Menu and confirmation dialog
+
+- [ ] Implement the same Quick Menu for Macro and dual-screen operation. Start with **Resume**, **Save State**, **Load State**, **Reset**, **Emulator Menu** and **Quit**. Use capabilities and current state to determine which actions are available.
+- [ ] Address the [M2b display limitations](docs/emulators/gimlids-m2b.md#known-ui-limitations) in the shared confirmation dialog. Preserve the gameplay view and verify title rendering from gameplay, keyboard and native menus.
+- [ ] Evaluate **L+R+SELECT** as the provisional Quick Menu hotkey and resolve overlaps with native bindings before assigning it. See [input conflicts](docs/analysis/input.md#quick-menu-hotkey-candidate).
+
+### M3c — Connect native GimliDS operations
+
+- [ ] Wire Quick Menu actions to the native GimliDS lifecycle, state operations and emulator menu. Retain the native menus and persistence formats.
+
+### M3d — Integrate StellaDS, then GameYob
+
+- [ ] Integrate StellaDS first and then validate the interface on independently authored GameYob. Preserve their native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
 
 ## M4 — Consistent in-game experience
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
-- [ ] Extend shared configuration and introduce a small common Quick Menu alongside native advanced menus as justified by the reference implementations. Keep Macro Mode and quit confirmation centrally configured.
+- [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.
