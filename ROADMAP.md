@@ -66,9 +66,11 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Validate the Quick Menu and dialog on intact dual-screen hardware, including both native LCD Swap positions.
 - [ ] Deliberately induce storage write failures and verify error presentation and return to the emulator. See the [outstanding M3b checks](docs/emulators/gimlids-m3b.md#remaining-hardware-validation).
 
-### M3c — Connect native GimliDS operations
+### M3c — Connect native GimliDS operations (hardware validation pending)
 
-- [ ] Connect **Save State**, **Load State**, **Reset** and **Emulator Menu** to native GimliDS operations. Retain native menus and persistence formats.
+- [x] Connect **Save State**, **Load State**, **Reset** and **Emulator Menu** to native GimliDS operations. Retain native menus and the `.gss` format.
+- [x] Run host regressions and the native build, and publish the [M3c test candidate](docs/emulators/gimlids-m3c.md#native-build-and-provenance).
+- [ ] Complete [hardware acceptance](docs/emulators/gimlids-m3c.md#hardware-acceptance-scope) and joint architectural and implementation review.
 
 ### M3d — Integrate StellaDS, then GameYob
 
