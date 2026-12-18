@@ -58,15 +58,15 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Verify functional equivalence to M2b on the DSi XL Macro. The project owner reported [17 of 17 hardware checks passed](docs/emulators/gimlids-m3a.md#hardware-acceptance).
 - [x] Complete and accept the [architecture review](docs/emulators/gimlids-m3a.md#accepted-architecture-review).
 
-### M3b — Shared Quick Menu and confirmation dialog
+### M3b — Shared Quick Menu and confirmation dialog (hardware validation pending)
 
-- [ ] Implement the same Quick Menu for Macro and dual-screen operation. Start with **Resume**, **Save State**, **Load State**, **Reset**, **Emulator Menu** and **Quit**. Use capabilities and current state to determine which actions are available.
-- [ ] Address the [M2b display limitations](docs/emulators/gimlids-m2b.md#known-ui-limitations) in the shared confirmation dialog. Preserve the gameplay view and verify title rendering from gameplay, keyboard and native menus.
-- [ ] Evaluate **L+R+SELECT** as the provisional Quick Menu hotkey and resolve overlaps with native bindings before assigning it. See [input conflicts](docs/analysis/input.md#quick-menu-hotkey-candidate).
+- [x] Implement the shared Quick Menu and dialog. Enable **Resume** and **Quit** in GimliDS and display other supported actions as unavailable until their M3c integration.
+- [x] Draw confirmation over the current view with independent glyphs. Enable **L+R+SELECT** provisionally in GimliDS with explicit chord precedence and centralized shared hotkeys. See the [M3b candidate](docs/emulators/gimlids-m3b.md).
+- [ ] Verify menu controls, native input conflicts and [dialog rendering and restoration](docs/testing/hardware-regression.md#gimlids) on Macro and intact dual-screen hardware. Complete joint review before closing M3b.
 
 ### M3c — Connect native GimliDS operations
 
-- [ ] Wire Quick Menu actions to the native GimliDS lifecycle, state operations and emulator menu. Retain the native menus and persistence formats.
+- [ ] Connect **Save State**, **Load State**, **Reset** and **Emulator Menu** to native GimliDS operations. Retain native menus and persistence formats.
 
 ### M3d — Integrate StellaDS, then GameYob
 

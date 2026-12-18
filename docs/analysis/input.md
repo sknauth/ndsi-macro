@@ -108,6 +108,8 @@ An exact mask requires no additional held bits; a subset mask permits extra keys
 
 **L+R+SELECT** is the provisional global Quick Menu binding for M3. Before activating it, evaluate native actions and profiles and give a matched chord one explicit dispatch path. Verify simultaneous and sequential presses, partial chords and release order alongside M2a's L+START display shortcut and M2b's held L+R+Down+B quit shortcut.
 
+GimliDS enables this candidate in M3b. A fresh SELECT edge with both shoulders held opens the Quick Menu. Other held physical buttons veto the match, while touch may still be held. A matched sample is consumed before native dispatch. SELECT pressed before the shoulders retains its native action, and L+R can run Turbo up to the sample that completes the chord. The native quit path takes precedence when a quit request is already pending. The [M3b report](../emulators/gimlids-m3b.md) defines the hardware acceptance scope.
+
 | Emulator | Existing inputs to check |
 | --- | --- |
 | GimliDS | L+R Turbo and SELECT for joystick-port swap or Turrican-specific input. The full Quick Menu chord must suppress these actions when matched. |
