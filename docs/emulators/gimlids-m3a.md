@@ -1,6 +1,6 @@
 # GimliDS M3a — Extract libmacro
 
-M3a moves the policy already exercised by M2b into `libmacro`. The acceptance criterion is functional equivalence to the [M2b hardware build](gimlids-m2b.md). The host suites and native build passed. Physical-device comparison is pending.
+M3a moves the policy already exercised by M2b into `libmacro`. The acceptance criterion is functional equivalence to the [M2b hardware build](gimlids-m2b.md). The published test candidate passed the host suites and native build. M3a remains open pending hardware acceptance.
 
 ## Architecture and files
 
@@ -31,9 +31,18 @@ python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro
 
 The runner also ran the original 17-case configuration subset. The six quit scenarios include hold and rearming behavior, Macro cancellation, cancellation while already paused, menu confirmation, retry after a cartridge write failure, and blocked shutdown for the two disk paths. The host harness supplies the DS hardware and storage boundaries. Actual screen routing, audio, disk readback and launcher handoff are device checks.
 
+The M3a suite was rerun from Git archives of the exact source revisions listed below and passed with the same results. The committed build inputs matched the isolated native build source files byte for byte.
+
 ## Native build
 
-`GimliDS-M3a-libmacro.nds` is in the GimliDS checkout. It was built from the `m3a/libmacro` working tree based on M2b `af37c6a8ed087fb0a45c4f0af07dd4949b9527da`, with the library and fork sources copied to an isolated build directory. Use the same [legacy SDK and toolchain](gimlids.md#legacy-build-and-repeatability). In an isolated GimliDS copy, with `LIBMACRO_DIR` pointing to the matching library source directory:
+The local hardware-test artifact is `GimliDS-M3a-libmacro.nds`. Use the following pair of source revisions with the [legacy SDK and toolchain](gimlids.md#legacy-build-and-repeatability).
+
+| Source | Branch | Exact revision |
+| --- | --- | --- |
+| GimliDS frontend and native build | `m3a/libmacro` | [`7f4bbc0cbbcaf0d32d03bb37ba9a6b5829e2e163`](https://github.com/sknauth/GimliDS/commit/7f4bbc0cbbcaf0d32d03bb37ba9a6b5829e2e163) |
+| `ndsi-macro` library and host regressions | `main` | [`e760a7b854761db77d74e3008c8c5a6dfd8d9c85`](https://github.com/sknauth/ndsi-macro/commit/e760a7b854761db77d74e3008c8c5a6dfd8d9c85) |
+
+In an isolated GimliDS copy, set `LIBMACRO_DIR` to the `libmacro` directory from the matching `ndsi-macro` revision and run the pinned build.
 
 ```bash
 docker run --rm \

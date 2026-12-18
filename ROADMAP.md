@@ -54,8 +54,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 ### M3a — Extract existing functionality
 
 - [x] Extract the configuration, display shortcut input filter and quit policy used by GimliDS into a small `libmacro` source library. Keep hardware access and native emulator operations in GimliDS.
-- [x] Run the M2b regression suite against the extraction and produce a [native hardware-test build](docs/emulators/gimlids-m3a.md).
-- [ ] Verify functional equivalence to M2b on hardware.
+- [x] Run the M2b regression suite, build the native test artifact, and publish the [matching source revisions and artifact checksum](docs/emulators/gimlids-m3a.md#native-build).
+- [ ] Verify functional equivalence to M2b on hardware and complete joint review before closing M3a.
 
 ### M3b — Shared Quick Menu and confirmation dialog
 
