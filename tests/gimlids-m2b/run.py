@@ -19,6 +19,10 @@ def build_quit_test(source, tests, build, compiler, extra_sources):
     for header in ("sysdeps.h", "C64.h", "Cartridge.h", "Display.h", "IEC.h", "1541gcr.h", "main.h"):
         (build / header).touch()
     shutil.copyfile(source / "Quit.cpp", build / "Quit.cpp")
+    overlay = source / "FrontendOverlay.cpp"
+    if overlay.is_file():
+        shutil.copyfile(overlay, build / "FrontendOverlay.cpp")
+        extra_sources = [*extra_sources, build / "FrontendOverlay.cpp"]
 
     cartridge = (source / "Cartridge.cpp").read_text(encoding="utf-8")
     start = cartridge.index("void Cartridge::CartFrame(void)")
@@ -52,6 +56,12 @@ def main():
         compiler += ["-I", library / "include"]
         settings_sources.append(library / "src" / "settings.cpp")
         quit_sources.append(library / "src" / "quit_policy.cpp")
+    m3b = (source / "FrontendOverlay.cpp").is_file()
+    if m3b:
+        if not args.libmacro:
+            parser.error("--libmacro is required for the M3b checkout")
+        compiler.append("-DGIMLIDS_M3B")
+        quit_sources.append(library / "src" / "menu.cpp")
 
     try:
         subprocess.run(m2a_command, check=True)
@@ -65,8 +75,15 @@ def main():
             subprocess.run([settings], cwd=build, check=True)
 
             quit_test = build_quit_test(source, tests, build, compiler, quit_sources)
-            for case in ("hold", "macro-cancel", "dual-cancel-paused", "menu-confirm",
-                         "cartridge-retry", "disk-errors"):
+            cases = ["hold", "macro-cancel", "dual-cancel-paused", "menu-confirm",
+                     "cartridge-retry", "disk-errors"]
+            if m3b:
+                cases += ["macro-keyboard", "quick-resume", "quick-quit"]
+                menu = build / "menu"
+                subprocess.run([*compiler, tests.parent / "libmacro-menu" / "menu.cpp",
+                                library / "src" / "menu.cpp", "-o", menu], check=True)
+                subprocess.run([menu], cwd=build, check=True)
+            for case in cases:
                 subprocess.run([quit_test, case], cwd=build, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"GimliDS M2b host regression failed. {error}\n")

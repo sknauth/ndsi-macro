@@ -1,0 +1,33 @@
+#ifndef LIBMACRO_MENU_H
+#define LIBMACRO_MENU_H
+
+#include <cstdint>
+
+namespace libmacro {
+
+enum class Action { Resume, SaveState, LoadState, Reset, EmulatorMenu, Quit };
+
+constexpr unsigned ActionBit(Action action) { return 1u << static_cast<unsigned>(action); }
+
+struct MenuActions {
+    unsigned supported;
+    unsigned available;
+};
+
+constexpr int PanelWidth = 192;
+constexpr int PanelHeight = 128;
+
+// A synchronous foreground session. The adapter owns screen resources and pause.
+struct MenuUi {
+    std::uint32_t (*held)();
+    void (*waitFrame)();
+    // Row-major pixels. Index zero is transparent; indices 1–5 form the panel palette.
+    void (*present)(const std::uint8_t *pixels);
+};
+
+Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial);
+bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation);
+
+}
+
+#endif

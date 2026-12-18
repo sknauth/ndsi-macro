@@ -2,6 +2,7 @@
 #define LIBMACRO_INPUT_H
 
 #include <cstdint>
+#include <libmacro/hotkeys.h>
 
 namespace libmacro {
 
@@ -12,6 +13,7 @@ struct DisplayInput {
 
 class DisplayShortcut {
 public:
+    constexpr DisplayShortcut() : chord(key::Display), start(key::Start), touch(key::Touch) {}
     constexpr DisplayShortcut(std::uint32_t shoulder, std::uint32_t start, std::uint32_t touch)
         : chord(shoulder | start), start(start), touch(touch) {}
 
