@@ -1,6 +1,6 @@
 # GimliDS M3b — Shared Quick Menu and dialog
 
-The published candidate passed the host tests and native build. Hardware acceptance and joint review are pending.
+M3b is complete for the agreed scope. The published candidate passed the host tests and native build, and the project owner accepted it on a Nintendo DSi XL Macro. The remaining hardware checks and deferred UX topics are recorded below.
 
 ## Behavior and integration
 
@@ -33,6 +33,22 @@ Linux with GCC 14.2.0 and Python 3.13.5 passed **27 configuration cases**, **fiv
 - Clean sequential build with the [M3a pinned Docker command](gimlids-m3a.md#native-build) from isolated source copies. It used devkitARM r65-1 with GCC 14.2.0, libnds 1.8.3-1, libfat-nds 1.1.5-1, Maxmod 1.0.15-1 and ndstool 2.3.1-1. The build issued the LTO wrapper's serial compilation notice.
 - The 29,540-byte ARM7 payload is identical to M3a. ARM9 grew from 852,372 to 854,700 bytes. ARM9 ITCM is 31,376 bytes.
 
-## Hardware acceptance scope
+## Hardware acceptance
+
+The project owner reported successful hardware acceptance of the published `GimliDS-M3b-quick-menu.nds` on a Nintendo DSi XL Macro. The result was reported for the run as a whole. Individual test IDs and a check count were not reported.
+
+The project owner perceived no negative performance impact during the run. This was a subjective observation. Benchmark measurements were outside the reported run.
+
+### Remaining hardware validation
+
+- Validate Quick Menu and dialog behavior on intact dual-screen hardware, including both native LCD Swap positions.
+- Deliberately induce a storage write failure on disposable media. Verify that the error is displayed and that the emulator can resume. See `HWR-CAP-09`, the write-error variant of `HWR-CAP-13`, and `HWR-GIM-12` where applicable.
+
+### Repeat-run scope
 
 Verify the NDS checksum and record the hardware and configuration in this report. Use [the Hardware Regression Suite](../testing/hardware-regression.md). Start with `HWR-CAP-10` through `HWR-CAP-13` and `HWR-GIM-13`. Recheck `HWR-GIM-02` and `HWR-GIM-03` for adjacent display and touch behavior, `HWR-CAP-06` through `HWR-CAP-09` for the existing quit paths, and `HWR-GEN-04` for launcher return. Compare affected input, pause and rendering paths with M3a on DSi XL Macro and intact dual-screen hardware. Retain the [earlier outstanding checks](gimlids-m3a.md#hardware-acceptance) separately.
+
+## UX topics deferred to M4
+
+- Add selectable global color themes, with the current blue palette as the starting default.
+- Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.

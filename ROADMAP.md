@@ -58,11 +58,13 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Verify functional equivalence to M2b on the DSi XL Macro. The project owner reported [17 of 17 hardware checks passed](docs/emulators/gimlids-m3a.md#hardware-acceptance).
 - [x] Complete and accept the [architecture review](docs/emulators/gimlids-m3a.md#accepted-architecture-review).
 
-### M3b — Shared Quick Menu and confirmation dialog (hardware validation pending)
+### M3b — Shared Quick Menu and confirmation dialog (complete)
 
 - [x] Implement the shared Quick Menu and dialog. Enable **Resume** and **Quit** in GimliDS and display other supported actions as unavailable until their M3c integration.
 - [x] Draw confirmation over the current view with independent glyphs. Enable **L+R+SELECT** provisionally in GimliDS with explicit chord precedence and centralized shared hotkeys. See the [M3b candidate](docs/emulators/gimlids-m3b.md).
-- [ ] Verify menu controls, native input conflicts and [dialog rendering and restoration](docs/testing/hardware-regression.md#gimlids) on Macro and intact dual-screen hardware. Complete joint review before closing M3b.
+- [x] Record the project owner's [successful hardware acceptance on Nintendo DSi XL Macro](docs/emulators/gimlids-m3b.md#hardware-acceptance) and close M3b for that scope.
+- [ ] Validate the Quick Menu and dialog on intact dual-screen hardware, including both native LCD Swap positions.
+- [ ] Deliberately induce storage write failures and verify error presentation and return to the emulator. See the [outstanding M3b checks](docs/emulators/gimlids-m3b.md#remaining-hardware-validation).
 
 ### M3c — Connect native GimliDS operations
 
@@ -76,6 +78,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
 - [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
+- [ ] Add selectable global color themes, with the current blue palette as the starting default.
+- [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.

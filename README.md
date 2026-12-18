@@ -39,7 +39,7 @@ These six references cover independently authored native architectures, devkitAR
 
 ## Architecture direction
 
-Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing, menus and persistence formats. M3a extracts the policy used by GimliDS into `libmacro` and keeps hardware access and operations in the emulator. The shared Quick Menu planned for M3b will serve Macro and dual-screen operation, with actions available according to emulator capabilities and current state.
+Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing, menus and persistence formats. `libmacro` supplies the shared policy, Quick Menu and dialog. GimliDS retains hardware access and native operations. The Quick Menu uses emulator capabilities and current state to determine which actions are available.
 
 Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses `confirm_quit=on/off` in the global libmacro configuration and defaults to off. Both settings can be edited in the shared INI. Both quit entry points use the same safe shutdown.
 
@@ -49,7 +49,9 @@ Each emulator fork keeps an upstream-only default branch. The project keeps its 
 
 The initial comparative static source analysis (AP01–AP12) is documented in the [common architecture proposal](docs/analysis/common-architecture.md). GimliDS has a pinned [unmodified build and DSi XL Macro baseline](docs/emulators/gimlids.md). The project owner reported nine of nine revision 2 hardware regressions passed for [M2a](docs/emulators/gimlids-m2.md) and confirmed return to TWiLight Menu++ in the initial run. [M2b](docs/emulators/gimlids-m2b.md#hardware-validation) is complete with 14 of 15 checks passed in the original hardware run. Fast Drive D64 readback passed in the follow-up, while True Drive persistence remains open. [M3a](docs/emulators/gimlids-m3a.md#hardware-acceptance) is complete after 17 of 17 reported checks passed on DSi XL Macro and the architecture review was accepted. Use the [hardware regression suite](docs/testing/hardware-regression.md) for future device runs.
 
-Run the [M3a host regressions](docs/emulators/gimlids-m3a.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
+[M3b](docs/emulators/gimlids-m3b.md#hardware-acceptance) is complete after the project owner accepted the shared Quick Menu and dialog on Nintendo DSi XL Macro. The owner perceived no negative performance impact during the run. Intact dual-screen validation and deliberately induced storage write failures remain open.
+
+Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
 
