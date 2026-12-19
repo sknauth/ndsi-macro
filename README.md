@@ -53,7 +53,7 @@ The initial comparative static source analysis (AP01–AP12) is documented in th
 
 [M3c](docs/emulators/gimlids-m3c.md#hardware-acceptance) is complete for the accepted Nintendo DSi XL Macro scope. Four native-action checks and the M3b regression checklist passed. Snapshot error handling (`HWR-GIM-16`) and intact dual-screen validation remain open. Native `.gss` saves still write directly to the target file.
 
-[M3d.1](docs/emulators/stellads.md#hardware-acceptance) has an unmodified, reproducible StellaDS baseline accepted on Nintendo DSi XL Macro. Intact dual-screen and dedicated SaveKey checks remain open.
+[M3d.1](docs/emulators/stellads.md#hardware-acceptance) has an unmodified, reproducible StellaDS baseline accepted on Nintendo DSi XL Macro. Intact dual-screen and dedicated SaveKey checks remain open. The [M3d.1a test candidate](docs/emulators/stellads-m3d1a.md) adds Macro Mode and the Resume Quick Menu. It is pending hardware acceptance and joint code review.
 
 Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 
@@ -61,4 +61,4 @@ See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for devel
 
 ## Licensing
 
-The project license has not yet been selected. Upstream code remains subject to its respective license. Verify license compatibility before copying, combining or distributing third-party code. The goal is open-source development; no new license grant is asserted by this document.
+[libmacro](libmacro/) is copyright 2026 Steffen Knauth and is available under the [MIT (Expat) license](libmacro/LICENSE), SPDX identifier `MIT`. The license applies to the independently developed libmacro code. Emulator forks, bundled dependencies and other project material retain their respective terms. Preserve upstream license notices and attribution when distributing a combined build.

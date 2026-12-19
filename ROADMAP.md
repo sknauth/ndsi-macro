@@ -82,7 +82,7 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Record [native baseline acceptance on Nintendo DSi XL Macro](docs/emulators/stellads.md#hardware-acceptance). The project owner reported all agreed Macro checks passed.
 - [ ] Complete intact dual-screen validation and dedicated SaveKey persistence tests.
 - [x] Compare the audited StellaDS source with the accepted GimliDS M3c adapter and [agree on the integration stages](docs/emulators/stellads-integration.md).
-- [ ] **M3d.1a — Macro Mode, overlay and Resume.** [Local test candidate](docs/emulators/stellads-m3d1a.md) pending a licensing decision before publication, hardware acceptance and joint review.
+- [ ] **M3d.1a — Macro Mode, overlay and Resume.** [Published test candidate](docs/emulators/stellads-m3d1a.md) pending hardware acceptance and joint code review.
 - [ ] **M3d.1b — Checked Quit lifecycle.** Connect normal Quit entry points and report SaveKey write status before shutdown.
 - [ ] **M3d.1c — Native actions.** Connect Reset, Save State, Load State and Emulator Menu while preserving native semantics and persistence formats.
 
@@ -137,7 +137,7 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 - Future candidate selection beyond the six initial references.
 - Toolchain and pinned build environment.
 - How emulator builds will enforce the agreed binding to a specific libmacro revision.
-- Project licensing, library API and exact hotkey mappings.
+- Licensing beyond libmacro, library API and exact hotkey mappings.
 - Shared library configuration format, path, parser and schema evolution beyond the implemented M2 settings.
 - Menu rendering, safe native lifecycle hooks, persistence error reporting and exact adapter boundaries.
 - Direct C64 disk autostart policy and verified launcher return behavior.

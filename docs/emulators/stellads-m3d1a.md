@@ -1,6 +1,6 @@
 # M3d.1a — StellaDS Macro Mode and Resume Quick Menu
 
-A local candidate is ready for hardware validation. M3d.1a remains open pending licensing approval for publication, hardware acceptance and joint review. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
+The test candidate is published for hardware validation. M3d.1a remains open pending hardware acceptance and joint code review. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
 
 ## Implementation
 
@@ -24,13 +24,16 @@ python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro "$build_root/library/libm
 
 All six StellaDS adapter checks and the GimliDS/libmacro suite passed with Debian GCC 14.2.0. The GimliDS run used the accepted M3c revision `88c4712ff29d072ac27c2176adad56119461dea4` and included the prior configuration, hotkey, dialog, quit and M3c action and snapshot checks.
 
-## Local candidate and reproducibility
+## Published candidate and reproducibility
+
+[Download `StellaDS-M3d1a-quick-menu.nds`](https://github.com/sknauth/StellaDS/raw/47d9ff43662b7fbce261bf051af9a506ba50a1e9/StellaDS-M3d1a-quick-menu.nds). The local artifact remains beside the repository checkouts. The `test-builds/m3d1a-quick-menu` branch carries the binary, [corresponding-source instructions](https://github.com/sknauth/StellaDS/blob/47d9ff43662b7fbce261bf051af9a506ba50a1e9/M3d1a-SOURCE.md), and distribution notices.
 
 | Input | Exact value |
 | --- | --- |
 | StellaDS upstream base | `f8883d341727971e49e7ac4be88f5817d5b8236a` |
-| StellaDS source | `9c4e6aca04cd37c1ca7cd427a44a2377a20cbd7b` on local `m3d.1a/quick-menu` |
-| libmacro | `902c5ba4e3960b8e1eb369303311e69fb880a616`, the accepted GimliDS M3c pairing, with no libmacro source modifications |
+| StellaDS source | [`2c9cf6c2c7d9da4279385c766202f064c546be63`](https://github.com/sknauth/StellaDS/tree/2c9cf6c2c7d9da4279385c766202f064c546be63) on `m3d.1a/quick-menu` |
+| libmacro | [`205e7b26c5da2690ea3abe55a9caf02422f7d8e9`](https://github.com/sknauth/ndsi-macro/tree/205e7b26c5da2690ea3abe55a9caf02422f7d8e9/libmacro) on `main`, the accepted M3c implementation with MIT notices |
+| Publication commit | `47d9ff43662b7fbce261bf051af9a506ba50a1e9` on `test-builds/m3d1a-quick-menu` |
 | Local artifact | `StellaDS-M3d1a-quick-menu.nds` |
 | SHA-256 | `f5ababbbcb4eb9f26fe03f1645af968a98a5e6f29df0df8ef8aa99eb4a56d000` |
 | Docker image | `devkitpro/devkitarm@sha256:a998edf6b06416b5c053edbcd879abfa22b1b88e9cd3f267f5c4ee9fec71a93a` |
@@ -39,15 +42,15 @@ All six StellaDS adapter checks and the GimliDS/libmacro suite passed with Debia
 From the project checkout with the sibling StellaDS checkout containing the candidate commit:
 
 ```bash
-stella_revision=9c4e6aca04cd37c1ca7cd427a44a2377a20cbd7b
-library_revision=902c5ba4e3960b8e1eb369303311e69fb880a616
+stella_revision=2c9cf6c2c7d9da4279385c766202f064c546be63
+library_revision=205e7b26c5da2690ea3abe55a9caf02422f7d8e9
 build_root=$(mktemp -d)
 mkdir "$build_root/source" "$build_root/library"
 git -C ../StellaDS archive "$stella_revision" | tar -xf - -C "$build_root/source"
 git archive "$library_revision" libmacro | tar -xf - -C "$build_root/library"
 docker run --rm --network none \
   --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -e "SOURCE_DATE_EPOCH=$(git -C ../StellaDS show -s --format=%ct "$stella_revision")" \
+  -e SOURCE_DATE_EPOCH=1797699937 \
   -v "$build_root/source:/src" -v "$build_root/library/libmacro:/libmacro:ro" -w /src \
   devkitpro/devkitarm@sha256:a998edf6b06416b5c053edbcd879abfa22b1b88e9cd3f267f5c4ee9fec71a93a \
   sh -c 'make clean && make -j1 LIBMACRO_DIR=/libmacro'
@@ -55,7 +58,7 @@ cp "$build_root/source/StellaDS.nds" "$build_root/StellaDS-M3d1a-quick-menu.nds"
 sha256sum "$build_root/StellaDS-M3d1a-quick-menu.nds"
 ```
 
-The clean native build completed without warnings. The NDS header supplies payload sizes. The ARM9 map supplies TCM and RAM values, expressed in bytes.
+The clean rebuild from the publication source revisions completed without warnings and was byte-identical to the existing local artifact. `SOURCE_DATE_EPOCH` retains the original candidate’s embedded build date. The NDS header supplies payload sizes. The ARM9 map supplies TCM and RAM values, expressed in bytes.
 
 | Metric | Baseline | M3d.1a | Delta |
 | --- | ---: | ---: | ---: |
@@ -77,13 +80,8 @@ Use the exact local artifact and record the hardware, storage, launcher, configu
 - Use `HWR-CAP-01`–`05` for Macro and intact dual-screen routing, preference precedence, applicable FAT volumes and sleep/wake. Use `HWR-CAP-10`–`12` for the Quick Menu only from gameplay, including with the native panel or specialist controller view displayed. The capability check expects only Resume.
 - Use `HWR-STL-01`–`03` for panel access, held-touch filtering, the screenshot/overlay round trip, PAL/NTSC and full-speed pacing, audio and native halt. Keep dedicated SaveKey and shared-quit error checks for their separate scope.
 
-## Licensing review for publication
+## Licensing and source provenance
 
-StellaDS supplies the GPL version 2 text and describes the distribution as GPL 2.0 in its README. Its Stella `Copyright.txt` allows version 2 or later for the covered code. Keep the StellaDS port attribution and individual upstream notices. The GimliDS README also retains the original Frodo GPL version 2 or later notice. libmacro is independently developed in the project repository, which has no selected license. The existing SDK dependencies use zlib-style terms for libnds, MIT for dswifi and BSD-style redistribution terms in libfat headers. Preserve their notices and use the exact corresponding source and build instructions when preparing any distribution. [StellaDS README](https://github.com/sknauth/StellaDS/blob/f8883d3/README.md#L38-L47) · [Stella copyright notice](https://github.com/sknauth/StellaDS/blob/f8883d3/Copyright.txt) · [GimliDS licensing](https://github.com/sknauth/GimliDS/blob/88c4712/README.md#L174-L205) · [libnds notices](https://github.com/devkitPro/libnds/blob/master/libnds_license.txt)
+The project owner approved MIT (Expat), SPDX `MIT`, for libmacro. The [library license](../../libmacro/LICENSE) and per-file SPDX notices name Steffen Knauth. History shows the project-authored M3a settings, input and quit extraction in `e760a7b`, the M3b menu and its small embedded glyph table in `8bd87ee`, and the M3c dialog change in `902c5ba`. Comparing the licensed revision with the accepted M3c revision after stripping the SPDX headers shows identical source bodies. The source review found no imported emulator code or separate font assets in the libmacro tree.
 
-| Option for the independent libmacro code | Effect |
-| --- | --- |
-| MIT (Expat) or BSD-2-Clause | Permissive option compatible with GPLv2 combinations, with broader reuse of libmacro itself. Carry the library copyright and license notices and comply with the applicable GPL terms for the combined emulator. MIT is the proposed option if the owner wants that flexibility. |
-| GPL-2.0-or-later | Copyleft option with a GPLv2 route for compatibility with the current emulator targets. Use if the owner prefers copyleft for redistributed libmacro derivatives. |
-
-Retain a GPLv2-compatible path for files governed by version 2 terms. GPLv3-only and Apache-2.0 do not provide that path. The project owner must approve the licensing choice and confirm rights to license the independently developed code. Before publishing, verify third-party asset and source notices and prepare corresponding source for the exact binary under the applicable terms. The local candidate, implementation and documentation commits have not been pushed. [GNU compatibility chart](https://www.gnu.org/licenses/quick-guide-gplv3.pdf#page=4) · [GPL version 2 text](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+The StellaDS source diff covers the adapter, ARM9 build inputs and the two native frontend entry points. Dated modification notices are included. The upstream GPL text, Stella and StellaDS credits, the Aaron Giles notice, native assets, ARM7 and the emulation core were verified against `f8883d3`. The combined binary is distributed under the applicable StellaDS GPL version 2 terms. The publication branch includes attribution and the notices for libmacro and the linked SDK components. Its source manifest identifies exact upstream revisions, including the MPL 2.0 DS CRT source, and records the image digest and build steps. [StellaDS copyright](https://github.com/sknauth/StellaDS/blob/2c9cf6c2c7d9da4279385c766202f064c546be63/Copyright.txt) · [Publication notices and corresponding source](https://github.com/sknauth/StellaDS/blob/47d9ff43662b7fbce261bf051af9a506ba50a1e9/M3d1a-SOURCE.md)
