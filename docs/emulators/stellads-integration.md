@@ -1,6 +1,16 @@
 # M3d.1 — StellaDS integration review
 
-The proposal is to reuse libmacro's preference reader, Quick Menu, dialogs and hotkey definitions with a StellaDS-specific foreground adapter. The first UI candidate would support Resume and preserve native guest timing and ARM7 behavior. Shared Quit and the other native actions have separate review gates because StellaDS currently cannot reliably report SaveKey or snapshot write failures. This is a source review and integration proposal. The [unmodified baseline report](stellads.md) records the artifact and hardware results.
+The source analysis compares the unmodified StellaDS revision with the accepted GimliDS M3c implementation. The project owner accepted the integration stages below. The [unmodified baseline report](stellads.md) records the artifact and hardware results.
+
+## Accepted integration stages
+
+- **M3d.1a** implements Macro Mode, a temporary overlay and Resume. Keep L+R+A for the native touch panel and use L+R+SELECT as the provisional Quick Menu chord. Prefer a foreground lease of VRAM E. See the [implementation and candidate report](stellads-m3d1a.md).
+- **M3d.1b** covers a checked Quit lifecycle, including SaveKey write-status handling.
+- **M3d.1c** covers Reset, Save State, Load State and Emulator Menu.
+
+Reuse the accepted libmacro implementation where possible. Keep hardware access and native emulator operations in the StellaDS adapter. Licensing approval is required before publishing a combined build. Each stage has its own hardware acceptance and joint review.
+
+## Reviewed revisions
 
 | Reviewed source | Exact revision |
 | --- | --- |

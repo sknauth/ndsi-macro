@@ -81,9 +81,10 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Establish a reproducible build of unmodified StellaDS at the audited revision and publish the [hardware test candidate](docs/emulators/stellads.md#published-hardware-candidate).
 - [x] Record [native baseline acceptance on Nintendo DSi XL Macro](docs/emulators/stellads.md#hardware-acceptance). The project owner reported all agreed Macro checks passed.
 - [ ] Complete intact dual-screen validation and dedicated SaveKey persistence tests.
-- [x] Compare the audited StellaDS source with the accepted GimliDS M3c adapter and [document the proposed integration](docs/emulators/stellads-integration.md).
-- [ ] Review the StellaDS integration proposal jointly before implementation.
-- [ ] Integrate libmacro while preserving StellaDS's native menus, persistence and timing-sensitive paths.
+- [x] Compare the audited StellaDS source with the accepted GimliDS M3c adapter and [agree on the integration stages](docs/emulators/stellads-integration.md).
+- [ ] **M3d.1a — Macro Mode, overlay and Resume.** [Local test candidate](docs/emulators/stellads-m3d1a.md) pending a licensing decision before publication, hardware acceptance and joint review.
+- [ ] **M3d.1b — Checked Quit lifecycle.** Connect normal Quit entry points and report SaveKey write status before shutdown.
+- [ ] **M3d.1c — Native actions.** Connect Reset, Save State, Load State and Emulator Menu while preserving native semantics and persistence formats.
 
 #### M3d.2 — GameYob integration
 

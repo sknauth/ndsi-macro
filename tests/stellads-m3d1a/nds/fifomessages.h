@@ -1,0 +1,6 @@
+#ifndef STELLADS_TEST_FIFOMESSAGES_H
+#define STELLADS_TEST_FIFOMESSAGES_H
+
+constexpr unsigned SOUND_SET_VOLUME = 0x00100000;
+
+#endif
