@@ -66,11 +66,13 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Validate the Quick Menu and dialog on intact dual-screen hardware, including both native LCD Swap positions.
 - [ ] Deliberately induce storage write failures and verify error presentation and return to the emulator. See the [outstanding M3b checks](docs/emulators/gimlids-m3b.md#remaining-hardware-validation).
 
-### M3c — Connect native GimliDS operations (hardware validation pending)
+### M3c — Connect native GimliDS operations (complete)
 
 - [x] Connect **Save State**, **Load State**, **Reset** and **Emulator Menu** to native GimliDS operations. Retain native menus and the `.gss` format.
 - [x] Run host regressions and the native build, and publish the [M3c test candidate](docs/emulators/gimlids-m3c.md#native-build-and-provenance).
-- [ ] Complete [hardware acceptance](docs/emulators/gimlids-m3c.md#hardware-acceptance-scope) and joint architectural and implementation review.
+- [x] Record [hardware acceptance on Nintendo DSi XL Macro](docs/emulators/gimlids-m3c.md#hardware-acceptance). `HWR-GIM-14`, `HWR-GIM-15`, `HWR-GIM-17`, `HWR-GIM-18` and the M3b regression checklist passed.
+- [ ] Prepare fixtures and run `HWR-GIM-16`. Snapshot error handling remains unverified on hardware.
+- [ ] Complete [intact dual-screen validation and the previously deferred hardware checks](docs/emulators/gimlids-m3c.md#remaining-hardware-validation).
 
 ### M3d — Integrate StellaDS, then GameYob
 
@@ -82,6 +84,9 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
 - [ ] Add selectable global color themes, with the current blue palette as the starting default.
 - [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
+- [ ] Discuss whether reset confirmation should be configurable.
+- [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
+- [ ] Discuss a shared interactive settings menu for global libmacro preferences. This is a proposal to reconsider the current manual configuration policy and requires an architecture decision.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.
@@ -116,6 +121,7 @@ The early performance prototype may run in parallel with M1–M3. Full-speed emu
 
 ## Open decisions
 
+- Discuss the scope of emulator-specific error-path testing and possible native persistence improvements, including transactional snapshot writes. Decide separately whether emulator-internal work belongs in the project scope.
 - Future candidate selection beyond the six initial references.
 - Toolchain and pinned build environment.
 - How emulator builds will enforce the agreed binding to a specific libmacro revision.

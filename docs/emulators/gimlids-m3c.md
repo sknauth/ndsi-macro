@@ -1,6 +1,6 @@
 # GimliDS M3c — Native Quick Menu actions
 
-The published candidate passed the host regressions and native build. M3c remains open for hardware acceptance and joint architectural and implementation review.
+M3c is complete for the agreed Nintendo DSi XL Macro scope. The published candidate passed the host regressions and native build and was accepted on hardware by the project owner. The remaining coverage is recorded below.
 
 ## Implementation
 
@@ -39,6 +39,33 @@ Linux with GCC 14.2.0 and Python 3.13.5 passed **53 checks** across 27 configura
 | ARM7 payload | 29,540 bytes | 29,540 bytes, byte-for-byte identical |
 | ARM9 ITCM section | 31,376 bytes | 31,360 bytes |
 
-## Hardware acceptance scope
+## Hardware acceptance
+
+The project owner tested the published `GimliDS-M3c-native-actions.nds` on a Nintendo DSi XL Macro. The results are recorded at the reported granularity.
+
+| Check | Result |
+| --- | --- |
+| `HWR-GIM-14` — Snapshot availability | Pass |
+| `HWR-GIM-15` — Native `.gss` round trip | Pass |
+| `HWR-GIM-17` — Confirmed native reset | Pass |
+| `HWR-GIM-18` — Native menu handoff | Pass on the tested Macro device. Intact dual-screen variants remain open. |
+| M3b regression checklist | Pass, reported in aggregate |
+| `HWR-GIM-16` — Snapshot errors and write failure | Not run due to time constraints and required fixture preparation |
+
+Snapshot error handling remains unverified on hardware. The native writer opens the target `.gss` directly, so a failed save can leave an incomplete file or overwrite an earlier state.
+
+### Remaining hardware validation
+
+- Prepare disposable fixtures and run `HWR-GIM-16`, covering early and late snapshot load failures and an induced snapshot write failure.
+- Validate the relevant cases on intact dual-screen hardware, including native menu handoff and LCD Swap.
+- Keep [M3b's deferred hardware checks](gimlids-m3b.md#remaining-hardware-validation) and [earlier outstanding coverage](gimlids-m3a.md#hardware-acceptance) open, including deliberately induced quit-time storage failures and True Drive persistence.
+
+### Repeat-run scope
 
 Verify the NDS checksum and record the results against `HWR-GIM-14` through `HWR-GIM-18` in the [hardware regression suite](../testing/hardware-regression.md#gimlids). Compare on DSi XL Macro and intact dual-screen hardware. Recheck `HWR-CAP-10`, `HWR-CAP-13` and `HWR-GIM-13` for adjacent pause, quit and display behavior. Use disposable snapshot and media fixtures for error cases. Retain the [earlier outstanding checks](gimlids-m3b.md#remaining-hardware-validation) separately.
+
+## Deferred discussions
+
+M4 will discuss whether reset confirmation should be configurable, how A and B should behave consistently across confirmation and informational dialogs, and whether a shared interactive settings menu should replace or supplement manual configuration of global libmacro preferences. The existing manual configuration policy remains in effect pending an architecture decision.
+
+A future review will consider the scope of emulator-specific error-path testing and whether to pursue native persistence improvements such as transactional snapshot writes. The review will determine whether any emulator-internal work is warranted.
