@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Steffen Knauth
+// SPDX-License-Identifier: MIT
+
 #ifndef LIBMACRO_MENU_H
 #define LIBMACRO_MENU_H
 

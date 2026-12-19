@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Steffen Knauth
+// SPDX-License-Identifier: MIT
+
 #include <libmacro/hotkeys.h>
 #include <libmacro/menu.h>
 
