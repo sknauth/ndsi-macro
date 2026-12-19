@@ -1,6 +1,6 @@
 # M3d.1a — StellaDS Macro Mode and Resume Quick Menu
 
-The project owner completed the reported Nintendo DSi XL Macro run of the initial candidate and approved the architecture review and flicker correction. M3d.1a remains open pending hardware validation of the corrected build. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
+M3d.1a is complete for the accepted Nintendo DSi XL Macro scope. The project owner approved the architecture review and accepted the corrected `StellaDS-M3d1a2-quick-menu.nds` after all focused hardware checks passed. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. M3d.1b requires joint review and approval before implementation.
 
 ## Corrected candidate
 
@@ -34,12 +34,20 @@ The ARM7 payload is byte-identical across the upstream baseline and both M3d.1a 
 
 ### Focused hardware regression
 
-Use the corrected artifact on Nintendo DSi XL Macro and record the selected variants and fixture. The device result for this binary is pending.
+The project owner ran the focused checklist with the corrected artifact on Nintendo DSi XL Macro. **All focused checks passed.**
 
 - `HWR-STL-02`, `HWR-CAP-10` and `HWR-CAP-12` — Open Quick Menu with L+R+SELECT from gameplay and with the native panel visible. Tap and hold Up and Down repeatedly. The Resume-only panel should stay visible without blinking. Try A and B on separate runs. Verify the previous view and basic gameplay and audio return. Hold a button or stylus through entry or exit, then verify fresh input works after release. Take screenshots with L+R+Y before and after the overlay and inspect both BMPs.
 - `HWR-STL-01` and `HWR-CAP-11` — Exercise native SELECT and L+R+A. Try a held stylus and a stylus press timed near the swap into the Atari panel. Verify the newly visible control responds only after lifting and touching again, and the hidden panel stays inactive when returning to gameplay.
 
-Keep detailed PAL/NTSC and resume pacing, native halt preservation, intact dual-screen validation and the dedicated baseline SaveKey tests deferred as recorded below. Multi-action rendering uses the host fixture until StellaDS exposes another action.
+### Direct ROM launch via TWiLight Menu++
+
+Direct ROM launch passed on the Nintendo DSi XL Macro with the corrected StellaDS binary installed in `/_nds/TWiLightMenu/emulators`. The initial attempt had a deployment error. Installing the corrected binary in that directory resolved the launch issue.
+
+### Remaining validation
+
+- Detailed PAL/NTSC and resume pacing, including full-speed timing where applicable, and preservation of the native halt state across the Quick Menu round trip remain deferred under `HWR-STL-03`.
+- Intact dual-screen validation, including both LCD routes, and the dedicated baseline SaveKey persistence tests remain open.
+- Multi-action rendering on physical hardware remains deferred until StellaDS exposes another action. The host fixture covers selection changes and continuous sprite visibility across page updates.
 
 ## Initial candidate implementation
 
