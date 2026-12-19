@@ -60,7 +60,7 @@ Sources: [Display.cpp:415–484](https://github.com/sknauth/GimliDS/blob/6673889
 ### StellaDS — `f8883d3`
 
 - Startup routes main to top. `dsShowScreenEmu()` configures main Mode 5, bank A at `0x06000000`, bank B at `0x06060000` for framebuffers, and an 8-bit bitmap BG3 with affine scaling/offsets. The menu setup maps C to sub BG.
-- D–I use LCDC. Source comments describe screenshot storage across LCDC space beginning with E and audio data in I. `TIASound.cpp` also uses `0x068A1000` for the TIA buffer. These banks are not safe generic frontend scratch space.
+- D–I use LCDC. Screenshots capture into D and use 112 KiB starting at E to back up cartridge work space. TIA audio uses I at `0x068A0000` and `0x068A1000`. See the [runtime ownership audit](../emulators/stellads-integration.md#display-and-hardware-ownership) for modal-rendering constraints.
 - L+R+A invokes `lcdSwap()` in the changed-key path. This is a routing change, not a complete Macro power policy.
 - Existing touch UI supports controller-specific keypad and paddle modes; physical touch coordinates must not be blindly routed to a hidden native UI.
 - Candidate integration: preserve bitmap and DMA paths, existing state machine and controller options; add context-aware routing and explicit Macro backlight policy via adapter. Native touch-controller modes may need a different single-screen UX, not merely a swap.

@@ -2,6 +2,8 @@
 
 The unmodified reference builds with the same pinned devkitARM image used by GimliDS. The project owner accepted the baseline on Nintendo DSi XL Macro. Intact dual-screen and dedicated SaveKey checks remain open.
 
+The [StellaDS integration analysis](stellads-integration.md) compares this revision with the accepted GimliDS M3c implementation and is pending joint architecture review.
+
 ## Source and build requirements
 
 - Source revision `f8883d341727971e49e7ac4be88f5817d5b8236a`. The local checkout and the fork's `origin/master` were clean and at that revision. The baseline uses the exact audited commit. [StellaDS reference source](https://github.com/sknauth/StellaDS/tree/f8883d341727971e49e7ac4be88f5817d5b8236a)
