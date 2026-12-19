@@ -1,6 +1,6 @@
 # M3d.1a — StellaDS Macro Mode and Resume Quick Menu
 
-The test candidate is published for hardware validation. M3d.1a remains open pending hardware acceptance and joint code review. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
+The project owner completed the reported Nintendo DSi XL Macro run of the published candidate. M3d.1a remains open pending joint code review, including the proposed correction for Quick Menu flicker. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
 
 ## Implementation
 
@@ -13,7 +13,7 @@ The test candidate is published for hardware validation. M3d.1a remains open pen
 
 ## Verification
 
-The host tests compile the production adapter together with the pinned `menu.cpp` and `settings.cpp` and fake the DS register, FIFO, input and filesystem boundaries. They cover global preference precedence and inheritance, display and touch routing, a complete chord versus native partial chords, modal input release including a late press, A/B Resume, muted and active audio paths, DMA and capture exclusion, VRAM/OAM/palette/display restoration and a conflicting bank mapping. Physical display, sleep, guest timing, audio and storage behavior still require device verification.
+The host tests compile the production adapter together with the pinned `menu.cpp` and `settings.cpp` and fake the DS register, FIFO, input and filesystem boundaries. They cover global preference precedence and inheritance, display and touch routing, a complete chord versus native partial chords, modal input release including a late press, A/B Resume, muted and active audio paths, DMA and capture exclusion, VRAM/OAM/palette/display restoration and a conflicting bank mapping. These host checks use simulated hardware. Reported device coverage and deferred variants are listed below.
 
 From the `ndsi-macro` checkout, using the extracted library source specified below:
 
@@ -74,11 +74,24 @@ The ARM7 payloads are byte-identical by direct comparison. Both hash to `fe12644
 
 ## Hardware checklist
 
-Use the exact local artifact and record the hardware, storage, launcher, configuration, ROM fixtures and selected variants in this report. Compare with the accepted baseline under matched settings. Hardware results are pending.
+Use the exact local artifact and record the hardware, storage, launcher, configuration, ROM fixtures and selected variants in this report. Compare with the accepted baseline under matched settings. The owner’s results are recorded below at the reported granularity.
 
 - Cover `HWR-GEN-01`–`04` for native startup, menu round trips, controls and normal exit/relaunch. Include direct ROM startup if supported by the launch setup.
 - Use `HWR-CAP-01`–`05` for Macro and intact dual-screen routing, preference precedence, applicable FAT volumes and sleep/wake. Use `HWR-CAP-10`–`12` for the Quick Menu only from gameplay, including with the native panel or specialist controller view displayed. The capability check expects only Resume.
 - Use `HWR-STL-01`–`03` for panel access, held-touch filtering, the screenshot/overlay round trip, PAL/NTSC and full-speed pacing, audio and native halt. Keep dedicated SaveKey and shared-quit error checks for their separate scope.
+
+## Hardware results
+
+The project owner tested the published `StellaDS-M3d1a-quick-menu.nds` on Nintendo DSi XL Macro. All applicable and exercised checks passed at the reported aggregate granularity. The table lists the separately reported outcomes and open variants.
+
+| Coverage | Owner report |
+| --- | --- |
+| `HWR-STL-02`, Macro | Pass, including verification of the BMP screenshots. |
+| `HWR-STL-03`, native halted startup | Launching a ROM with Y in the native chooser verified the native halted startup. |
+| Remaining `HWR-STL-03` variants | Deferred. Detailed PAL/NTSC and resume pacing checks, including full-speed timing where applicable, and preservation of an existing halt across the Quick Menu round trip remain open. Halt preservation requires a separate Quick Menu round trip. |
+| Intact dual-screen | Previously deferred coverage remains open, including both LCD routes. Dedicated baseline SaveKey persistence remains open separately. |
+
+The owner observed Quick Menu flicker during D-pad navigation. The [code review](stellads-m3d1a-review.md) records the cause in the shared draw loop and StellaDS presenter, the proposed correction, and review points for resource ownership, display, input, audio and timing.
 
 ## Licensing and source provenance
 
