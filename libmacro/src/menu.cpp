@@ -91,17 +91,21 @@ Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
         items[count++] = action;
     }
 
+    int presentedSelection = -1;
     for (;;) {
-        Panel(0, PanelHeight, "QUICK MENU");
-        for (int index = 0; index < count; ++index) {
-            const int y = 28 + index * 12;
-            if (index == selected) Rect(7, y, PanelWidth - 14, 11, Selection);
-            const auto action = items[index];
-            Text(12, y + 2, Labels[static_cast<unsigned>(action)],
-                 (actions.available & ActionBit(action)) ? Ink : Muted);
+        if (selected != presentedSelection) {
+            Panel(0, PanelHeight, "QUICK MENU");
+            for (int index = 0; index < count; ++index) {
+                const int y = 28 + index * 12;
+                if (index == selected) Rect(7, y, PanelWidth - 14, 11, Selection);
+                const auto action = items[index];
+                Text(12, y + 2, Labels[static_cast<unsigned>(action)],
+                     (actions.available & ActionBit(action)) ? Ink : Muted);
+            }
+            Text(10, 112, "A: SELECT   B: RESUME", Ink);
+            ui.present(pixels);
+            presentedSelection = selected;
         }
-        Text(10, 112, "A: SELECT   B: RESUME", Ink);
-        ui.present(pixels);
         Release(ui);
 
         std::uint32_t pressed;

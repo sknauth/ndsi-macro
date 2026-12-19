@@ -21,12 +21,11 @@ def main():
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", source, "-I", library / "include",
-            source / "MacroFrontend.cpp", library / "src" / "menu.cpp",
-            library / "src" / "settings.cpp", tests / "frontend.cpp",
+            tests / "frontend.cpp", library / "src" / "menu.cpp", library / "src" / "settings.cpp",
             "-Wl,--wrap=fopen", "-o", executable,
         ], check=True)
-        for case in ("routing", "macro-resume", "macro-game-resume", "dual-back-muted",
-                     "dual-swapped-resume", "bank-conflict"):
+        for case in ("routing", "swap-touch", "buffered-presentations", "macro-resume", "macro-game-resume",
+                     "dual-back-muted", "dual-swapped-resume", "bank-conflict"):
             subprocess.run([executable, case], check=True)
 
 

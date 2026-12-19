@@ -48,22 +48,21 @@ int main()
     const unsigned save = ActionBit(Action::SaveState);
     const unsigned quit = ActionBit(Action::Quit);
     held = key::QuickMenu | key::A;
-    input = {key::A, 0, key::Down, 0, key::A, 0, key::Down, 0, key::A, 0};
+    input = {key::A, 0, key::Down, 0, key::A, key::A | key::B, 0, key::Down, 0, key::A, 0};
     assert(RunQuickMenu(ui, {save | quit, quit}, Action::Resume) == Action::Quit);
-    assert(input.empty() && frames.size() == 4);
+    assert(input.empty() && frames.size() == 3);
     assert(Pixel(frames[0], 7, 28) == 3);
     assert(Pixel(frames[1], 7, 40) == 3);
-    assert(frames[1] == frames[2]);  // A on the disabled Save State keeps the selection.
-    assert(Pixel(frames[3], 7, 52) == 3);
-    assert(Pixel(frames[3], 7, 64) == 1);  // Unsupported actions consume no rows.
+    assert(Pixel(frames[2], 7, 52) == 3);
+    assert(Pixel(frames[2], 7, 64) == 1);  // Unsupported actions consume no rows.
     std::puts("PASS capability and availability filtering");
 
     frames.clear();
-    input = {key::Up, 0, key::B, 0};
+    input = {key::Up, 0, key::A | key::B, 0};
     assert(RunQuickMenu(ui, {quit, quit}, Action::Resume) == Action::Resume);
     assert(input.empty() && frames.size() == 2 && Pixel(frames[1], 7, 40) == 3);
     frames.clear();
-    input = {key::A, 0};
+    input = {key::Up, key::Up | key::B, 0, key::Down, key::Down, 0, key::A, key::A, 0};
     assert(RunQuickMenu(ui, {0, 0}, Action::Quit) == Action::Resume);
     assert(input.empty() && frames.size() == 1);
     std::puts("PASS wrap, cancel and mandatory Resume");

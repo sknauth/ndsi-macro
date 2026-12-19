@@ -1,7 +1,8 @@
-#include "MacroFrontend.h"
+// Test the renderer with multiple presentations while gameplay exposes only Resume.
+#include "MacroFrontend.cpp"
 
-#include <nds.h>
-#include <nds/fifomessages.h>
+#include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -29,7 +30,9 @@ unsigned menuFrame = 0;
 unsigned waits = 0;
 bool dmaPending = false;
 bool injectLateInput = false;
+bool touchDuringSwap = false;
 bool expectOverlayBottom = false;
+void (*onVBlank)() = nullptr;
 std::vector<unsigned> volume;
 
 u16 Input(u16 raw, bool opened = false)
@@ -81,6 +84,90 @@ void CheckMenu(bool macro, bool muted, u16 answer, bool mainOnBottom = false)
     Input(0);
     const u16 freshTouch = macro && mainOnBottom ? 0 : KEY_TOUCH;
     assert(Input(KEY_B | KEY_TOUCH) == (KEY_B | freshTouch));
+}
+
+void CheckSwapTouch()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nmacro_mode=on\n";
+    macro_frontend::LoadPreferences();
+    macro_frontend::ShowGame();
+    touchDuringSwap = true;
+    assert(Input(Swap) == Swap && REG_POWERCNT == MainTop);
+    assert(!touchDuringSwap && (held & KEY_TOUCH));
+    assert(Input(KEY_TOUCH) == 0);
+    Input(0);
+    assert(Input(KEY_TOUCH) == KEY_TOUCH);
+}
+
+void CheckPage(int page, u16 color)
+{
+    constexpr int wordsPerPage = 6144;
+    const auto *start = VRAM_E + page * wordsPerPage;
+    assert(std::all_of(start, start + wordsPerPage, [color](u16 word) { return word == color; }));
+}
+
+void CheckPageVisible(int page, u16 color)
+{
+    assert(REG_DISPCNT & DISPLAY_SPR_ACTIVE);
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_MAIN_SPRITE));
+    for (int sprite = 0; sprite < 6; ++sprite) {
+        assert(OAM[sprite * 4 + 2] == page * 384 + sprite * 64);
+    }
+    CheckPage(page, color);
+}
+
+void CheckBufferedPresentations()
+{
+    std::fill_n(VRAM_E, 32768, 0x7777);
+    std::fill_n(OAM, 512, 0xa051);
+    std::fill_n(SPRITE_PALETTE, 256, 0x5ca1);
+    const auto control = REG_DISPCNT;
+    const auto brightness = REG_MASTER_BRIGHT;
+    const auto route = REG_POWERCNT;
+    std::array<std::uint8_t, libmacro::PanelWidth * libmacro::PanelHeight> pixels;
+    {
+        const macro_frontend::MainOverlay overlay;
+        const auto firstPresentation = waits;
+        onVBlank = [] {
+            assert(!(REG_DISPCNT & DISPLAY_SPR_ACTIVE));
+            CheckPage(0, 0x1111);
+            CheckPage(1, 0x7777);
+        };
+        pixels.fill(1);
+        macro_frontend::Present(pixels.data());
+        CheckPageVisible(0, 0x1111);
+
+        onVBlank = [] {
+            CheckPageVisible(0, 0x1111);
+            CheckPage(1, 0x2222);
+        };
+        pixels.fill(2);
+        macro_frontend::Present(pixels.data());
+        CheckPageVisible(1, 0x2222);
+
+        onVBlank = [] {
+            CheckPageVisible(1, 0x2222);
+            CheckPage(0, 0x3333);
+        };
+        pixels.fill(3);
+        macro_frontend::Present(pixels.data());
+        CheckPageVisible(0, 0x3333);
+        assert(waits == firstPresentation + 3);
+        assert(std::all_of(VRAM_E + 12288, VRAM_E + 32768, [](u16 word) { return word == 0x7777; }));
+        onVBlank = [] {
+            if (VRAM_E_CR == (VRAM_ENABLE | VRAM_E_MAIN_SPRITE)) CheckPageVisible(0, 0x3333);
+            else {
+                CheckPage(0, 0x7777);
+                CheckPage(1, 0x7777);
+            }
+        };
+    }
+    onVBlank = nullptr;
+    assert(REG_DISPCNT == control && REG_MASTER_BRIGHT == brightness && REG_POWERCNT == route);
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+    assert(std::all_of(VRAM_E, VRAM_E + 32768, [](u16 word) { return word == 0x7777; }));
+    assert(std::all_of(OAM, OAM + 512, [](u16 word) { return word == 0xa051; }));
+    assert(std::all_of(SPRITE_PALETTE, SPRITE_PALETTE + 256, [](u16 word) { return word == 0x5ca1; }));
 }
 
 void CheckRouting()
@@ -152,7 +239,11 @@ void vramSetBankE(u8 mode)
 void swiWaitForVBlank()
 {
     assert(++waits < 100);
-    if (dmaPending) dmaPending = false;
+    if (onVBlank) onVBlank();
+    else if (touchDuringSwap) {
+        held |= KEY_TOUCH;
+        touchDuringSwap = false;
+    } else if (dmaPending) dmaPending = false;
     else if (REG_DISPCAPCNT) REG_DISPCAPCNT = 0;
     else if (menuFrame < 3 && VRAM_E_CR == (VRAM_ENABLE | VRAM_E_MAIN_SPRITE) &&
              (REG_DISPCNT & DISPLAY_SPR_ACTIVE)) {
@@ -172,6 +263,8 @@ int main(int argc, char **argv)
     assert(argc == 2);
     const std::string_view test = argv[1];
     if (test == "routing") CheckRouting();
+    else if (test == "swap-touch") CheckSwapTouch();
+    else if (test == "buffered-presentations") CheckBufferedPresentations();
     else if (test == "macro-resume") CheckMenu(true, false, KEY_A);
     else if (test == "macro-game-resume") CheckMenu(true, false, KEY_A, true);
     else if (test == "dual-back-muted") CheckMenu(false, true, KEY_B);
