@@ -53,7 +53,7 @@ The initial comparative static source analysis (AP01–AP12) is documented in th
 
 [M3c](docs/emulators/gimlids-m3c.md#hardware-acceptance) is complete for the accepted Nintendo DSi XL Macro scope. Four native-action checks and the M3b regression checklist passed. Snapshot error handling (`HWR-GIM-16`) and intact dual-screen validation remain open. Native `.gss` saves still write directly to the target file.
 
-[M3d.1](docs/emulators/stellads.md) has a reproducible unmodified StellaDS build from the audited source revision. Hardware acceptance is pending before libmacro integration.
+[M3d.1](docs/emulators/stellads.md#hardware-acceptance) has an unmodified, reproducible StellaDS baseline accepted on Nintendo DSi XL Macro. Intact dual-screen and dedicated SaveKey checks remain open.
 
 Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 

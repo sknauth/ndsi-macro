@@ -79,7 +79,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 #### M3d.1 — StellaDS integration
 
 - [x] Establish a reproducible build of unmodified StellaDS at the audited revision and publish the [hardware test candidate](docs/emulators/stellads.md#published-hardware-candidate).
-- [ ] Accept the native baseline on hardware before integrating libmacro.
+- [x] Record [native baseline acceptance on Nintendo DSi XL Macro](docs/emulators/stellads.md#hardware-acceptance). The project owner reported all agreed Macro checks passed.
+- [ ] Complete intact dual-screen validation and dedicated SaveKey persistence tests.
 - [ ] Integrate libmacro while preserving StellaDS's native menus, persistence and timing-sensitive paths.
 
 #### M3d.2 — GameYob integration

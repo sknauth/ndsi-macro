@@ -1,6 +1,6 @@
 # StellaDS — Unmodified M3d.1 build baseline
 
-The unmodified reference builds with the same pinned devkitARM image used by GimliDS. Physical-device acceptance is pending before libmacro integration.
+The unmodified reference builds with the same pinned devkitARM image used by GimliDS. The project owner accepted the baseline on Nintendo DSi XL Macro. Intact dual-screen and dedicated SaveKey checks remain open.
 
 ## Source and build requirements
 
@@ -48,6 +48,13 @@ Run the command twice from a StellaDS clone containing the revision to compare c
 | ARM9 ITCM, ELF and linker map | 31,504 of 32,512 bytes used, 1,008 bytes remaining |
 
 The upstream tracked `StellaDS.nds` is available for comparison. Its SHA-256 is `541523ed405f5b7dd59cfc867cfbacc2042cd6420a414d7168abb39ac16a3e6d`. Its build environment has not been established.
+
+## Hardware acceptance
+
+The project owner reported that all tests in the agreed Macro baseline checklist passed on Nintendo DSi XL Macro using `StellaDS-M3d-baseline.nds`. The result applies to that run as a whole. Individual test results and a test count were not reported.
+
+- Intact dual-screen validation, including native LCD Swap with both LCDs visible, remains open.
+- Dedicated SaveKey write, exit and readback tests remain open. The Macro baseline result does not establish EEPROM persistence or quit-time write behavior.
 
 ## Hardware acceptance checklist
 
