@@ -76,7 +76,15 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 ### M3d — Integrate StellaDS, then GameYob
 
-- [ ] Integrate StellaDS first and then validate the interface on independently authored GameYob. Preserve their native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
+#### M3d.1 — StellaDS integration
+
+- [x] Establish a reproducible build of unmodified StellaDS at the audited revision and publish the [hardware test candidate](docs/emulators/stellads.md#published-hardware-candidate).
+- [ ] Accept the native baseline on hardware before integrating libmacro.
+- [ ] Integrate libmacro while preserving StellaDS's native menus, persistence and timing-sensitive paths.
+
+#### M3d.2 — GameYob integration
+
+- [ ] Establish and accept the native GameYob baseline, then validate the interface on this independently authored emulator. Preserve its native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
 
 ## M4 — Consistent in-game experience
 

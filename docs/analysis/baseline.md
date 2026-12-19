@@ -7,7 +7,7 @@ Status: preliminary source review (AP01–AP03), 2026-12-12. No builds or hardwa
 | Emulator | Upstream | Reference revision | Tested version | Direct submodules |
 | --- | --- | --- | --- | ---: |
 | GimliDS | [wavemotion-dave/GimliDS](https://github.com/wavemotion-dave/GimliDS) | [667388958406896e40b220f55541c26943eabb5c](https://github.com/sknauth/GimliDS/tree/667388958406896e40b220f55541c26943eabb5c) | 1.8a | 0 |
-| StellaDS | [wavemotion-dave/StellaDS](https://github.com/wavemotion-dave/StellaDS) | [f8883d341727971e49e7ac4be88f5817d5b8236a](https://github.com/sknauth/StellaDS/tree/f8883d341727971e49e7ac4be88f5817d5b8236a) | 8.4 | 0 |
+| StellaDS | [wavemotion-dave/StellaDS](https://github.com/wavemotion-dave/StellaDS) | [f8883d341727971e49e7ac4be88f5817d5b8236a](https://github.com/sknauth/StellaDS/tree/f8883d341727971e49e7ac4be88f5817d5b8236a) | 8.5 release and NDS banner, 8.4 in the debug view | 0 |
 | GameYob | [Stewmath/GameYob](https://github.com/Stewmath/GameYob) | [45599fbb2f08b2f8042e7f9f47578ef078f2e889](https://github.com/sknauth/GameYob/tree/45599fbb2f08b2f8042e7f9f47578ef078f2e889) | Unknown | 0 |
 | S8DS | [FluBBaOfWard/S8DS](https://github.com/FluBBaOfWard/S8DS) | [2a986f77ff3f3ca01d57bf05a51613e6fa60d156](https://github.com/sknauth/S8DS/tree/2a986f77ff3f3ca01d57bf05a51613e6fa60d156) | 1.1.8 | 10 |
 | NesDS | [DS-Homebrew/NesDS](https://github.com/DS-Homebrew/NesDS) | [73b881baa7f92efef75c3bdfa8dbea1ce5ffcd9d](https://github.com/sknauth/NesDS/tree/73b881baa7f92efef75c3bdfa8dbea1ce5ffcd9d) | 2.1 (embedded version string) | 1 |
@@ -42,7 +42,7 @@ Both S8DS and NitroGrafx use the same [NDS_Shared revision](https://github.com/F
 | Emulator | SDK/toolchain | ARM7 | ARM9 link libraries (principal explicit entries) | Build entry |
 | --- | --- | --- | --- | --- |
 | GimliDS | devkitPro/devkitARM | Custom | mm9, fat, nds9 | root Makefile |
-| StellaDS | devkitPro/devkitARM | Custom | fat, nds9 | root Makefile |
+| StellaDS | devkitPro/devkitARM | Custom, links dswifi7 and nds7 | fat, nds9 | root Makefile |
 | GameYob | devkitPro/devkitARM | Custom | fat, dsnifi9, nds9 | platform/ds/Makefile |
 | NesDS | devkitPro/devkitARM | Custom | fat, dswifi9, nds9 | root Makefile |
 | S8DS | BlocksDS/Wonderful | SDK arm7_maxmod.elf | mm9, nds9 | root Makefile |
