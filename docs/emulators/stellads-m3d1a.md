@@ -1,8 +1,47 @@
 # M3d.1a — StellaDS Macro Mode and Resume Quick Menu
 
-The project owner completed the reported Nintendo DSi XL Macro run of the published candidate. M3d.1a remains open pending joint code review, including the proposed correction for Quick Menu flicker. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
+The project owner completed the reported Nintendo DSi XL Macro run of the initial candidate and approved the architecture review and flicker correction. M3d.1a remains open pending hardware validation of the corrected build. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The [integration analysis](stellads-integration.md#accepted-integration-stages) records the split between the display, checked Quit and native-action stages.
 
-## Implementation
+## Corrected candidate
+
+[Download `StellaDS-M3d1a2-quick-menu.nds`](https://raw.githubusercontent.com/sknauth/StellaDS/a840b60bdcb9b9a31e039091c89951c3a91e7a8a/StellaDS-M3d1a2-quick-menu.nds). The workspace copy is beside the repository checkouts. The [corresponding-source record](https://github.com/sknauth/StellaDS/blob/a840b60bdcb9b9a31e039091c89951c3a91e7a8a/M3d1a2-SOURCE.md) contains the exact Docker build command and distribution notices.
+
+| Input | Exact value |
+| --- | --- |
+| StellaDS source | [`38843795e68d6c8fdc3b9ea741baaf11dc18ff2c`](https://github.com/sknauth/StellaDS/tree/38843795e68d6c8fdc3b9ea741baaf11dc18ff2c) on `m3d.1a/quick-menu` |
+| libmacro and host tests | [`6366bd0a675cb13fc91126edf98cce46a620e54d`](https://github.com/sknauth/ndsi-macro/tree/6366bd0a675cb13fc91126edf98cce46a620e54d) on `main` |
+| Publication commit | `a840b60bdcb9b9a31e039091c89951c3a91e7a8a` on `test-builds/m3d1a-quick-menu` |
+| SHA-256 | `c1871e36ce6f099317e95bb84df07807364918b93a4e48ac6091e984ed6c50ad` |
+| Build | Same pinned image and package versions as the initial build, `make clean && make -j1 LIBMACRO_DIR=/libmacro`, `SOURCE_DATE_EPOCH=1797707058` |
+
+libmacro presents on entry and when the selected row changes. It still waits for input release after an ignored key. StellaDS updates the inactive tile page in VRAM E and switches the six OAM tile references at VBlank while the current panel stays visible. Its lease backs up and restores the 24 KiB written across both pages. A failing host test on the initial adapter reproduced the LCD Swap touch race by applying touch during the VBlank wait. StellaDS now samples touch again immediately before swapping and suppresses a held press through release. [Review findings and test coverage](stellads-m3d1a-review.md)
+
+All eight StellaDS adapter checks and the complete GimliDS/libmacro suite passed with Debian GCC 14.2.0. The GimliDS checkout was `88c4712ff29d072ac27c2176adad56119461dea4`. The suites used the commands recorded below with the corrected snapshot of `libmacro`. The renderer fixture verified sprite visibility and tile references at the simulated VBlank, both tile regions, and restoration of all VRAM E, OAM, palette and display registers. The shared harness exercised both single-action and multi-action menus, including release gating and disabled actions.
+
+The clean pinned build produced no warnings. ARM payload sizes are read from the NDS headers. TCM and RAM values are from the ARM9 link maps. Sizes are bytes.
+
+| Metric | Initial M3d.1a | Corrected candidate | Delta |
+| --- | ---: | ---: | ---: |
+| ARM9 payload | 1,225,140 | 1,225,204 | +64 |
+| ARM7 payload | 24,852 | 24,852 | 0 |
+| ARM9 ITCM, out of 32,512 | 31,472 | 31,472 | 0 |
+| ARM9 DTCM, out of 16,384 | 12,992 | 12,992 | 0 |
+| ARM9 `.bss` in main RAM | 1,450,160 | 1,462,384 | +12,224 |
+| ARM9 static main RAM extent (`__end__ − 0x02000000`) | 2,630,836 | 2,643,124 | +12,288 |
+| Main RAM from `__end__` to `__eheap_end` | 1,039,180 | 1,026,892 | −12,288 |
+
+The ARM7 payload is byte-identical across the upstream baseline and both M3d.1a candidates. Its SHA-256 is `fe126447619672bd7f862832d40aa7d794975d409210894ff3f3f586b4153614`. The 12 KiB increase in the tile backup accounts for the higher static main RAM extent.
+
+### Focused hardware regression
+
+Use the corrected artifact on Nintendo DSi XL Macro and record the selected variants and fixture. The device result for this binary is pending.
+
+- `HWR-STL-02`, `HWR-CAP-10` and `HWR-CAP-12` — Open Quick Menu with L+R+SELECT from gameplay and with the native panel visible. Tap and hold Up and Down repeatedly. The Resume-only panel should stay visible without blinking. Try A and B on separate runs. Verify the previous view and basic gameplay and audio return. Hold a button or stylus through entry or exit, then verify fresh input works after release. Take screenshots with L+R+Y before and after the overlay and inspect both BMPs.
+- `HWR-STL-01` and `HWR-CAP-11` — Exercise native SELECT and L+R+A. Try a held stylus and a stylus press timed near the swap into the Atari panel. Verify the newly visible control responds only after lifting and touching again, and the hidden panel stays inactive when returning to gameplay.
+
+Keep detailed PAL/NTSC and resume pacing, native halt preservation, intact dual-screen validation and the dedicated baseline SaveKey tests deferred as recorded below. Multi-action rendering uses the host fixture until StellaDS exposes another action.
+
+## Initial candidate implementation
 
 - `arm9/source/MacroFrontend.cpp` owns StellaDS hardware access. It reads libmacro preferences after FAT initialization and before the ROM-directory changes. Macro Mode uses the explicit global `macro_mode` setting or TWiLight Menu++ inheritance, then defaults to off. Macro routes the intro and game to main on the lower LCD, routes the startup panel and chooser to sub on the lower LCD, and turns off the upper backlight through libnds. Native rendering continues on both engines. In dual-screen mode the native initial route and swap handler still own the LCD assignment.
 - Macro L+R+A handles the physical chord edge before controller mapping so the touch panel remains reachable even with controller modes that consume the shoulders. Hidden touch is stripped before native gameplay mapping. A touch held through a route change remains suppressed until lifted. Fresh touch on the visible Atari panel, keypad or paddle view follows the native path.
@@ -11,7 +50,7 @@ The project owner completed the reported Nintendo DSi XL Macro run of the publis
 - The renderer requires the native LCDC mapping of VRAM E and waits for DMA 3 and display capture to go idle. The only other E consumer, screenshot generation, runs synchronously at a different point in the same gameplay loop. The lease backs up the 12 KiB it writes, then restores those bytes, E's LCDC mapping, main OAM, the six touched palette entries, display control and brightness. It uses six 4bpp main-engine sprites. In Macro it temporarily routes main to the lower LCD if the Atari panel was visible, then restores the previous route. The display stays on its current route in dual-screen mode. An unexpected E mapping skips the menu and suppresses the recognized chord. No other bank or DMA channel is allocated.
 - The native power icon and native quit behavior remain in use. The settings reader also parses `confirm_quit` as part of its existing interface. StellaDS will use that value in M3d.1b. SaveKey and snapshot paths remain native. Existing `.sav` compatibility across builds with different memory layouts is outside this candidate's guarantee because some native states can contain raw offsets.
 
-## Verification
+## Initial candidate verification
 
 The host tests compile the production adapter together with the pinned `menu.cpp` and `settings.cpp` and fake the DS register, FIFO, input and filesystem boundaries. They cover global preference precedence and inheritance, display and touch routing, a complete chord versus native partial chords, modal input release including a late press, A/B Resume, muted and active audio paths, DMA and capture exclusion, VRAM/OAM/palette/display restoration and a conflicting bank mapping. These host checks use simulated hardware. Reported device coverage and deferred variants are listed below.
 
@@ -91,7 +130,7 @@ The project owner tested the published `StellaDS-M3d1a-quick-menu.nds` on Ninten
 | Remaining `HWR-STL-03` variants | Deferred. Detailed PAL/NTSC and resume pacing checks, including full-speed timing where applicable, and preservation of an existing halt across the Quick Menu round trip remain open. Halt preservation requires a separate Quick Menu round trip. |
 | Intact dual-screen | Previously deferred coverage remains open, including both LCD routes. Dedicated baseline SaveKey persistence remains open separately. |
 
-The owner observed Quick Menu flicker during D-pad navigation. The [code review](stellads-m3d1a-review.md) records the cause in the shared draw loop and StellaDS presenter, the proposed correction, and review points for resource ownership, display, input, audio and timing.
+The owner observed Quick Menu flicker during D-pad navigation. The [approved code review](stellads-m3d1a-review.md) records the cause in the shared draw loop and StellaDS presenter and the implemented correction.
 
 ## Licensing and source provenance
 
