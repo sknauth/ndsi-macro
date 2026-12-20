@@ -28,8 +28,15 @@ def main():
         for case in ("routing", "swap-touch", "buffered-presentations", "macro-resume", "macro-game-resume",
                      "dual-back-muted", "dual-swapped-resume", "bank-conflict", "native-quit-off",
                      "native-quit-cancel", "savekey-busy-retry", "quick-menu-quit", "quit-hold",
-                     "startup-quit-hold", "submenu-hold"):
+                     "startup-quit-hold", "submenu-hold", "native-save", "native-load", "missing-save",
+                     "busy-save", "reset-confirm", "reset-cancel", "native-panel"):
             subprocess.run([executable, case], check=True)
+        path_test = Path(temp) / "snapshot-path"
+        subprocess.run([
+            os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", source,
+            tests / "snapshot-path.cpp", source / "SaveStatePath.cpp", "-o", path_test,
+        ], check=True)
+        subprocess.run([path_test], cwd=temp, check=True)
 
 
 if __name__ == "__main__":

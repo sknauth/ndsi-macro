@@ -36,6 +36,8 @@ bool expectOverlayBottom = false;
 void (*onVBlank)() = nullptr;
 std::vector<unsigned> volume;
 bool saveKeyBusy = false;
+bool hasSave = true;
+unsigned saves = 0, loads = 0, resets = 0, nativePanels = 0;
 unsigned busyChecks = 0;
 std::vector<std::vector<u16>> answers;
 unsigned displayedPanels = 0;
@@ -239,12 +241,50 @@ void CheckQuickMenuQuit()
 {
     globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
     macro_frontend::LoadPreferences();
-    answers = {{0, KEY_DOWN, 0}, {KEY_A, 0}, {KEY_B, 0}, {KEY_A, 0}, {KEY_A, 0}};
+    answers = {{0, KEY_UP, 0}, {KEY_A, 0}, {KEY_B, 0}, {KEY_A, 0}, {KEY_A, 0}};
     onVBlank = FeedVisiblePanels;
     assert(Input(Quick, true) == 0);
-    assert(displayedPanels == 5 && busyChecks == 1 && macro_frontend::QuitAccepted());
+    assert(displayedPanels == 5 && busyChecks == 3 && macro_frontend::QuitAccepted());
     assert(volume == std::vector<unsigned>{0});
     assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+}
+
+void CheckSnapshot(bool load, bool available)
+{
+    hasSave = available;
+    if (!load && !available) saveKeyBusy = true;
+    answers = {{0, KEY_DOWN, 0}};
+    if (load) answers.push_back({KEY_DOWN, 0});
+    answers.push_back(available ? std::vector<u16>{KEY_A, 0} : std::vector<u16>{KEY_A, 0, KEY_B, 0});
+    onVBlank = FeedVisiblePanels;
+    assert(Input(Quick, true) == 0);
+    assert(saves == static_cast<unsigned>(!load && available));
+    assert(loads == static_cast<unsigned>(load && available));
+    assert((volume == std::vector<unsigned>{0, 127}));
+}
+
+void CheckReset(bool accepted)
+{
+    answers = {{0, KEY_DOWN, 0}, {KEY_DOWN, 0}, {KEY_DOWN, 0}, {KEY_A, 0},
+               {static_cast<u16>(accepted ? KEY_A : KEY_B), 0}};
+    if (!accepted) answers.push_back({KEY_B, 0});
+    onVBlank = FeedVisiblePanels;
+    assert(Input(Quick, true) == 0);
+    assert(resets == static_cast<unsigned>(accepted));
+    assert((volume == std::vector<unsigned>{0, 127}));
+}
+
+void CheckNativePanel()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nmacro_mode=on\n";
+    macro_frontend::LoadPreferences();
+    macro_frontend::ShowGame();
+    answers = {{0, KEY_UP, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+    onVBlank = FeedVisiblePanels;
+    assert(Input(Quick, true) == 0);
+    assert(nativePanels == 1 && REG_POWERCNT == MainTop);
+    Input(0);
+    assert(Input(Swap) == Swap && REG_POWERCNT == 0);
 }
 
 void CheckQuitHold(bool startup)
@@ -331,6 +371,12 @@ bool macro_frontend::SaveKeyBusy()
     return saveKeyBusy;
 }
 
+bool SaveStateAvailable(bool load) { return !load || hasSave; }
+void SaveState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++saves; }
+void LoadState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++loads; }
+void macro_frontend::PressConsoleReset() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD)); ++resets; }
+void macro_frontend::ShowNativeControlPanel() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD)); ++nativePanels; }
+
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
 {
     assert(std::strcmp(mode, "r") == 0);
@@ -403,6 +449,13 @@ int main(int argc, char **argv)
     else if (test == "quit-hold") CheckQuitHold(false);
     else if (test == "startup-quit-hold") CheckQuitHold(true);
     else if (test == "submenu-hold") CheckSubmenuHold();
+    else if (test == "native-save") CheckSnapshot(false, true);
+    else if (test == "native-load") CheckSnapshot(true, true);
+    else if (test == "missing-save") CheckSnapshot(true, false);
+    else if (test == "busy-save") CheckSnapshot(false, false);
+    else if (test == "reset-confirm") CheckReset(true);
+    else if (test == "reset-cancel") CheckReset(false);
+    else if (test == "native-panel") CheckNativePanel();
     else if (test == "bank-conflict") {
         VRAM_E_CR = VRAM_ENABLE | VRAM_E_MAIN_SPRITE;
         assert(Input(Quick) == 0 && volume.empty());
