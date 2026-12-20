@@ -262,6 +262,8 @@ void CheckQuitHold(bool startup)
     assert(dispatch() == 0);
     Samples(KEY_L | KEY_R, 1);
     assert(dispatch() == 0);
+    Samples(Quick, 1);
+    assert(dispatch() == KEY_SELECT); // Still-held quit shoulders cannot open Quick Menu.
     Samples(QuitKeys, 100);
     Samples(QuitKeys | KEY_LID, 1);
     Samples(QuitKeys, 120);
