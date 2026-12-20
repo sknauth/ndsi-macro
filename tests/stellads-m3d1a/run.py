@@ -17,10 +17,15 @@ def main():
     source = args.stellads.resolve() / "arm9" / "source"
     library = args.libmacro.resolve()
     with TemporaryDirectory(prefix="stellads-m3d1a-host-") as temp:
+        # Exercise the native screenshot-key counter without touching video or storage.
+        native = (source / "StellaDS.cpp").read_text(encoding="utf-8")
+        start = native.index("static u16 ss_dampen = 0;")
+        end = native.index("if (keys_pressed != last_keys_pressed)", start)
+        (Path(temp) / "native-screenshot.inc").write_text(native[start:end], encoding="utf-8")
         executable = Path(temp) / "frontend"
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
-            "-I", tests, "-I", source, "-I", library / "include",
+            "-I", tests, "-I", source, "-I", temp, "-I", library / "include",
             tests / "frontend.cpp", library / "src" / "menu.cpp", library / "src" / "settings.cpp",
             library / "src" / "quit_policy.cpp",
             "-Wl,--wrap=fopen", "-o", executable,
@@ -29,7 +34,8 @@ def main():
                      "dual-back-muted", "dual-swapped-resume", "bank-conflict", "native-quit-off",
                      "native-quit-cancel", "savekey-busy-retry", "quick-menu-quit", "quit-hold",
                      "startup-quit-hold", "submenu-hold", "native-save", "native-load", "missing-save",
-                     "busy-save", "reset-confirm", "reset-cancel", "native-panel"):
+                     "busy-save", "reset-confirm", "reset-cancel", "native-panel", "reset-audio-input",
+                     "panel-audio-input", "panel-muted-input", "snapshot-chord"):
             subprocess.run([executable, case], check=True)
         path_test = Path(temp) / "snapshot-path"
         subprocess.run([

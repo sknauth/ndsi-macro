@@ -38,6 +38,22 @@ std::vector<unsigned> volume;
 bool saveKeyBusy = false;
 bool hasSave = true;
 unsigned saves = 0, loads = 0, resets = 0, nativePanels = 0;
+bool lateNativeInput = false;
+unsigned screenshots = 0;
+
+void NativeSnapshotPoll(u16 keys_pressed)
+{
+    constexpr int CTR_QUADTARI = 1, CTR_BUMPBASH = 2;
+    struct {
+        int controllerType = 0, yOffset = 0, xOffset = 0, yScale = 100, xStretch = 0;
+    } myCartInfo;
+    [[maybe_unused]] bool bScreenRefresh = false;
+    const auto dsPrintValue = [](int, int, int, const char *) {};
+    const auto screenshot = [] { ++screenshots; };
+#define WAITVBL
+#include "native-screenshot.inc"
+#undef WAITVBL
+}
 unsigned busyChecks = 0;
 std::vector<std::vector<u16>> answers;
 unsigned displayedPanels = 0;
@@ -244,7 +260,7 @@ void CheckQuickMenuQuit()
     answers = {{0, KEY_UP, 0}, {KEY_A, 0}, {KEY_B, 0}, {KEY_A, 0}, {KEY_A, 0}};
     onVBlank = FeedVisiblePanels;
     assert(Input(Quick, true) == 0);
-    assert(displayedPanels == 5 && busyChecks == 3 && macro_frontend::QuitAccepted());
+    assert(displayedPanels == 5 && busyChecks == 2 && macro_frontend::QuitAccepted());
     assert(volume == std::vector<unsigned>{0});
     assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
 }
@@ -272,6 +288,45 @@ void CheckReset(bool accepted)
     assert(Input(Quick, true) == 0);
     assert(resets == static_cast<unsigned>(accepted));
     assert((volume == std::vector<unsigned>{0, 127}));
+}
+
+void CheckActionReturn(bool reset, bool initiallyMuted)
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nmacro_mode=on\n";
+    macro_frontend::LoadPreferences();
+    macro_frontend::ShowGame();
+    if (initiallyMuted) REG_IE &= ~IRQ_TIMER2;
+    lateNativeInput = true;
+    answers = reset ? std::vector<std::vector<u16>>{{0, KEY_DOWN, 0}, {KEY_DOWN, 0},
+                                                   {KEY_DOWN, 0}, {KEY_A, 0}, {KEY_A, 0}}
+                    : std::vector<std::vector<u16>>{{0, KEY_UP, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+    onVBlank = FeedVisiblePanels;
+    assert(Input(Quick, true) == 0);
+    assert(held == (KEY_A | KEY_TOUCH));
+    assert((REG_IE & IRQ_TIMER2) == (initiallyMuted ? 0u : IRQ_TIMER2));
+    assert(volume == (initiallyMuted ? std::vector<unsigned>{} : std::vector<unsigned>{0, 127}));
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+    assert(Input(KEY_A | KEY_TOUCH) == 0);
+    Input(0);
+    assert(Input(KEY_A) == KEY_A);
+    Input(0);
+    NativeSnapshotPoll(Input(Swap));
+    assert(screenshots == 0);
+}
+
+void CheckSnapshotChord()
+{
+    for (int i = 0; i < 10; ++i) NativeSnapshotPoll(Swap);
+    assert(screenshots == 0);
+    // Native polling accumulates Y samples while either shoulder stays held.
+    for (int i = 0; i < 4; ++i) {
+        NativeSnapshotPoll(KEY_L | KEY_R | KEY_Y);
+        NativeSnapshotPoll(KEY_L);
+        NativeSnapshotPoll(Swap);
+    }
+    assert(screenshots == 0);
+    NativeSnapshotPoll(KEY_L | KEY_R | KEY_Y);
+    assert(screenshots == 1);
 }
 
 void CheckNativePanel()
@@ -371,11 +426,26 @@ bool macro_frontend::SaveKeyBusy()
     return saveKeyBusy;
 }
 
-bool SaveStateAvailable(bool load) { return !load || hasSave; }
+bool SaveStateAvailable(bool load)
+{
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+    assert(!(REG_IE & IRQ_TIMER2));
+    return !load || hasSave;
+}
 void SaveState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++saves; }
 void LoadState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++loads; }
-void macro_frontend::PressConsoleReset() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD)); ++resets; }
-void macro_frontend::ShowNativeControlPanel() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD)); ++nativePanels; }
+void macro_frontend::PressConsoleReset()
+{
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2));
+    ++resets;
+    if (lateNativeInput) held = KEY_A | KEY_TOUCH;
+}
+void macro_frontend::ShowNativeControlPanel()
+{
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2));
+    ++nativePanels;
+    if (lateNativeInput) held = KEY_A | KEY_TOUCH;
+}
 
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
 {
@@ -456,6 +526,10 @@ int main(int argc, char **argv)
     else if (test == "reset-confirm") CheckReset(true);
     else if (test == "reset-cancel") CheckReset(false);
     else if (test == "native-panel") CheckNativePanel();
+    else if (test == "reset-audio-input") CheckActionReturn(true, false);
+    else if (test == "panel-audio-input") CheckActionReturn(false, false);
+    else if (test == "panel-muted-input") CheckActionReturn(false, true);
+    else if (test == "snapshot-chord") CheckSnapshotChord();
     else if (test == "bank-conflict") {
         VRAM_E_CR = VRAM_ENABLE | VRAM_E_MAIN_SPRITE;
         assert(Input(Quick) == 0 && volume.empty());
