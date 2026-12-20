@@ -55,7 +55,7 @@ The initial comparative static source analysis (AP01–AP12) is documented in th
 
 [M3d.1](docs/emulators/stellads.md#hardware-acceptance) has an unmodified, reproducible StellaDS baseline accepted on Nintendo DSi XL Macro. [M3d.1a](docs/emulators/stellads-m3d1a.md#focused-hardware-regression) is complete after the accepted architecture review and a full pass of the corrected candidate's focused Macro checks. Direct ROM launch via TWiLight Menu++ also passed. [Deferred validation](docs/emulators/stellads-m3d1a.md#remaining-validation) remains open.
 
-[M3d.1b — Unified Quit Lifecycle](docs/emulators/stellads-m3d1b.md) has a published candidate for the Quick Menu, held shortcut and native normal Quit. All agreed Nintendo DSi XL Macro hardware checks passed, including multi-action rendering. Joint review is pending. SaveKey write status and persistence remain deferred.
+[M3d.1b — Unified Quit Lifecycle](docs/emulators/stellads-m3d1b.md) is complete for Nintendo DSi XL Macro after all agreed hardware checks passed and the project owner accepted the joint review. SaveKey write status and persistence remain deferred.
 
 Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 

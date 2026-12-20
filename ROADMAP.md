@@ -84,8 +84,9 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [x] Compare the audited StellaDS source with the accepted GimliDS M3c adapter and [agree on the integration stages](docs/emulators/stellads-integration.md).
 - [x] **M3d.1a — Macro Mode, overlay and Resume.** The [corrected candidate passed all focused Nintendo DSi XL Macro checks](docs/emulators/stellads-m3d1a.md#focused-hardware-regression). Direct ROM launch via TWiLight Menu++ also passed. The [architecture review](docs/emulators/stellads-m3d1a-review.md) is complete.
 - [ ] Complete the [deferred M3d.1a variants](docs/emulators/stellads-m3d1a.md#remaining-validation), including detailed timing and halt preservation. Multi-action rendering passed in M3d.1b.
-- [ ] **M3d.1b — Unified Quit Lifecycle.** Connect Quick Menu, the display-timed shortcut and native normal Quit through libmacro. Use the existing SaveKey busy state and native cleanup. The owner reported [all agreed Nintendo DSi XL Macro checks passed](docs/emulators/stellads-m3d1b.md#hardware-acceptance). Joint review is pending. SaveKey write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes remain deferred.
-- [ ] **M3d.1c — Native actions.** Connect Reset, Save State, Load State and Emulator Menu while preserving native semantics and persistence formats.
+- [x] **M3d.1b — Unified Quit Lifecycle.** The project owner accepted [all agreed Nintendo DSi XL Macro hardware checks](docs/emulators/stellads-m3d1b.md#hardware-acceptance) and the [joint architecture and code review](docs/emulators/stellads-m3d1b.md#architecture-and-code-review).
+- [ ] Track the [outstanding M3d.1b validation](docs/emulators/stellads-m3d1b.md#hardware-checklist) and [SaveKey deferrals](docs/emulators/stellads-m3d1b.md#savekey-boundary-and-deferrals), including write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes.
+- [ ] **M3d.1c — Native actions.** Start after joint review and approval of the scope and native semantics for Reset, Save State, Load State and Emulator Menu. Preserve native persistence formats.
 
 #### M3d.2 — GameYob integration
 

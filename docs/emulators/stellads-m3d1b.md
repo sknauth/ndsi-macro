@@ -1,6 +1,6 @@
 # M3d.1b — Unified Quit Lifecycle
 
-The project owner approved normal Quit through libmacro, using the existing SaveKey busy signal and native cleanup. The candidate builds on the [accepted M3d.1a correction](stellads-m3d1a.md#corrected-candidate). The project owner accepted the candidate on Nintendo DSi XL Macro. M3d.1b remains open pending joint review.
+The project owner approved normal Quit through libmacro, using the existing SaveKey busy signal and native cleanup. The candidate builds on the [accepted M3d.1a correction](stellads-m3d1a.md#corrected-candidate). The project owner accepted the hardware results and joint review for `StellaDS-M3d1b-unified-quit.nds`. M3d.1b is complete for the Nintendo DSi XL Macro scope.
 
 ## Implementation
 
@@ -70,7 +70,7 @@ The project owner reported that all agreed M3d.1b hardware tests passed on Ninte
 
 ## Architecture and code review
 
-Reviewed StellaDS `0c41492cef06e16684b6ebc81131e3cef4343ab0` and libmacro `45105382adf042b40b200536a418dc05fccab599`. All 15 StellaDS adapter checks and the GimliDS/libmacro suite passed again. The local candidate matches the published SHA-256. These findings are ready for joint review.
+Reviewed StellaDS `0c41492cef06e16684b6ebc81131e3cef4343ab0` and libmacro `45105382adf042b40b200536a418dc05fccab599`. All 15 StellaDS adapter checks and the GimliDS/libmacro suite passed again. The local candidate matches the published SHA-256. The project owner accepted the joint architecture and code review of this source pair and approved final acceptance for the reported Macro hardware scope.
 
 | Area | Finding |
 | --- | --- |
