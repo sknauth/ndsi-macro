@@ -59,6 +59,8 @@ The initial comparative static source analysis (AP01–AP12) is documented in th
 
 [M3d.1c — Native Actions](docs/emulators/stellads-m3d1c.md) is complete after the project owner accepted the corrected candidate and joint review. The [Nintendo DSi XL Macro hardware checklist](docs/emulators/stellads-m3d1c.md#hardware-acceptance) passed, including both Beamrider retests. The 56-byte stack margin on the reviewed snapshot creation path is a known maintenance constraint. The [linked ARM9 stack-budget check](docs/emulators/integration-workflow.md#stellads-arm9-stack-budget) is required for future StellaDS project builds.
 
+[M3d.2a — GameYob Native Baseline](docs/emulators/gameyob.md) has a reproducible local build of the unmodified audited revision. Binary publication awaits verification of linked third-party redistribution terms. GB and GBC hardware acceptance and joint review are pending.
+
 Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.

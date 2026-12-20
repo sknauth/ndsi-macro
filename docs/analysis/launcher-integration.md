@@ -58,7 +58,7 @@ The DSi/Flashcard Virtual Console source package defines:
 | Extension | Executable | Handler |
 | --- | --- | --- |
 | a26 | StellaDS.nds | direct |
-| gb / gbc | gameyob.nds (gb verified; gbc definition not individually opened) | direct for gb |
+| gb / gbc | gameyob.nds (both definitions verified) | direct |
 | nes | nesds.nds | direct |
 | sms / gg | S8DS.nds | direct |
 | pce | NitroGrafx.nds | pce |

@@ -93,9 +93,12 @@ Complete for Nintendo DSi XL Macro with the accepted `StellaDS-M3d1c2-native-act
 
 #### M3d.2 — GameYob integration
 
-M3d.2 is on hold until the project owner and contributors jointly review and approve its scope and baseline strategy.
+The project owner approved the four stages below. Preserve native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
 
-- [ ] Establish and accept the native GameYob baseline, then validate the interface on this independently authored emulator. Preserve its native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
+- [ ] **M3d.2a — Native Baseline.** The [unmodified GameYob baseline](docs/emulators/gameyob.md) builds reproducibly with the pinned devkitARM SDK. The NDS is retained locally pending verification of linked third-party redistribution terms. Hardware acceptance and joint review are pending.
+- [ ] **M3d.2b — Macro Mode, Quick Menu and Resume.**
+- [ ] **M3d.2c — Unified Quit Lifecycle.**
+- [ ] **M3d.2d — Native Actions.**
 
 ## M4 — Consistent in-game experience
 
