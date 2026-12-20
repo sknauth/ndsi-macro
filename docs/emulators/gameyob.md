@@ -1,6 +1,6 @@
 # M3d.2a — GameYob native baseline
 
-The project owner accepted [GameYob `ed655549c316af20cd2839eea64cee59534c54d5`](#v05-hotfix-r65-candidate) as the integration baseline for Nintendo DSi XL Macro. The unmodified source builds reproducibly with the pinned devkitARM r65 toolchain. All agreed GB and GBC hardware checks passed, including SRAM persistence with and without autosave. M3d.2a remains open pending final joint review. Intact dual-screen validation and the redistribution prerequisites remain open.
+M3d.2a is complete for Nintendo DSi XL Macro. The project owner approved the final joint review and accepted [GameYob `ed655549c316af20cd2839eea64cee59534c54d5`](#v05-hotfix-r65-candidate) as the integration baseline. The unmodified source builds reproducibly with the pinned devkitARM r65 toolchain, and all agreed GB and GBC hardware checks passed, including SRAM persistence with and without autosave. Intact dual-screen validation and the redistribution prerequisites remain open.
 
 ## Historical `45599fb` candidate
 
@@ -162,7 +162,7 @@ Joint review approved evaluating the public `ed65554` hotfix merge as an indepen
 | Build image | `devkitpro/devkitarm@sha256:a998edf6b06416b5c053edbcd879abfa22b1b88e9cd3f267f5c4ee9fec71a93a` |
 | SDK | devkitARM r65-1 with GCC 14.2.0, libnds 1.8.3-1, libfat-nds 1.1.5-1, devkitARM CRT 1.2.6-1 and rules 1.5.1-1, grit 0.9.2-1, ndstool 2.3.1-1 |
 | Build records | Stock log, two successful logs and matching NDS/ELF pairs under `/tmp/gameyob-m3d2a-hotfix.A22NA9` |
-| Acceptance | Project owner accepted Nintendo DSi XL Macro coverage. Final joint review and third-party redistribution prerequisites are pending. |
+| Acceptance | Project owner accepted Nintendo DSi XL Macro coverage and approved the final joint review. Third-party redistribution prerequisites remain open. |
 
 ### Compatibility and reproducibility
 
@@ -251,7 +251,6 @@ The accepted SRAM result covers the exercised save and readback variants. Native
 
 ### Final M3d.2a joint review
 
-- Confirm `ed655549c316af20cd2839eea64cee59534c54d5` and the recorded SHA-256 as the reproducible integration baseline for the accepted Macro scope. Keep the failed `45599fb` and r61 runs available as historical evidence.
-- Review the r65 compiler option and the nine inherited warnings, particularly the native long-message error path. Retain the native Quit, ROM chooser and storage semantics for this baseline.
-- Keep intact dual-screen validation open. Keep the build local until the exact EZ-Flash and NiFi redistribution prerequisites are resolved. Exact TWiLight build provenance remains unresolved.
-- Record the joint review outcome before closing M3d.2a. M3d.2b requires separate joint approval before implementation begins.
+The project owner approved the final joint review of `ed655549c316af20cd2839eea64cee59534c54d5` and accepted `GameYob-M3d2a-hotfix-ed65554.nds` (SHA-256 `3006d6ebcc052e5c0d21c3a1353af7715e9e75224cdeddd12ddabc98c43bb288`) for the reported Macro scope. The pinned r65 build recipe, nine inherited warning assessments and native lifecycle and persistence limitations remain part of the accepted record. The earlier failed `45599fb` and r61 runs remain historical evidence.
+
+Intact dual-screen validation, including LCD routing and backlights, is still outstanding. The build remains local pending verification of the exact EZ-Flash and NiFi redistribution prerequisites. Exact TWiLight build provenance remains unresolved. The [M3d.2b integration analysis](gameyob-integration.md) is prepared for separate joint review and scope approval before implementation.
