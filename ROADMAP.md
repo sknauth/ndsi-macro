@@ -86,7 +86,7 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Complete the [deferred M3d.1a variants](docs/emulators/stellads-m3d1a.md#remaining-validation), including detailed timing and halt preservation. Multi-action rendering passed in M3d.1b.
 - [x] **M3d.1b — Unified Quit Lifecycle.** The project owner accepted [all agreed Nintendo DSi XL Macro hardware checks](docs/emulators/stellads-m3d1b.md#hardware-acceptance) and the [joint architecture and code review](docs/emulators/stellads-m3d1b.md#architecture-and-code-review).
 - [ ] Track the [outstanding M3d.1b validation](docs/emulators/stellads-m3d1b.md#hardware-checklist) and [SaveKey deferrals](docs/emulators/stellads-m3d1b.md#savekey-boundary-and-deferrals), including write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes.
-- [ ] **M3d.1c — Native actions.** Start after joint review and approval of the scope and native semantics for Reset, Save State, Load State and Emulator Menu. Preserve native persistence formats.
+- [ ] **M3d.1c — Native Actions.** The owner approved the native action semantics. The [candidate](docs/emulators/stellads-m3d1c.md) connects Reset, Save State, Load State and the native Atari panel. Hardware acceptance and joint review are pending.
 
 #### M3d.2 — GameYob integration
 

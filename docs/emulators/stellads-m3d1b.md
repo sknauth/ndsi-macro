@@ -18,7 +18,7 @@ Native `WriteEEtoFile()` returns `void`, ignores write and close results, and cl
 
 The exact paired checkouts passed 15 StellaDS adapter cases and the full GimliDS/libmacro suite with Debian GCC 14.2.0. The GimliDS regression used `88c4712ff29d072ac27c2176adad56119461dea4`. In addition to the prior renderer and input checks, the suite exercises explicit confirmation off, cancel, busy and retry, confirmation canceled from Quick Menu, startup and gameplay hold timing, interruption and lid handling, overlapping hotkeys and shortcut rearming after native submenus. SaveKey behavior in those tests is a simulated busy status.
 
-From the project checkout, use the libmacro source from the candidate revision:
+Use project revision `4510538` for both libmacro and the matching host test runners:
 
 ```bash
 python3 tests/stellads-m3d1a/run.py ../StellaDS --libmacro libmacro

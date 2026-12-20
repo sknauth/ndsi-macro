@@ -57,6 +57,8 @@ The initial comparative static source analysis (AP01–AP12) is documented in th
 
 [M3d.1b — Unified Quit Lifecycle](docs/emulators/stellads-m3d1b.md) is complete for Nintendo DSi XL Macro after all agreed hardware checks passed and the project owner accepted the joint review. SaveKey write status and persistence remain deferred.
 
+[M3d.1c — Native Actions](docs/emulators/stellads-m3d1c.md) connects Reset, the Atari control panel and native `.sav` snapshots, including direct ROM launches. Hardware acceptance and joint review are pending.
+
 Run the [libmacro host regressions](docs/emulators/gimlids-m3b.md#host-verification) with `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro`. Omit `--libmacro` for the [M2b checkout](docs/emulators/gimlids-m2b.md#host-regression-tests). The [M2a runner](docs/emulators/gimlids-m2.md#host-regression-tests) also supports the validated M2a revision.
 
 See [ROADMAP.md](ROADMAP.md) for milestones and [AGENTS.md](AGENTS.md) for development guidelines.
