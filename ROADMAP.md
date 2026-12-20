@@ -83,8 +83,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Complete intact dual-screen validation and dedicated SaveKey persistence tests.
 - [x] Compare the audited StellaDS source with the accepted GimliDS M3c adapter and [agree on the integration stages](docs/emulators/stellads-integration.md).
 - [x] **M3d.1a — Macro Mode, overlay and Resume.** The [corrected candidate passed all focused Nintendo DSi XL Macro checks](docs/emulators/stellads-m3d1a.md#focused-hardware-regression). Direct ROM launch via TWiLight Menu++ also passed. The [architecture review](docs/emulators/stellads-m3d1a-review.md) is complete.
-- [ ] Complete the [deferred M3d.1a variants](docs/emulators/stellads-m3d1a.md#remaining-validation), including detailed timing, halt preservation, and multi-action rendering on physical hardware.
-- [ ] **M3d.1b — Unified Quit Lifecycle.** Connect Quick Menu, the display-timed shortcut and native normal Quit through libmacro. Use the existing SaveKey busy state and native cleanup. [Published candidate](docs/emulators/stellads-m3d1b.md) awaits hardware acceptance and joint review. SaveKey write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes remain deferred.
+- [ ] Complete the [deferred M3d.1a variants](docs/emulators/stellads-m3d1a.md#remaining-validation), including detailed timing and halt preservation. Multi-action rendering passed in M3d.1b.
+- [ ] **M3d.1b — Unified Quit Lifecycle.** Connect Quick Menu, the display-timed shortcut and native normal Quit through libmacro. Use the existing SaveKey busy state and native cleanup. The owner reported [all agreed Nintendo DSi XL Macro checks passed](docs/emulators/stellads-m3d1b.md#hardware-acceptance). Joint review is pending. SaveKey write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes remain deferred.
 - [ ] **M3d.1c — Native actions.** Connect Reset, Save State, Load State and Emulator Menu while preserving native semantics and persistence formats.
 
 #### M3d.2 — GameYob integration
@@ -99,6 +99,7 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
 - [ ] Discuss whether reset confirmation should be configurable.
 - [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
+- [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
 - [ ] Discuss a shared interactive settings menu for global libmacro preferences. This is a proposal to reconsider the current manual configuration policy and requires an architecture decision.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.

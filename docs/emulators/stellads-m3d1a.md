@@ -47,7 +47,8 @@ Direct ROM launch passed on the Nintendo DSi XL Macro with the corrected StellaD
 
 - Detailed PAL/NTSC and resume pacing, including full-speed timing where applicable, and preservation of the native halt state across the Quick Menu round trip remain deferred under `HWR-STL-03`.
 - Intact dual-screen validation, including both LCD routes, and the dedicated baseline SaveKey persistence tests remain open.
-- Multi-action rendering on physical hardware remains deferred until StellaDS exposes another action. The host fixture covers selection changes and continuous sprite visibility across page updates.
+
+Multi-action rendering passed on Nintendo DSi XL Macro with Resume and Quit during the [M3d.1b hardware run](stellads-m3d1b.md#hardware-acceptance).
 
 ## Initial candidate implementation
 

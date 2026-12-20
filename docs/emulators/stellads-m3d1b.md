@@ -1,6 +1,6 @@
 # M3d.1b — Unified Quit Lifecycle
 
-The project owner approved normal Quit through libmacro, using the existing SaveKey busy signal and native cleanup. The candidate builds on the [accepted M3d.1a correction](stellads-m3d1a.md#corrected-candidate). M3d.1b remains open pending hardware acceptance and joint review.
+The project owner approved normal Quit through libmacro, using the existing SaveKey busy signal and native cleanup. The candidate builds on the [accepted M3d.1a correction](stellads-m3d1a.md#corrected-candidate). The project owner accepted the candidate on Nintendo DSi XL Macro. M3d.1b remains open pending joint review.
 
 ## Implementation
 
@@ -12,7 +12,7 @@ The project owner approved normal Quit through libmacro, using the existing Save
 
 The Quit callback queries the native `gSaveKeyEEprom->IsBusy()` when SaveKey is attached. Busy covers the active I²C state and dirty flags. A busy Quit shows `SAVEKEY BUSY` and allows Resume and retry. A previously active transaction may need guest progress before it can settle. The adapter leaves periodic writes and cleanup with StellaDS.
 
-Native `WriteEEtoFile()` returns `void`, ignores write and close results, and clears dirty flags and sets the “SAVEKEY WRITTEN” message even when file open fails. An idle reading is therefore readiness according to native state. It cannot establish that writes succeeded or that data is durable. Dedicated SaveKey write-status changes and persistence tests, transactional storage, emulator-specific bug fixes and M3d.1c native actions remain deferred. The accepted M3d.1a coverage and its open hardware variants retain their scope. [Native SaveKey behavior](stellads-integration.md#native-actions-and-persistence) · [M3d.1a deferrals](stellads-m3d1a.md#remaining-validation)
+Native `WriteEEtoFile()` returns `void`, ignores write and close results, and clears dirty flags and sets the “SAVEKEY WRITTEN” message even when file open fails. An idle reading is therefore readiness according to native state. It cannot establish that writes succeeded or that data is durable. Dedicated SaveKey write-status changes and persistence tests, transactional storage, emulator-specific bug fixes and M3d.1c native actions remain deferred. The M3d.1b Macro run closes the M3d.1a multi-action rendering check. The other M3d.1a hardware deferrals retain their scope. [Native SaveKey behavior](stellads-integration.md#native-actions-and-persistence) · [M3d.1a deferrals](stellads-m3d1a.md#remaining-validation)
 
 ## Verification
 
@@ -55,11 +55,29 @@ ARM7 is byte-identical to the accepted M3d.1a payload and hashes to `fe126447619
 
 ## Hardware checklist
 
-Use the exact published artifact on Nintendo DSi XL Macro. Record the launcher, configuration, selected variants and fixture. Hardware results are pending.
+Use the exact published artifact on Nintendo DSi XL Macro. Record the launcher, configuration, selected variants and fixture. The owner’s aggregate result is recorded below.
 
 - **`HWR-STL-04`, `HWR-CAP-07`, `HWR-CAP-08`, `HWR-CAP-13`** — Try Quit in Quick Menu and both native power icons with confirmation unset, off and on. Confirm on separate runs. With confirmation on, cancel and retry, checking for a single dialog, preserved Quit selection, restored view and audio, and no repeated entry from a held stylus or buttons.
 - **`HWR-CAP-06` and applicable `HWR-CAP-05` variants** — In the startup panel and gameplay, compare short, interrupted and approximately two-second holds. Retry in full-speed mode to check timing independence. Release the chord in parts and check for stray input. On a device and launch setup that supports lid sleep, close the lid during a partial hold and check that wake requires a fresh hold. During a ROM chooser or native options screen, check that the native screen keeps control and the prior hold cannot trigger on return.
-- **`HWR-STL-01`, `HWR-STL-02`, `HWR-CAP-10`** — Check native LCD Swap and stylus isolation, then open Quick Menu from both Macro views. Navigate between Resume and Quit and confirm the highlight updates without flicker. Resume with A or B and verify the previous view, audio, input and before/after BMPs. This candidate provides the multi-action hardware fixture. The previously deferred multi-action result stays open until that test is reported.
+- **`HWR-STL-01`, `HWR-STL-02`, `HWR-CAP-10`** — Check native LCD Swap and stylus isolation, then open Quick Menu from both Macro views. Navigate between Resume and Quit and confirm the highlight updates without flicker. Resume with A or B and verify the previous view, audio, input and before/after BMPs. This candidate provides the multi-action hardware fixture.
 - **`HWR-GEN-04`** — Verify native return and relaunch via TWiLight Menu++ after a normal Quit. Include direct ROM startup if available. Use expendable fixtures and allow storage activity to settle before normal Quit.
 
 Intact dual-screen, detailed gameplay timing and halt-preservation, deliberately induced storage errors, and dedicated SaveKey persistence coverage retain their prior deferrals. The SaveKey busy path is covered by host tests and does not stand in for storage validation.
+
+## Hardware acceptance
+
+The project owner reported that all agreed M3d.1b hardware tests passed on Nintendo DSi XL Macro with the published `StellaDS-M3d1b-unified-quit.nds` above. The result is recorded at the reported aggregate granularity. That scope includes navigation between Resume and Quit and closes the previously deferred M3d.1a multi-action rendering check on Macro hardware. All other deferrals listed above remain open.
+
+## Architecture and code review
+
+Reviewed StellaDS `0c41492cef06e16684b6ebc81131e3cef4343ab0` and libmacro `45105382adf042b40b200536a418dc05fccab599`. All 15 StellaDS adapter checks and the GimliDS/libmacro suite passed again. The local candidate matches the published SHA-256. These findings are ready for joint review.
+
+| Area | Finding |
+| --- | --- |
+| Quit routing | Both native power icons, Quick Menu and the held chord converge on `RequestPausedQuit()`. The old native confirmation calls are removed. A single `confirm_quit` decision precedes the busy check and authorization to exit. Quick Menu retains the Quit selection after cancel or a busy response. |
+| Display-based timing | The existing ARM9 VCOUNT IRQ only samples keys and latches a pending request after 120 complete display intervals. Foreground dispatch consumes the request, independent of PAL, NTSC and full-speed guest updates. A nested native menu or shared modal suspends sampling. The outermost return clears a pending hold and rearms after the held chord is interrupted. |
+| Input isolation | The shared filter blocks the complete quit chord and its still-held components before Quick Menu, LCD Swap and guest input handling. The modal release gate and post-restore sample account for buttons and touch. Blocking native screens retain their own input loops and a quit hold inside them cannot carry into gameplay. |
+| Resource ownership | The adapter reuses the active overlay lease for Quick Menu dialogs. Direct requests acquire the same lease only when they need a dialog. The lease waits for existing DMA and capture and restores VRAM E and display state. An unexpected bank mapping rejects confirmation and can suppress feedback for a blocked request. This is a defensive source path outside the reported Macro run. Timer 2 and channel 1 still follow the existing audio ownership. |
+| Cleanup and SaveKey | Acceptance skips the next guest update, keeps audio paused and hands off to `STELLADS_QUITSTDS`, `dsFreeEmu()` and the existing ARM9 return. ARM7 and the emulation core were verified unchanged. SaveKey `IsBusy()` is a readiness gate. Native periodic writes and cleanup retain responsibility for persistence, with write status and readback deferred. |
+
+[Adapter routing and input](https://github.com/sknauth/StellaDS/blob/0c41492cef06e16684b6ebc81131e3cef4343ab0/arm9/source/MacroFrontend.cpp#L180-L339) · [Shared quit policy](https://github.com/sknauth/ndsi-macro/blob/45105382adf042b40b200536a418dc05fccab599/libmacro/src/quit_policy.cpp) · [Native cleanup](https://github.com/sknauth/StellaDS/blob/0c41492cef06e16684b6ebc81131e3cef4343ab0/arm9/source/main.cpp#L76-L82)
