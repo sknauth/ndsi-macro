@@ -1,6 +1,6 @@
 # M3d.1a — StellaDS Macro Mode and Resume Quick Menu
 
-M3d.1a is complete for the accepted Nintendo DSi XL Macro scope. The project owner approved the architecture review and accepted the corrected `StellaDS-M3d1a2-quick-menu.nds` after all focused hardware checks passed. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. M3d.1b requires joint review and approval before implementation.
+M3d.1a is complete for the accepted Nintendo DSi XL Macro scope. The project owner approved the architecture review and accepted the corrected `StellaDS-M3d1a2-quick-menu.nds` after all focused hardware checks passed. The [accepted baseline](stellads.md) and its open intact dual-screen and dedicated SaveKey checks remain separate. The project owner subsequently approved the revised [M3d.1b scope](stellads-m3d1b.md).
 
 ## Corrected candidate
 
@@ -16,7 +16,7 @@ M3d.1a is complete for the accepted Nintendo DSi XL Macro scope. The project own
 
 libmacro presents on entry and when the selected row changes. It still waits for input release after an ignored key. StellaDS updates the inactive tile page in VRAM E and switches the six OAM tile references at VBlank while the current panel stays visible. Its lease backs up and restores the 24 KiB written across both pages. A failing host test on the initial adapter reproduced the LCD Swap touch race by applying touch during the VBlank wait. StellaDS now samples touch again immediately before swapping and suppresses a held press through release. [Review findings and test coverage](stellads-m3d1a-review.md)
 
-All eight StellaDS adapter checks and the complete GimliDS/libmacro suite passed with Debian GCC 14.2.0. The GimliDS checkout was `88c4712ff29d072ac27c2176adad56119461dea4`. The suites used the commands recorded below with the corrected snapshot of `libmacro`. The renderer fixture verified sprite visibility and tile references at the simulated VBlank, both tile regions, and restoration of all VRAM E, OAM, palette and display registers. The shared harness exercised both single-action and multi-action menus, including release gating and disabled actions.
+All eight StellaDS adapter checks and the complete GimliDS/libmacro suite passed with Debian GCC 14.2.0. The GimliDS checkout was `88c4712ff29d072ac27c2176adad56119461dea4`. The suites used the commands recorded below with the corrected snapshot of `libmacro` and test runner from `6366bd0`. The renderer fixture verified sprite visibility and tile references at the simulated VBlank, both tile regions, and restoration of all VRAM E, OAM, palette and display registers. The shared harness exercised both single-action and multi-action menus, including release gating and disabled actions.
 
 The clean pinned build produced no warnings. ARM payload sizes are read from the NDS headers. TCM and RAM values are from the ARM9 link maps. Sizes are bytes.
 
@@ -56,13 +56,13 @@ Direct ROM launch passed on the Nintendo DSi XL Macro with the corrected StellaD
 - The gameplay loop recognizes a fresh exact L+R+SELECT using the shared helper before mapping native keys. SELECT-first, standalone and partial chords retain native input. Only Resume is offered, with A or B returning. libmacro waits for release on entry and exit, and the adapter gates any fresh input that arrives during its VBlank restoration. Native menus, chooser and submenus retain ownership of their own loops.
 - The synchronous menu leaves guest updates stopped at the foreground boundary and does not change `bHaltEmulation` or controller configuration. It masks Timer 2 and quiets the native ARM7 TIA channel only when the timer IRQ was enabled. It restores that audio state on return. The foreground loop rebases Timer 0, the display counter and the guest frame position after the modal wait, using the native Timer 0 stop/restart sequence for PAL. The native VCOUNT and VBlank handlers, TIA and ARM7 code are unchanged.
 - The renderer requires the native LCDC mapping of VRAM E and waits for DMA 3 and display capture to go idle. The only other E consumer, screenshot generation, runs synchronously at a different point in the same gameplay loop. The lease backs up the 12 KiB it writes, then restores those bytes, E's LCDC mapping, main OAM, the six touched palette entries, display control and brightness. It uses six 4bpp main-engine sprites. In Macro it temporarily routes main to the lower LCD if the Atari panel was visible, then restores the previous route. The display stays on its current route in dual-screen mode. An unexpected E mapping skips the menu and suppresses the recognized chord. No other bank or DMA channel is allocated.
-- The native power icon and native quit behavior remain in use. The settings reader also parses `confirm_quit` as part of its existing interface. StellaDS will use that value in M3d.1b. SaveKey and snapshot paths remain native. Existing `.sav` compatibility across builds with different memory layouts is outside this candidate's guarantee because some native states can contain raw offsets.
+- The initial candidate uses the native power icon and native Quit behavior. The [M3d.1b candidate](stellads-m3d1b.md) connects those normal Quit requests and consumes `confirm_quit`. SaveKey and snapshot paths remain native. Existing `.sav` compatibility across builds with different memory layouts is outside this candidate's guarantee because some native states can contain raw offsets.
 
 ## Initial candidate verification
 
 The host tests compile the production adapter together with the pinned `menu.cpp` and `settings.cpp` and fake the DS register, FIFO, input and filesystem boundaries. They cover global preference precedence and inheritance, display and touch routing, a complete chord versus native partial chords, modal input release including a late press, A/B Resume, muted and active audio paths, DMA and capture exclusion, VRAM/OAM/palette/display restoration and a conflicting bank mapping. These host checks use simulated hardware. Reported device coverage and deferred variants are listed below.
 
-From the `ndsi-macro` checkout, using the extracted library source specified below:
+Use the initial candidate’s project checkout at `205e7b2` for the runner and the extracted library source specified below:
 
 ```bash
 python3 tests/stellads-m3d1a/run.py ../StellaDS --libmacro "$build_root/library/libmacro"
