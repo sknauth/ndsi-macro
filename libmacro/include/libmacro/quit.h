@@ -27,6 +27,10 @@ public:
     // This is the only method called from the display IRQ.
     void Sample(std::uint32_t held);
 
+    // Call while sampling is suspended. Discard a pending request and require
+    // an already-held chord to be interrupted before it can request quit again.
+    void ResetShortcut(std::uint32_t held);
+
     bool Pending() const { return pending && !accepted; }
     std::uint32_t Filter(std::uint32_t held);
     void Request(bool confirm, const QuitActions &actions);

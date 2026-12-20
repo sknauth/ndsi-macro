@@ -22,10 +22,13 @@ def main():
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", source, "-I", library / "include",
             tests / "frontend.cpp", library / "src" / "menu.cpp", library / "src" / "settings.cpp",
+            library / "src" / "quit_policy.cpp",
             "-Wl,--wrap=fopen", "-o", executable,
         ], check=True)
         for case in ("routing", "swap-touch", "buffered-presentations", "macro-resume", "macro-game-resume",
-                     "dual-back-muted", "dual-swapped-resume", "bank-conflict"):
+                     "dual-back-muted", "dual-swapped-resume", "bank-conflict", "native-quit-off",
+                     "native-quit-cancel", "savekey-busy-retry", "quick-menu-quit", "quit-hold",
+                     "startup-quit-hold", "submenu-hold"):
             subprocess.run([executable, case], check=True)
 
 

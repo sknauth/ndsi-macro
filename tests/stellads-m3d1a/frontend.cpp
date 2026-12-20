@@ -21,6 +21,7 @@ namespace {
 constexpr u16 MainTop = 1u << 15;
 constexpr u16 Quick = KEY_L | KEY_R | KEY_SELECT;
 constexpr u16 Swap = KEY_L | KEY_R | KEY_A;
+constexpr u16 QuitKeys = KEY_L | KEY_R | KEY_DOWN | KEY_B;
 const char *globalIni = nullptr;
 const char *launcherIni = nullptr;
 u16 held = 0;
@@ -34,6 +35,25 @@ bool touchDuringSwap = false;
 bool expectOverlayBottom = false;
 void (*onVBlank)() = nullptr;
 std::vector<unsigned> volume;
+bool saveKeyBusy = false;
+unsigned busyChecks = 0;
+std::vector<std::vector<u16>> answers;
+unsigned displayedPanels = 0;
+unsigned nextAnswer = 0;
+u16 lastTile = 0xffff;
+
+void FeedVisiblePanels()
+{
+    if (!(REG_DISPCNT & DISPLAY_SPR_ACTIVE)) return;
+    assert(!(REG_IE & IRQ_TIMER2));
+    if (OAM[2] != lastTile) {
+        lastTile = OAM[2];
+        ++displayedPanels;
+        nextAnswer = 0;
+    }
+    const auto &keys = answers.at(displayedPanels - 1);
+    if (nextAnswer < keys.size()) held = keys[nextAnswer++];
+}
 
 u16 Input(u16 raw, bool opened = false)
 {
@@ -170,6 +190,105 @@ void CheckBufferedPresentations()
     assert(std::all_of(SPRITE_PALETTE, SPRITE_PALETTE + 256, [](u16 word) { return word == 0x5ca1; }));
 }
 
+void Samples(u16 raw, unsigned count)
+{
+    held = raw;
+    for (unsigned i = 0; i < count; ++i) macro_frontend::SampleQuitShortcut();
+}
+
+void CheckNativeQuitOff()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=off\n";
+    macro_frontend::LoadPreferences();
+    assert(macro_frontend::RequestQuit());
+    assert(macro_frontend::QuitAccepted() && busyChecks == 1 && waits == 0);
+    assert(volume == std::vector<unsigned>{0});
+    assert(!(REG_IE & IRQ_TIMER2));
+}
+
+void CheckNativeQuitCancel()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+    macro_frontend::LoadPreferences();
+    held = KEY_TOUCH;
+    answers = {{0, KEY_B, 0}};
+    onVBlank = FeedVisiblePanels;
+    assert(!macro_frontend::RequestQuit());
+    assert(displayedPanels == 1 && busyChecks == 0 && !macro_frontend::QuitAccepted());
+    assert(REG_IE & IRQ_TIMER2);
+    assert((volume == std::vector<unsigned>{0, 127}));
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+}
+
+void CheckSaveKeyBusy()
+{
+    macro_frontend::LoadPreferences();
+    saveKeyBusy = true;
+    answers = {{KEY_A, 0}};
+    onVBlank = FeedVisiblePanels;
+    assert(!macro_frontend::RequestQuit());
+    assert(busyChecks == 1 && displayedPanels == 1);
+    assert(REG_IE & IRQ_TIMER2);
+    saveKeyBusy = false;
+    assert(macro_frontend::RequestQuit());
+    assert(busyChecks == 2 && displayedPanels == 1 && macro_frontend::QuitAccepted());
+    assert(!(REG_IE & IRQ_TIMER2));
+}
+
+void CheckQuickMenuQuit()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+    macro_frontend::LoadPreferences();
+    answers = {{0, KEY_DOWN, 0}, {KEY_A, 0}, {KEY_B, 0}, {KEY_A, 0}, {KEY_A, 0}};
+    onVBlank = FeedVisiblePanels;
+    assert(Input(Quick, true) == 0);
+    assert(displayedPanels == 5 && busyChecks == 1 && macro_frontend::QuitAccepted());
+    assert(volume == std::vector<unsigned>{0});
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+}
+
+void CheckQuitHold(bool startup)
+{
+    macro_frontend::LoadPreferences();
+    const auto dispatch = [startup](bool quits = false) {
+        if (startup) return macro_frontend::ReadStartupInput();
+        u16 keys = held;
+        assert(macro_frontend::HandleGameplayInput(keys) == quits);
+        return keys;
+    };
+    Samples(KEY_B, 1);
+    assert(dispatch() == KEY_B);
+    Samples(QuitKeys, 70);
+    assert(dispatch() == 0);
+    Samples(KEY_L | KEY_R, 1);
+    assert(dispatch() == 0);
+    Samples(QuitKeys, 100);
+    Samples(QuitKeys | KEY_LID, 1);
+    Samples(QuitKeys, 120);
+    for (int i = 0; i < 200; ++i) assert(dispatch() == 0);
+    assert(!macro_frontend::QuitAccepted() && busyChecks == 0);
+    Samples(QuitKeys, 1);
+    assert(!macro_frontend::QuitAccepted() && waits == 0); // IRQ only latches the request.
+    assert(dispatch(true) == 0);
+    assert(macro_frontend::QuitAccepted() && busyChecks == 1);
+}
+
+void CheckSubmenuHold()
+{
+    macro_frontend::LoadPreferences();
+    Samples(QuitKeys, 121);
+    {
+        const macro_frontend::SuspendQuitShortcut suspended;
+        Samples(QuitKeys, 200);
+    }
+    Samples(QuitKeys, 200);
+    assert(Input(QuitKeys) == 0 && !macro_frontend::QuitAccepted());
+    Samples(0, 1);
+    assert(Input(0) == 0);
+    Samples(QuitKeys, 121);
+    assert(Input(QuitKeys, true) == 0 && macro_frontend::QuitAccepted());
+}
+
 void CheckRouting()
 {
     launcherIni = "[SRLOADER]\nMACRO_MODE=1\n";
@@ -202,6 +321,12 @@ void CheckRouting()
     assert(Input(KEY_TOUCH) == KEY_TOUCH);
     assert(Input(KEY_L | KEY_R | KEY_Y) == (KEY_L | KEY_R | KEY_Y));
 }
+}
+
+bool macro_frontend::SaveKeyBusy()
+{
+    ++busyChecks;
+    return saveKeyBusy;
 }
 
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
@@ -269,6 +394,13 @@ int main(int argc, char **argv)
     else if (test == "macro-game-resume") CheckMenu(true, false, KEY_A, true);
     else if (test == "dual-back-muted") CheckMenu(false, true, KEY_B);
     else if (test == "dual-swapped-resume") CheckMenu(false, false, KEY_A, true);
+    else if (test == "native-quit-off") CheckNativeQuitOff();
+    else if (test == "native-quit-cancel") CheckNativeQuitCancel();
+    else if (test == "savekey-busy-retry") CheckSaveKeyBusy();
+    else if (test == "quick-menu-quit") CheckQuickMenuQuit();
+    else if (test == "quit-hold") CheckQuitHold(false);
+    else if (test == "startup-quit-hold") CheckQuitHold(true);
+    else if (test == "submenu-hold") CheckSubmenuHold();
     else if (test == "bank-conflict") {
         VRAM_E_CR = VRAM_ENABLE | VRAM_E_MAIN_SPRITE;
         assert(Input(Quick) == 0 && volume.empty());

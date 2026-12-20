@@ -11,6 +11,12 @@ void Quit::Sample(std::uint32_t held)
     else if (samples <= holdIntervals && ++samples == holdIntervals + 1) pending = true;
 }
 
+void Quit::ResetShortcut(std::uint32_t held)
+{
+    pending = false;
+    samples = (held & chord) == chord ? holdIntervals + 1 : 0;
+}
+
 std::uint32_t Quit::Filter(std::uint32_t held)
 {
     // Keep the remaining parts of the complete chord blocked until release.
