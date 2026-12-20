@@ -9,7 +9,7 @@ The owner stopped acceptance on Nintendo DSi XL Macro. The comparison uses the [
 | `HWR-STL-05` | Quick Menu Reset reset the Beamrider score. Audio was then lost and fire appeared continuously asserted. |
 | `HWR-STL-06` | Emulator Menu displayed the native Atari control panel. L+R+A returned to gameplay without audio. A later swap could freeze the emulator with `SNAPSHOT` displayed. The held Quit chord and short power-button press did not respond. A complete device restart was required. |
 
-The owner suspended the remaining M3d.1c checks, including the same-build snapshot round trip and direct-launch path. The corrected candidate awaits a focused Beamrider retest.
+The owner suspended the remaining M3d.1c checks on the original candidate, including the same-build snapshot round trip and direct-launch path. The later corrected candidate received a separate hardware run.
 
 ## Confirmed ARM9 stack-budget regression
 
@@ -33,4 +33,8 @@ The first revised ELF also showed that keeping the directory `stat` buffer live 
 
 The optimized linked binary allocates **32 bytes** in `RunQuickMenu()` and **1,128 bytes** in the separate overlay selector. Snapshot availability ran 40 bytes beyond the foreground stack boundary in the original binary on the reproduced SD cache-miss path. The corrected binary leaves **1,064 bytes** available on that same path. The deepest reviewed path is creation of a new snapshot file and leaves **56 bytes**. The first failing binary also fails the new host assertion that the availability probe runs with the overlay bank still mapped to LCDC. The corrected binary passes that check and the stack-budget check. See the [stack verification table and command](stellads-m3d1c.md#corrected-candidate-verification).
 
-Use the [initial Beamrider hardware gate](stellads-m3d1c.md#initial-beamrider-hardware-gate) before resuming the suspended checklist. The stack violation is confirmed, while its link to each physical symptom remains unverified. If either check still fails, capture Timer 2 enable and IRQ state, TIA sample pointers, raw versus filtered keys, and the screenshot stages around FAT open, capture completion and writes.
+## Corrected candidate hardware outcome
+
+On Nintendo DSi XL Macro, the project owner reported that both Beamrider retests, `HWR-STL-05` and `HWR-STL-06`, passed with `StellaDS-M3d1c2-native-actions.nds`. The remaining agreed checklist also passed after those retests. The original stack violation is confirmed by disassembly. Runtime state from the original failure remains unavailable, so attribution of each original symptom to the violation remains unresolved. [Hardware acceptance](stellads-m3d1c.md#hardware-acceptance) · [Review of the remaining stack margin](stellads-m3d1c.md#snapshot-creation-stack-margin)
+
+If the symptoms recur, the original diagnostic targets are Timer 2 enable and IRQ state, TIA sample pointers, raw versus filtered keys, and the screenshot stages around FAT open, capture completion and writes.

@@ -1,6 +1,6 @@
 # M3d.1c — Native Actions
 
-This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The project owner approved the native action scope. M3d.1c remains open. The original candidate failed Reset and Emulator Menu acceptance on Nintendo DSi XL Macro. The corrected candidate awaits the [initial Beamrider hardware gate](#initial-beamrider-hardware-gate) before the rest of the checklist can resume. See the [regression investigation](stellads-m3d1c-regressions.md) for the device results and binary analysis.
+This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The project owner approved the native action scope. The original candidate failed Reset and Emulator Menu acceptance on Nintendo DSi XL Macro. The project owner accepted the corrected candidate on that hardware after both Beamrider retests and the remaining agreed checklist passed. M3d.1c remains open pending joint review. See the [regression investigation](stellads-m3d1c-regressions.md) for the device results and binary analysis.
 
 ## Implementation
 
@@ -15,7 +15,7 @@ Hardware acceptance uses disposable storage, known-good ROMs and valid states ma
 
 ## Original candidate verification
 
-The host suite ran 22 StellaDS adapter cases and the production snapshot path test. It exercises confirmed and canceled native Reset, panel handoff and display swap, save/load dispatch after overlay restoration, missing file and SaveKey busy availability, relative and volume-qualified paths, path bounds, and directory/file selection. Native serialization bytes and guest restore behavior are exercised by the proposed same-build hardware round trip. The full GimliDS/libmacro suite passed using the accepted GimliDS M3c revision `88c4712ff29d072ac27c2176adad56119461dea4`.
+The host suite ran 22 StellaDS adapter cases and the production snapshot path test. It exercises confirmed and canceled native Reset, panel handoff and display swap, save/load dispatch after overlay restoration, missing file and SaveKey busy availability, relative and volume-qualified paths, path bounds, and directory/file selection. The same-build hardware round trip was part of the later corrected candidate checklist. The full GimliDS/libmacro suite passed using the accepted GimliDS M3c revision `88c4712ff29d072ac27c2176adad56119461dea4`.
 
 ```bash
 python3 tests/stellads-m3d1a/run.py ../StellaDS --libmacro libmacro
@@ -110,20 +110,42 @@ The foreground stack is 2,624 bytes between `__sp_usr` and `__dtcm_end`. The che
 | Load, open existing file | 1,624 | 1,000 |
 | Load, read | 704 | 1,920 |
 
-## Initial Beamrider hardware gate
+## Hardware acceptance
 
-Use the corrected candidate on Nintendo DSi XL in Macro Mode and run these two checks first. Both are pending. Resume the remaining checklist only after both pass.
+The project owner reports that all agreed M3d.1c hardware tests passed on **Nintendo DSi XL in Macro Mode** with `StellaDS-M3d1c2-native-actions.nds`. The two corrected Beamrider checks passed first. The owner then completed the remaining checklist and reported a pass in aggregate. The report retains that granularity for the remainder.
 
-- **`HWR-STL-05`** — In Beamrider, cancel and then confirm Quick Menu Reset. Verify the score resets only on confirmation, game audio continues and fire remains released until deliberately pressed.
-- **`HWR-STL-06`** — Open the Atari control panel from Beamrider through Emulator Menu. Return with L+R+A and verify audio. Repeat the display swap and check that gameplay and controls remain responsive, with no unsolicited `SNAPSHOT` caption or freeze.
+### Initial Beamrider hardware gate
 
-## Hardware checklist
+| Check | Corrected candidate result |
+| --- | --- |
+| `HWR-STL-05` | **Pass.** Beamrider Quick Menu Reset retest, covering cancellation, the native reset of the score, continued audio and normal fire input. |
+| `HWR-STL-06` | **Pass.** Beamrider Atari control panel handoff and repeated L+R+A display swap retest, covering restored audio, responsive gameplay and the previous unsolicited `SNAPSHOT` and freeze symptoms. |
 
-This full catalog selection remains pending after the original [device results](stellads-m3d1c-regressions.md#device-observations).
+The initial failures remain recorded against the original published binary. [Original device results and binary investigation](stellads-m3d1c-regressions.md#device-observations)
 
-- **`HWR-STL-05`** — Cancel then confirm Reset on a game that responds visibly to the Atari Reset switch. Compare with Reset on the native panel or START.
-- **`HWR-STL-06`** — Open Emulator Menu from gameplay and a specialist view, if the fixture supports one. Verify the Atari control panel is touchable, the invoking input must be released, and L+R+A returns to the gameplay LCD route.
-- **`HWR-STL-07`** — Create and restore a recognizable same-build state with Quick Menu and the native panel in both directions. Check the `sav/` directory next to the ROM. Repeat with TWiLight Menu++ direct ROM launch, preferably with a mixed-case name containing a space and a ROM directory separate from the emulator directory.
-- **`HWR-STL-02`, `HWR-STL-04`, `HWR-CAP-10`, `HWR-CAP-12`** — Check six-action navigation without flicker, Resume and Quit cancellation, and native exit and relaunch. Check held input and verify the existing overlay screenshot procedures still work.
+### Hardware checklist
 
-Intact dual-screen, detailed gameplay timing and halt-preservation, deliberately induced storage errors, and dedicated SaveKey persistence remain open. M3d.2 is a separate stage.
+| Remaining checklist scope | Result |
+| --- | --- |
+| `HWR-STL-05` and `HWR-STL-06`, remaining agreed Macro checklist coverage | Included in the aggregate pass. The catalog retains comparison with native Reset and panel entry from an applicable specialist view. |
+| `HWR-STL-07`, native and Quick Menu same-build snapshot round trip and TWiLight Menu++ direct-launch path | Included in the aggregate pass. The checklist uses valid states from this exact build and verifies the ROM-relative `sav/` directory. |
+| `HWR-STL-02`, `HWR-STL-04`, `HWR-CAP-10` and `HWR-CAP-12`, agreed Macro regressions | Included in the aggregate pass. This covers the checklist for six-action navigation, Resume and Quit, input isolation, action availability and screenshot procedures. |
+
+Intact dual-screen coverage, detailed PAL/NTSC timing and halt-preservation variants under `HWR-STL-03`, deliberately induced storage errors, and dedicated SaveKey persistence remain open. The native limitations and other deferrals above retain their scope. [Hardware regression catalog](../testing/hardware-regression.md) · [Earlier timing and display deferrals](stellads-m3d1a.md#remaining-validation) · [SaveKey deferrals](stellads-m3d1b.md#savekey-boundary-and-deferrals)
+
+## Architecture and code review
+
+The final review of the published source and linked ARM9 binary found no blocker for the accepted Macro scope. The 56-byte snapshot creation margin is a maintenance constraint for follow-up builds. The results below are submitted for joint review with the project owner.
+
+| Area | Finding |
+| --- | --- |
+| Shared policy and native actions | libmacro supplies action selection, navigation, Reset confirmation and Quit policy. The StellaDS adapter owns dispatch, routing, input and audio. Reset reuses the native Atari console pulse. Emulator Menu exposes the existing touch panel and keeps the existing display swap. Snapshot format, ROM-relative paths and SaveKey readiness stay with StellaDS. |
+| Display and resource ownership | The foreground waits for the existing scanline DMA and display capture before checking that VRAM E is in LCDC mode. Snapshot availability runs before the lease. The selector restores LCD routing, VRAM E, OAM, palette, display control and brightness before returning to native dispatch. The original screenshot code and ARM7 payload are unchanged. |
+| Audio, input and timing | The foreground pause masks Timer 2 and quiets the TIA channel only when the timer IRQ was enabled on entry. On return it restores the TIA volume and re-enables the Timer 2 IRQ when it acquired the pause and Quit remains unaccepted. Modal release gating and a fresh physical-key sample suppress keys and touch held during display restoration. The main loop skips native controller mapping for the handled iteration and rebases native pacing. Quit still rechecks SaveKey at each request. |
+| Snapshot boundary | The menu snapshots availability for one session. The overlay and native storage paths use separate non-inlined frames. The directory lookup helper also releases its `stat` buffer before `mkdir`. Save and Load use the unchanged native field sequence. Short I/O, durability and raw restore-offset limitations retain the native behavior described above. |
+
+### Snapshot creation stack margin
+
+The stack check rerun for this review measured **2,568 of 2,624 bytes** on the deepest reviewed linked path. This includes new-file creation through libfat directory entry scanning at a FAT cluster boundary, cache access and internal-SD FIFO handling. **56 bytes remain**, about **2.1%** of the foreground stack. Creating the `sav/` directory itself leaves 104 bytes. The device pass covers ordinary use of the accepted binary. The exact cache state, deepest call path and stack high-water mark on the device were unobserved.
+
+This is a narrow positive margin for the reviewed path in the pinned binary. Extra live locals, instrumentation, inlining or a change to the SDK, filesystem backend or DTCM layout can consume it. A stack crossing can overwrite live DTCM data, including the TIA sample pointers identified in the original investigation. The static check covers reviewed call chains for the pinned internal-SD driver, with flashcart DLDI driver bounds outside its scope. Changes affecting these call chains or the memory layout should rerun the check on the new linked ELF and repeat the affected hardware checks on that candidate. A non-positive margin blocks that candidate until corrected. [Reproduction and measurements](#corrected-candidate-verification) · [Original stack overrun](stellads-m3d1c-regressions.md#confirmed-arm9-stack-budget-regression)
