@@ -1,6 +1,6 @@
 # M3d.1c — Native Actions
 
-This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The project owner approved the native action scope. M3d.1c remains open pending hardware acceptance and joint review.
+This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The project owner approved the native action scope. M3d.1c remains open. The original candidate failed Reset and Emulator Menu acceptance on Nintendo DSi XL Macro. The corrected candidate awaits the [initial Beamrider hardware gate](#initial-beamrider-hardware-gate) before the rest of the checklist can resume. See the [regression investigation](stellads-m3d1c-regressions.md) for the device results and binary analysis.
 
 ## Implementation
 
@@ -13,7 +13,7 @@ This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md)
 
 Hardware acceptance uses disposable storage, known-good ROMs and valid states made by the exact candidate for the same ROM. The native writer opens the final file directly, so a failed write can leave a partial or truncated state. It does not report individual write or close results. The native reader checks the version and restores fields directly into live state. Short reads and restored raw offsets are outside this milestone's validation, and a bad load can alter the guest. Same-version cross-build compatibility remains unverified. Only the existing native panel messages are in use. Extended error handling, new status or error dialogs, transactional storage, cross-build compatibility, dedicated SaveKey work and additional Cartridge Settings integration remain deferred. The busy flag is readiness, and SaveKey write results remain unverified. [SaveKey boundary](stellads-m3d1b.md#savekey-boundary-and-deferrals)
 
-## Verification
+## Original candidate verification
 
 The host suite ran 22 StellaDS adapter cases and the production snapshot path test. It exercises confirmed and canceled native Reset, panel handoff and display swap, save/load dispatch after overlay restoration, missing file and SaveKey busy availability, relative and volume-qualified paths, path bounds, and directory/file selection. Native serialization bytes and guest restore behavior are exercised by the proposed same-build hardware round trip. The full GimliDS/libmacro suite passed using the accepted GimliDS M3c revision `88c4712ff29d072ac27c2176adad56119461dea4`.
 
@@ -51,9 +51,75 @@ The clean pinned build produced no warnings. Payload sizes are from the NDS head
 
 ARM7 is byte-identical to M3d.1b and hashes to `fe126447619672bd7f862832d40aa7d794975d409210894ff3f3f586b4153614`. ARM9 has 1,120 bytes of linked ITCM remaining. A source comparison confirmed the same snapshot version and ordered `fread` and `fwrite` field operations, with ARM7 and the emulation core unchanged.
 
+## Corrected candidate and resources
+
+[Download `StellaDS-M3d1c2-native-actions.nds`](https://raw.githubusercontent.com/sknauth/StellaDS/87d2aaad68413e61d3d1c2718152bdaab36c64c6/StellaDS-M3d1c2-native-actions.nds). The workspace copy is retained beside the checkouts. The [corresponding-source record](https://github.com/sknauth/StellaDS/blob/87d2aaad68413e61d3d1c2718152bdaab36c64c6/M3d1c2-SOURCE.md) contains the build recipe, upstream and MIT notices, SDK sources and LGPL relinking instructions. The original build remains available above.
+
+| Input | Exact value |
+| --- | --- |
+| StellaDS source | `02f0e26abeec7683dc7db68b50e265187910027a` on `m3d.1c/native-actions` |
+| libmacro | `45105382adf042b40b200536a418dc05fccab599` |
+| Regression tests | `b9e7ce1e0b71d7c545792f7af5cec7b23663eefd` on `ndsi-macro/main` |
+| Publication | `87d2aaad68413e61d3d1c2718152bdaab36c64c6` on `test-builds/m3d1c-native-actions` |
+| SHA-256 | `09d97e97628bb047f4a80f429292c3b464ac4319b738b004f9fa8dcdef1acc99` |
+| Build | `make clean && make -j1 LIBMACRO_DIR=/libmacro` with `SOURCE_DATE_EPOCH=1797763423` and the same pinned image and SDK versions shown above |
+
+The clean build produced no warnings. ARM7 is byte-identical to both earlier builds and retains the SHA-256 above. The ARM9 private data and code section measurements are from the linked ELF. Sizes are bytes.
+
+| Metric | Corrected | Delta vs original M3d.1c | Delta vs accepted M3d.1b |
+| --- | ---: | ---: | ---: |
+| ARM9 payload | 1,228,604 | +64 | +1,456 |
+| ARM7 payload | 24,852 | 0 | 0 |
+| ARM9 ITCM, out of 32,512 | 31,392 | 0 | −224 |
+| ARM9 DTCM, out of 16,384 | 12,992 | 0 | 0 |
+| ARM9 `.bss` in main RAM | 1,459,936 | −64 | −648 |
+| ARM9 static main RAM extent | 2,644,156 | 0 | +1,032 |
+| Main RAM from `__end__` to `__eheap_end` | 1,025,860 | 0 | −1,032 |
+
+### Corrected candidate verification
+
+All 26 StellaDS adapter cases and the production snapshot-path test passed. The host checks exercise availability before the overlay lease, native calls after restoration, Reset and control panel return with audio ownership and held-input isolation, and the native screenshot trigger. The original M3d.1c source fails the new availability-order assertion. The GimliDS M2a and M2b/libmacro runners both passed on GimliDS `88c4712ff29d072ac27c2176adad56119461dea4` using the pinned libmacro revision.
+
+```bash
+python3 tests/stellads-m3d1a/run.py "$stella_source" --libmacro "$libmacro_dir"
+python3 tests/gimlids-m2a/run.py "$gimli_source" --libmacro "$libmacro_dir"
+python3 tests/gimlids-m2b/run.py "$gimli_source" --libmacro "$libmacro_dir"
+```
+
+From the candidate source directory in the pinned container, produce the disassembly and symbols from the linked ELF. Run the stack check on the host from the project checkout.
+
+```bash
+/opt/devkitpro/devkitARM/bin/arm-none-eabi-objdump -Cd arm9/StellaDS.elf > arm9.dis
+/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm -nC arm9/StellaDS.elf > arm9.sym
+```
+
+```bash
+python3 tests/stellads-m3d1a/arm9-stack.py "$stella_source/arm9.dis" "$stella_source/arm9.sym"
+```
+
+The foreground stack is 2,624 bytes between `__sp_usr` and `__dtcm_end`. The check measures emitted stack adjustments, including compiler-generated clones, tail dispatch and the SDK's dynamic 24-byte FIFO message buffer. It covers reviewed DSi internal-SD cache-miss paths, including FAT cluster boundaries and dirty-page writeback. It is a static check of this pinned build and driver. Device stack measurements and flashcart DLDI driver bounds remain outside its scope.
+
+| Reviewed path | Peak bytes | Headroom |
+| --- | ---: | ---: |
+| Availability, original SD cache-miss path | 1,560 | 1,064 |
+| Availability, FAT cluster boundary | 1,608 | 1,016 |
+| Save, check directory | 1,632 | 992 |
+| Save, create directory | 2,520 | 104 |
+| Save, open/create file | 2,568 | 56 |
+| Save, write/extend and flush | 968 | 1,656 |
+| Load, open existing file | 1,624 | 1,000 |
+| Load, read | 704 | 1,920 |
+
+## Initial Beamrider hardware gate
+
+Use the corrected candidate on Nintendo DSi XL in Macro Mode and run these two checks first. Both are pending. Resume the remaining checklist only after both pass.
+
+- **`HWR-STL-05`** — In Beamrider, cancel and then confirm Quick Menu Reset. Verify the score resets only on confirmation, game audio continues and fire remains released until deliberately pressed.
+- **`HWR-STL-06`** — Open the Atari control panel from Beamrider through Emulator Menu. Return with L+R+A and verify audio. Repeat the display swap and check that gameplay and controls remain responsive, with no unsolicited `SNAPSHOT` caption or freeze.
+
 ## Hardware checklist
 
-Use the published artifact on Nintendo DSi XL Macro. Capture the launcher, ROM and matching snapshot fixture with the outcome. Hardware results are pending.
+This full catalog selection remains pending after the original [device results](stellads-m3d1c-regressions.md#device-observations).
 
 - **`HWR-STL-05`** — Cancel then confirm Reset on a game that responds visibly to the Atari Reset switch. Compare with Reset on the native panel or START.
 - **`HWR-STL-06`** — Open Emulator Menu from gameplay and a specialist view, if the fixture supports one. Verify the Atari control panel is touchable, the invoking input must be released, and L+R+A returns to the gameplay LCD route.
