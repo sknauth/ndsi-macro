@@ -78,6 +78,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 #### M3d.1 — StellaDS integration
 
+Complete for Nintendo DSi XL Macro with the accepted `StellaDS-M3d1c2-native-actions.nds`. The outstanding validation and native persistence items below retain their scope.
+
 - [x] Establish a reproducible build of unmodified StellaDS at the audited revision and publish the [hardware test candidate](docs/emulators/stellads.md#published-hardware-candidate).
 - [x] Record [native baseline acceptance on Nintendo DSi XL Macro](docs/emulators/stellads.md#hardware-acceptance). The project owner reported all agreed Macro checks passed.
 - [ ] Complete intact dual-screen validation and dedicated SaveKey persistence tests.
@@ -86,9 +88,12 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 - [ ] Complete the [deferred M3d.1a variants](docs/emulators/stellads-m3d1a.md#remaining-validation), including detailed timing and halt preservation. Multi-action rendering passed in M3d.1b.
 - [x] **M3d.1b — Unified Quit Lifecycle.** The project owner accepted [all agreed Nintendo DSi XL Macro hardware checks](docs/emulators/stellads-m3d1b.md#hardware-acceptance) and the [joint architecture and code review](docs/emulators/stellads-m3d1b.md#architecture-and-code-review).
 - [ ] Track the [outstanding M3d.1b validation](docs/emulators/stellads-m3d1b.md#hardware-checklist) and [SaveKey deferrals](docs/emulators/stellads-m3d1b.md#savekey-boundary-and-deferrals), including write-status improvements, persistence tests, transactional storage and emulator-specific bug fixes.
-- [ ] **M3d.1c — Native Actions.** The owner approved the native action semantics. The [candidate](docs/emulators/stellads-m3d1c.md) connects Reset, Save State, Load State and the native Atari panel. The owner accepted the [corrected Nintendo DSi XL Macro candidate](docs/emulators/stellads-m3d1c.md#hardware-acceptance), including both Beamrider retests and the remaining agreed checklist. The [code review and stack assessment](docs/emulators/stellads-m3d1c.md#architecture-and-code-review) are recorded. The milestone remains open pending joint review. Prior validation deferrals remain open.
+- [x] **M3d.1c — Native Actions.** The project owner accepted the [corrected Nintendo DSi XL Macro candidate](docs/emulators/stellads-m3d1c.md#hardware-acceptance) and [joint architecture and code review](docs/emulators/stellads-m3d1c.md#architecture-and-code-review). The 56-byte snapshot creation stack margin is a known maintenance constraint. Future StellaDS project builds require the [linked ARM9 stack-budget check](docs/emulators/integration-workflow.md#stellads-arm9-stack-budget).
+- [ ] Retain the [deferred M3d.1c hardware checks](docs/emulators/stellads-m3d1c.md#hardware-checklist) and [native persistence limitations](docs/emulators/stellads-m3d1c.md#native-limitations-and-deferrals), including induced storage errors, extended snapshot error handling, transactional writes and cross-build compatibility.
 
 #### M3d.2 — GameYob integration
+
+M3d.2 is on hold until the project owner and contributors jointly review and approve its scope and baseline strategy.
 
 - [ ] Establish and accept the native GameYob baseline, then validate the interface on this independently authored emulator. Preserve its native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
 

@@ -1,6 +1,6 @@
 # M3d.1c — Native Actions
 
-This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The project owner approved the native action scope. The original candidate failed Reset and Emulator Menu acceptance on Nintendo DSi XL Macro. The project owner accepted the corrected candidate on that hardware after both Beamrider retests and the remaining agreed checklist passed. M3d.1c remains open pending joint review. See the [regression investigation](stellads-m3d1c-regressions.md) for the device results and binary analysis.
+M3d.1c and the parent M3d.1 milestone are complete for the accepted Nintendo DSi XL Macro scope. The project owner accepted `StellaDS-M3d1c2-native-actions.nds` after the corrected hardware checklist passed and approved the joint architecture and code review. This candidate builds on the [accepted M3d.1b Quit lifecycle](stellads-m3d1b.md). The original candidate's Reset and Emulator Menu failures remain documented in the [regression investigation](stellads-m3d1c-regressions.md).
 
 ## Implementation
 
@@ -135,7 +135,7 @@ Intact dual-screen coverage, detailed PAL/NTSC timing and halt-preservation vari
 
 ## Architecture and code review
 
-The final review of the published source and linked ARM9 binary found no blocker for the accepted Macro scope. The 56-byte snapshot creation margin is a maintenance constraint for follow-up builds. The results below are submitted for joint review with the project owner.
+The project owner accepted the joint review of the published source and linked ARM9 binary for the Nintendo DSi XL Macro scope. The 56-byte snapshot creation margin remains a known maintenance constraint.
 
 | Area | Finding |
 | --- | --- |
@@ -148,4 +148,4 @@ The final review of the published source and linked ARM9 binary found no blocker
 
 The stack check rerun for this review measured **2,568 of 2,624 bytes** on the deepest reviewed linked path. This includes new-file creation through libfat directory entry scanning at a FAT cluster boundary, cache access and internal-SD FIFO handling. **56 bytes remain**, about **2.1%** of the foreground stack. Creating the `sav/` directory itself leaves 104 bytes. The device pass covers ordinary use of the accepted binary. The exact cache state, deepest call path and stack high-water mark on the device were unobserved.
 
-This is a narrow positive margin for the reviewed path in the pinned binary. Extra live locals, instrumentation, inlining or a change to the SDK, filesystem backend or DTCM layout can consume it. A stack crossing can overwrite live DTCM data, including the TIA sample pointers identified in the original investigation. The static check covers reviewed call chains for the pinned internal-SD driver, with flashcart DLDI driver bounds outside its scope. Changes affecting these call chains or the memory layout should rerun the check on the new linked ELF and repeat the affected hardware checks on that candidate. A non-positive margin blocks that candidate until corrected. [Reproduction and measurements](#corrected-candidate-verification) · [Original stack overrun](stellads-m3d1c-regressions.md#confirmed-arm9-stack-budget-regression)
+This is a narrow positive margin for the reviewed path in the pinned binary. Extra live locals, instrumentation, inlining or a change to the SDK, filesystem backend or DTCM layout can consume it. A stack crossing can overwrite live DTCM data, including the TIA sample pointers identified in the original investigation. The static check covers reviewed call chains for the pinned internal-SD driver, with flashcart DLDI driver bounds outside its scope. Every future StellaDS project build must pass the stack-budget check on its own linked ARM9 ELF. Changes affecting these call chains or the memory layout also require review of the affected paths and corresponding hardware checks. [Required build verification](integration-workflow.md#stellads-arm9-stack-budget) · [Reproduction and measurements](#corrected-candidate-verification) · [Original stack overrun](stellads-m3d1c-regressions.md#confirmed-arm9-stack-budget-regression)

@@ -45,6 +45,7 @@ Follow the [development and validation workflow](docs/emulators/integration-work
 
 - Prefer documented hardware and SDK interfaces; verify register use and timing assumptions.
 - Consider ARM9/ARM7 responsibilities, memory limits, VRAM, DMA, alignment and resource ownership where relevant.
+- Run the [linked ARM9 stack-budget check](docs/emulators/integration-workflow.md#stellads-arm9-stack-budget) for every future StellaDS project build. Record the result and minimum measured headroom before publishing a candidate.
 - Establish reproducible, unmodified upstream builds before patching reference emulators. Start with GimliDS; record pinned source, SDK/compiler versions, image digest (when containerized), build command and artifact hash. Keep both devkitARM and BlocksDS families in scope without assuming binary or source portability.
 - Measure performance on real hardware before claiming full speed or no regressions. Record hardware, build revision, settings and measurement method.
 - Use host-side tests and emulator-based tests where useful, but do not treat them as substitutes for physical-device validation.

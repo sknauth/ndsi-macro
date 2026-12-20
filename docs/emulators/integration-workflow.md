@@ -33,3 +33,9 @@ GimliDS provides two commands that can be used as separate future GitHub Actions
 For M3a and later, supply the matching `ndsi-macro/libmacro` source tree to both jobs. Use `--libmacro libmacro` for the host runner and place the project checkout beside GimliDS or set `LIBMACRO_DIR` explicitly for the native build. The [M3a build command](gimlids-m3a.md#native-build) shows the separate read-only Docker mount.
 
 Keep the [hardware regression suite](../testing/hardware-regression.md) current by updating relevant procedures when behavior changes and assigning new IDs to materially different checks. Keep individual runs in milestone reports and refer back to the catalog by test ID. Historical aggregate results retain the scope and granularity originally reported.
+
+### StellaDS ARM9 stack budget
+
+Run the [stack-budget check](stellads-m3d1c.md#corrected-candidate-verification) as part of native verification for every future StellaDS project build. Generate the disassembly and symbol listing from that build's linked ARM9 ELF with its pinned toolchain. Record the result and minimum measured headroom alongside the other build metrics before publishing the candidate.
+
+The accepted M3d.1 build leaves only 56 bytes on the deepest reviewed internal-SD snapshot creation path. If compiler output, the memory layout or storage call chains change, review the affected paths and update the regression check as needed. Resolve a failed check before publishing the candidate. Keep the scope of the static measurement tied to the reviewed paths and storage backend. [Accepted build and stack assessment](stellads-m3d1c.md#snapshot-creation-stack-margin)
