@@ -96,7 +96,7 @@ Complete for Nintendo DSi XL Macro with the accepted `StellaDS-M3d1c2-native-act
 The project owner approved the four stages below. Preserve native menus, persistence and timing-sensitive paths. Validate BlocksDS separately before claiming SDK independence.
 
 - [x] **M3d.2a — Native Baseline.** [Final joint review and hardware acceptance](docs/emulators/gameyob.md#final-m3d2a-joint-review) are complete for Nintendo DSi XL Macro on unmodified v0.5-hotfix `ed65554`. The [failed `45599fb` baseline and diagnostic findings](docs/emulators/gameyob-m3d2a-regressions.md) remain historical references. The warning assessments, outstanding intact dual-screen validation and binary redistribution prerequisites remain recorded.
-- [ ] **M3d.2b — Macro Mode, Quick Menu and Resume.** The [integration analysis](docs/emulators/gameyob-integration.md) awaits joint review and scope approval.
+- [ ] **M3d.2b — Macro Mode, Quick Menu and Resume.** Joint scope approval is recorded in the [integration analysis](docs/emulators/gameyob-integration.md). The [local candidate](docs/emulators/gameyob-m3d2b.md) builds with the pinned devkitARM r65 toolchain and awaits hardware acceptance and final joint review. Existing redistribution restrictions apply.
 - [ ] **M3d.2c — Unified Quit Lifecycle.**
 - [ ] **M3d.2d — Native Actions.**
 
