@@ -1,6 +1,6 @@
 # M3d.2b — GameYob Macro Mode and Resume Quick Menu
 
-The project owner approved staged L-first `L+R+SELECT` recognition and a temporary unscaled Quick Menu during scaled gameplay. The local candidate builds on the accepted [GameYob v0.5-hotfix baseline](gameyob.md#final-m3d2a-joint-review). M3d.2b remains open for Nintendo DSi XL Macro hardware acceptance and final joint review. Intact dual-screen coverage remains outstanding.
+The project owner accepted the local candidate on Nintendo DSi XL Macro. It builds on the accepted [GameYob v0.5-hotfix baseline](gameyob.md#final-m3d2a-joint-review) and uses the approved L-first `L+R+SELECT` chord and temporary unscaled Quick Menu. M3d.2b remains open pending final joint review. Intact dual-screen routing and the upper-backlight check remain outstanding.
 
 ## Implementation
 
@@ -80,3 +80,24 @@ Use the exact hash above and disposable SD media. Use the same GB/GBC fixtures a
 | HWR-GYB-01, HWR-GYB-02, HWR-GYB-03 and baseline lifecycle guardrails | GB/GBC chooser and TWiLight direct launch, native menu, SRAM readback with and without autosave, native Quit and ROM reload. Use same-build snapshots where applicable. |
 
 Start with Nintendo DSi XL Macro. Keep intact dual-screen routing and backlight variants open until exercised on intact hardware. Shared Quit and further native actions remain assigned to M3d.2c and M3d.2d.
+
+## Hardware acceptance results
+
+The project owner reported that all applicable agreed checks passed on Nintendo DSi XL Macro with `GameYob-M3d2b-quick-menu.nds`. The result is recorded in aggregate. The upper-backlight check was unrun because intact dual-screen hardware was unavailable. Intact dual-screen routing remains open.
+
+The owner reported that the Quick Menu looked good over scaled and unscaled gameplay. The temporary transition was barely noticeable and visually acceptable. This is a subjective observation from the hardware run. The owner requested that the scaling and overlay strategy be retained.
+
+## Final architecture and code review
+
+The review matched the local NDS SHA-256 to the recorded candidate and inspected GameYob `db184e99ac92e389e875aec2d42b4b82c1da855b` against `ed655549c316af20cd2839eea64cee59534c54d5`. The libmacro tree matches the recorded library revision. The GameYob host suite passed all 11 cases again. The GimliDS/libmacro suite and StellaDS adapter and snapshot-path suite also passed on rerun.
+
+| Area | Finding |
+| --- | --- |
+| Adapter boundary | The shared library provides preferences, the chord matcher and Resume menu. GameYob retains LCD, VRAM, input and audio ownership. Preferences are read after the native mount and apply to effective routing without changing stored native choices. Only ARM9 integration code and build inputs differ from the hotfix. ARM7 and ARM7i remain byte-identical. |
+| Scaling and VRAM | The foreground drains queued display tasks, requests the scaled handoff through line-235 VCOUNT, and checks the peer marker before stopping capture. It also checks the hardware capture and DMA status before taking the E lease. The lease pauses native guest drawing, restores the affected tiles, OAM, palette and display state, then returns control to the native staged scaler. The panel tile-reference switch runs at VBlank. Bulk tile copies run with the relevant sprites disabled or in the inactive page. Retain the strategy exercised on hardware. |
+| Input and lid | The input hook runs ahead of native dispatch. It consumes a completed shared chord, retains standalone R and replays one abandoned staged R request. The modal uses physical controls. Wake and return gating prevent held controls from being passed through to gameplay. Deferred display callbacks check lid and route state, and resume the scaled transition from its first stage when interrupted. |
+| Audio and timing | The foreground session keeps the existing VBlank and FIFO services available. It restores only the temporary mute it acquired and preserves the native Sound Off setting. The ARM9 mute shadow reflects native commands and guest updates. It provides no independent acknowledgement of the ARM7 volume state. The reviewed linked presentation path retains 13,588 B before IRQ frames or other calls. Runtime stack high-water and internal allocator/IRQ nesting remain unmeasured. |
+
+Two exceptional paths remain review limits. An unavailable E lease or a pre-entry handoff timeout returns to gameplay without presenting the menu. The native scaling restart queues its VBlank stages and waits for them with a bound. If that final wait expires, the queued callbacks remain responsible for finishing the route and the adapter does not report a separate completion error. The owner reported no such failure in the accepted Macro run. The hardware result does not establish those fault paths or intact dual-screen and upper-backlight behavior.
+
+The technical review supports retaining the accepted candidate for the reported Macro scope. Final joint approval is pending. The EZ-Flash and NiFi redistribution prerequisites remain open, and the candidate stays local.
