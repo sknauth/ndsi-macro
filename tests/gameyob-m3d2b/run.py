@@ -18,7 +18,10 @@ def main():
     library = args.libmacro.resolve()
     with TemporaryDirectory(prefix="gameyob-m3d2b-host-") as temp:
         native = (gameyob / "arm9/source/inputhelper.cpp").read_text()
-        begin = native.index("bool serviceQuickMenuInput(bool eligible)")
+        adapter = (gameyob / "arm9/include/macrofrontend.h").read_text()
+        quit_enabled = "void SampleQuitShortcut();" in adapter
+        snapshots_enabled = "bool saveState(int stateNum)" in native
+        begin = native.index("int readKeysLastFrameCounter=0;")
         end = native.index("void forceReleaseKey(int key) {", begin)
         (Path(temp) / "native-input.inc").write_text(native[begin:end])
         display = (gameyob / "arm9/source/console.cpp").read_text()
@@ -26,16 +29,36 @@ def main():
         end = display.index("void setupUnscaledScreens()", begin)
         (Path(temp) / "native-display.inc").write_text(display[begin:end])
         executable = Path(temp) / "frontend"
+        quit_flags = ["-DTEST_QUIT", library / "src/quit_policy.cpp", "-Wl,--wrap=exit"] if quit_enabled else []
+        snapshot_flags = ["-DTEST_SNAPSHOTS"] if snapshots_enabled else []
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", gameyob / "arm9/source", "-I", gameyob / "arm9/include",
             "-I", gameyob / "include", "-I", temp, "-I", library / "include", tests / "frontend.cpp",
-            library / "src/menu.cpp", library / "src/settings.cpp", "-Wl,--wrap=fopen", "-o", executable,
+            library / "src/menu.cpp", library / "src/settings.cpp", "-Wl,--wrap=fopen", *quit_flags, *snapshot_flags, "-o", executable,
         ], check=True)
-        for case in ("preferences-and-chord", "scaled", "unscaled-muted", "sound-off", "peer-timeout",
+        cases = ["preferences-and-chord", "scaled", "unscaled-muted", "sound-off", "peer-timeout",
                      "capture-timeout", "bank-conflict", "lid-releases-wake-keys",
-                     "native-input-release", "buffered-tiles", "native-display-callbacks"):
+                     "native-input-release", "buffered-tiles", "native-display-callbacks"]
+        if quit_enabled:
+            cases += ["quit-shortcut", "quit-native-cancel", "quit-native-off",
+                      "quit-quick-confirm", "quit-quick-cancel", "quit-chooser", "quit-native-dual-cancel"]
+        if snapshots_enabled:
+            cases += ["snapshot-save", "snapshot-load", "snapshot-missing",
+                      "snapshot-disappeared", "snapshot-save-failed", "snapshot-load-failed",
+                      "snapshot-load-muted", "snapshot-load-sound-off"]
+        for case in cases:
             subprocess.run([executable, case], check=True)
+        if snapshots_enabled:
+            begin = native.index("const int STATE_VERSION =")
+            (Path(temp) / "native-snapshot.inc").write_text(native[begin:])
+            snapshot_test = Path(temp) / "snapshot"
+            subprocess.run([
+                os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
+                "-I", tests, "-I", gameyob / "arm9/include", "-I", temp,
+                tests / "snapshot.cpp", "-o", snapshot_test,
+            ], check=True)
+            subprocess.run([snapshot_test], cwd=temp, check=True)
 
 
 if __name__ == "__main__":

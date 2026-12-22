@@ -1,6 +1,6 @@
 # M3d.2b — GameYob Macro Mode and Resume Quick Menu
 
-The project owner accepted the local candidate on Nintendo DSi XL Macro. It builds on the accepted [GameYob v0.5-hotfix baseline](gameyob.md#final-m3d2a-joint-review) and uses the approved L-first `L+R+SELECT` chord and temporary unscaled Quick Menu. M3d.2b remains open pending final joint review. Intact dual-screen routing and the upper-backlight check remain outstanding.
+The project owner accepted the local candidate on Nintendo DSi XL Macro. It builds on the accepted [GameYob v0.5-hotfix baseline](gameyob.md#final-m3d2a-joint-review) and uses the approved L-first `L+R+SELECT` chord and temporary unscaled Quick Menu. The project owner approved the final joint review and closed M3d.2b for the accepted Macro scope. Intact dual-screen routing and the upper-backlight check remain outstanding.
 
 ## Implementation
 
@@ -79,7 +79,7 @@ Use the exact hash above and disposable SD media. Use the same GB/GBC fixtures a
 | HWR-GYB-06 | Repeated Open/Resume with scaling Off, Aspect and Full. Verify temporary unscaled presentation, native scaled return, borders and delayed display callbacks. Try lid closure during the menu and transition, Sound Off and Sound Timing Fix on/off. |
 | HWR-GYB-01, HWR-GYB-02, HWR-GYB-03 and baseline lifecycle guardrails | GB/GBC chooser and TWiLight direct launch, native menu, SRAM readback with and without autosave, native Quit and ROM reload. Use same-build snapshots where applicable. |
 
-Start with Nintendo DSi XL Macro. Keep intact dual-screen routing and backlight variants open until exercised on intact hardware. Shared Quit and further native actions remain assigned to M3d.2c and M3d.2d.
+Start with Nintendo DSi XL Macro. Keep intact dual-screen routing and backlight variants open until exercised on intact hardware. The [M3d.2c candidate](gameyob-m3d2c.md) extends this baseline with Unified Quit, Save State and Load State.
 
 ## Hardware acceptance results
 
@@ -100,4 +100,4 @@ The review matched the local NDS SHA-256 to the recorded candidate and inspected
 
 Two exceptional paths remain review limits. An unavailable E lease or a pre-entry handoff timeout returns to gameplay without presenting the menu. The native scaling restart queues its VBlank stages and waits for them with a bound. If that final wait expires, the queued callbacks remain responsible for finishing the route and the adapter does not report a separate completion error. The owner reported no such failure in the accepted Macro run. The hardware result does not establish those fault paths or intact dual-screen and upper-backlight behavior.
 
-The technical review supports retaining the accepted candidate for the reported Macro scope. Final joint approval is pending. The EZ-Flash and NiFi redistribution prerequisites remain open, and the candidate stays local.
+The project owner approved the final joint review and retained the accepted candidate and its display strategy for the reported Macro scope. The EZ-Flash and NiFi redistribution prerequisites remain open, and the candidate stays local.

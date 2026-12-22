@@ -24,10 +24,81 @@ unsigned pendingTasks, transferFrame, captureFrames, lightsOn;
 bool awake = true, irqEnabled = true, drawingDisabled, muted;
 bool failTransfer, failCapture, lidExercise, scaledBeforeLid;
 const char *globalSettings, *twilightSettings;
+#ifdef TEST_QUIT
+bool nativeMenu, chooser, expectExit, expectPanelOnTop;
+unsigned fullSaves, autosaveUpdates, autosaveSyncs, expectedSaves, expectedSyncs;
+const unsigned *inputScript;
+unsigned scriptLength;
+#endif
+#ifdef TEST_SNAPSHOTS
+unsigned stateChecks, stateSaves, stateLoads, slotRefreshes, soundRefreshes;
+bool stateExists = true, stateDisappears, failSnapshot;
+#endif
 }
 
 volatile SharedData *sharedData = &shared;
 bool soundDisabled;
+volatile int dsFrameCounter;
+#ifdef TEST_QUIT
+bool autoSavingEnabled, gbsMode;
+bool isMenuOn() { return nativeMenu; }
+bool isFileChooserOn() { return chooser; }
+
+int saveGame() { assert(muted && awake); ++fullSaves; return 0; }
+void updateAutosave() { assert(muted && awake); ++autosaveUpdates; }
+void gameboySyncAutosave() { assert(muted && awake); ++autosaveSyncs; }
+
+extern "C" [[noreturn]] void __wrap_exit(int status)
+{
+    assert(expectExit && status == 0 && !restoreCalls && !drawingDisabled && muted && !unmutes);
+    assert(fullSaves == expectedSaves && autosaveUpdates == expectedSyncs && autosaveSyncs == expectedSyncs);
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_MAIN_SPRITE));
+    std::puts("PASS SDK exit handoff");
+    std::fflush(stdout);
+    std::_Exit(0);
+}
+#endif
+
+#ifdef TEST_SNAPSHOTS
+int stateNum = 7;
+
+bool checkStateExists(int slot)
+{
+    assert(slot == stateNum && (muted || soundDisabled) && !drawingDisabled && !shared.scalingOn);
+    ++stateChecks;
+    return stateExists && (!stateDisappears || stateChecks == 1);
+}
+
+bool saveState(int slot)
+{
+    assert(slot == stateNum && !drawingDisabled && !shared.scalingOn && muted && irqEnabled);
+    assert(VRAM_E[0] == 0x1234);
+    ++stateSaves;
+    return !failSnapshot;
+}
+
+int loadState(int slot, bool reportError)
+{
+    assert(slot == stateNum && drawingDisabled && !shared.scalingOn &&
+           (muted || soundDisabled) && irqEnabled && !reportError);
+    assert(VRAM_E[0] == 0x1234);
+    ++stateLoads;
+    return failSnapshot ? 1 : 0;
+}
+
+void refreshSND()
+{
+    assert(!drawingDisabled && shared.scalingOn && !pendingTasks && irqEnabled && (muted || soundDisabled));
+    ++soundRefreshes;
+    if (!soundDisabled) muted = false;  // Native channel writes replace the temporary mute.
+}
+
+void setMenuOption(const char *name, int slot)
+{
+    assert(std::string_view(name) == "State Slot" && slot == stateNum);
+    ++slotRefreshes;
+}
+#endif
 
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
 {
@@ -75,7 +146,17 @@ bool suspendGuestDrawing() { return std::exchange(drawingDisabled, true); }
 void restoreGuestDrawing(bool disabled) { drawingDisabled = disabled; }
 bool isSoundMuted() { return muted; }
 void muteSND() { assert(!muted && awake); muted = true; ++mutes; }
-void unmuteSND() { assert(muted && awake && !pendingTasks && !drawingDisabled); muted = false; ++unmutes; }
+void unmuteSND()
+{
+#ifdef TEST_SNAPSHOTS
+    assert(muted || soundRefreshes);
+#else
+    assert(muted);
+#endif
+    assert(awake && !pendingTasks && !drawingDisabled);
+    muted = false;
+    ++unmutes;
+}
 
 void updateScreens(bool wait)
 {
@@ -87,7 +168,8 @@ void updateScreens(bool wait)
 
 void swiWaitForVBlank()
 {
-    assert(irqEnabled && ++frames < 40);
+    assert(irqEnabled && ++frames < 100);
+    dsFrameCounter = dsFrameCounter + 1;
     if (pendingTasks) --pendingTasks;
     if (captureFrames && !failCapture && --captureFrames == 0) REG_DISPCAPCNT &= ~DCAP_ENABLE;
     if (shared.scalingOn && !restoreCalls) {
@@ -105,6 +187,14 @@ void swiWaitForVBlank()
     assert(!shared.scalingOn && !(REG_DISPCAPCNT & DCAP_ENABLE));
 
     ++panelFrames;
+#ifdef TEST_QUIT
+    if (inputScript) {
+        assert(panelFrames <= scriptLength);
+        assert(bool(REG_POWERCNT & POWER_SWAP_LCDS) == expectPanelOnTop);
+        held = inputScript[panelFrames - 1];
+        return;
+    }
+#endif
     if (lidExercise) {
         if (panelFrames == 2) {
             awake = false;
@@ -180,12 +270,11 @@ void nativeInputRelease()
     // Native readKeys() tracks consecutive physical samples before the hook.
     currentSample = KEY_L;
     held = shoulders;
-    scanKeys();
-    keysPressed = held;
-    lastKeysPressed = KEY_L;
+    keysPressed = KEY_L;
+    readKeys();
     assert(!serviceQuickMenuInput(true) && (lastKeysPressed & KEY_R));
     held = shoulders | KEY_SELECT;
-    scanKeys();
+    readKeys();
     restoreHeldInput = true;
     repeatStartTimer = repeatTimer = 8;
     assert(serviceQuickMenuInput(true));
@@ -311,6 +400,112 @@ void menuSession(std::string_view scenario)
     if (lidExercise) assert(panelFrames >= 7 && awake);
 }
 
+#ifdef TEST_QUIT
+template<unsigned Size>
+void UseScript(const unsigned (&script)[Size])
+{
+    inputScript = script;
+    scriptLength = Size;
+}
+
+void ActionSession(bool nativeConsole, bool scaled)
+{
+    VRAM_E_CR = VRAM_ENABLE | VRAM_E_MAIN_SPRITE;
+    VRAM_E[0] = 0x1234;
+    REG_DISPCNT = nativeConsole || scaled ? 0 : (1u << 16);
+    REG_DISPCNT_SUB = nativeConsole || scaled ? (1u << 16) : 0;
+    REG_POWERCNT = nativeConsole || scaled ? POWER_SWAP_LCDS : 0;
+    shared.scalingOn = shared.scaleTransferReady = scaled;
+}
+
+void QuitCase(std::string_view scenario)
+{
+    using namespace macrofrontend;
+    const bool off = scenario == "quit-native-off";
+    const bool nativeConsoleOnTop = scenario == "quit-native-dual-cancel";
+    nativeMenu = off || scenario == "quit-native-cancel" || nativeConsoleOnTop;
+    chooser = scenario == "quit-chooser";
+    const bool quickConfirm = scenario == "quit-quick-confirm";
+    const bool quickCancel = scenario == "quit-quick-cancel";
+    const bool shortcut = scenario == "quit-shortcut";
+    autoSavingEnabled = shortcut || quickConfirm;
+    expectedSyncs = quickConfirm;
+    expectedSaves = off;
+    expectExit = off || quickConfirm || chooser;
+    globalSettings = off || chooser ? nullptr : "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+    LoadPreferences();
+    ActionSession(nativeMenu || chooser, quickConfirm);
+    if (nativeConsoleOnTop) {
+        expectPanelOnTop = true;
+        REG_POWERCNT = 0;
+    }
+    const u16 originalRoute = REG_POWERCNT;
+    if (shortcut) {
+        constexpr unsigned chord = KEY_L | KEY_R | KEY_DOWN | KEY_B;
+        held = chord;
+        for (int i = 0; i < 120; ++i) {
+            SampleQuitShortcut();
+            readKeys();
+            assert(!QuitRequested() && !keysPressed);
+        }
+        LidChanged(true);
+        SampleQuitShortcut();
+        LidChanged(false);
+        for (int i = 0; i < 120; ++i) SampleQuitShortcut();
+        assert(!QuitRequested());
+        SampleQuitShortcut();
+        const unsigned script[] = {0, KEY_B, 0, 0};
+        UseScript(script);
+        assert(serviceQuickMenuInput(true));
+        held = chord;
+        for (int i = 0; i < 120; ++i) SampleQuitShortcut();
+        assert(!QuitRequested());
+    }
+    else if (quickConfirm || quickCancel) {
+        const unsigned script[] = {KEY_UP, 0, KEY_A, 0, 0, quickConfirm ? KEY_A : KEY_B, 0, 0, KEY_B, 0, 0};
+        UseScript(script);
+        RunMenu();
+    }
+    else {
+        const unsigned script[] = {0, KEY_B, 0, 0};
+        UseScript(script);
+        RequestQuit();
+    }
+
+    assert(!expectExit && !fullSaves && !autosaveSyncs && !drawingDisabled && !muted);
+    assert(VRAM_E[0] == 0x1234 && mutes == 1 && unmutes == 1);
+    if (nativeMenu) assert(REG_POWERCNT == originalRoute && REG_DISPCNT_SUB == (1u << 16));
+}
+#endif
+
+#ifdef TEST_SNAPSHOTS
+void SnapshotCase(std::string_view scenario)
+{
+    const bool save = scenario == "snapshot-save" || scenario == "snapshot-save-failed";
+    const bool preMuted = scenario == "snapshot-load-muted";
+    soundDisabled = scenario == "snapshot-load-sound-off";
+    const bool load = scenario == "snapshot-load" || scenario == "snapshot-load-failed" || preMuted || soundDisabled;
+    muted = preMuted;
+    const bool secondRow = !save;
+    stateExists = scenario != "snapshot-missing";
+    stateDisappears = scenario == "snapshot-disappeared";
+    failSnapshot = scenario == "snapshot-save-failed" || scenario == "snapshot-load-failed";
+    ActionSession(false, true);
+    const unsigned script[] = {
+        KEY_DOWN, 0, secondRow ? KEY_DOWN : KEY_A, 0, KEY_A, 0, KEY_B, 0, KEY_B, 0, 0, 0,
+    };
+    UseScript(script);
+    macrofrontend::RunMenu();
+    assert(stateSaves == unsigned(save) && slotRefreshes == unsigned(save) && stateLoads == unsigned(load));
+    assert(stateChecks == (load || stateDisappears ? 2u : 1u));
+    const bool error = failSnapshot || stateDisappears;
+    assert(bankWrites == (error ? 8u : 4u));
+    assert(soundRefreshes == unsigned(load && !failSnapshot));
+    assert(restoreCalls == 1 && mutes == unsigned(!soundDisabled) && unmutes == unsigned(!preMuted && !soundDisabled));
+    assert(muted == preMuted && shared.scalingOn);
+}
+#endif
+
 int main(int argc, char **argv)
 {
     assert(argc == 2);
@@ -319,6 +514,12 @@ int main(int argc, char **argv)
     else if (scenario == "native-input-release") nativeInputRelease();
     else if (scenario == "buffered-tiles") bufferedTiles();
     else if (scenario == "native-display-callbacks") nativeDisplayCallbacks();
+#ifdef TEST_QUIT
+    else if (scenario.starts_with("quit-")) QuitCase(scenario);
+#endif
+#ifdef TEST_SNAPSHOTS
+    else if (scenario.starts_with("snapshot-")) SnapshotCase(scenario);
+#endif
     else menuSession(scenario);
     std::printf("PASS %s\n", argv[1]);
 }

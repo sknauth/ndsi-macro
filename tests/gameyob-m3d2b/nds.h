@@ -8,6 +8,7 @@ using u32 = std::uint32_t;
 struct PrintConsole {};
 
 constexpr unsigned KEY_A = 1u, KEY_B = 2u, KEY_SELECT = 4u, KEY_START = 8u;
+constexpr unsigned KEY_UP = 1u << 6, KEY_DOWN = 1u << 7;
 constexpr unsigned KEY_R = 1u << 8, KEY_L = 1u << 9;
 constexpr unsigned KEY_TOUCH = 1u << 12, KEY_LID = 1u << 13;
 constexpr unsigned PM_BACKLIGHT_TOP = 1u << 2;
