@@ -1,6 +1,6 @@
 # M3d.2c — GameYob Unified Quit and snapshots
 
-The project owner accepted the local combined candidate on Nintendo DSi XL Macro. It builds on the [accepted M3d.2b Macro and Quick Menu candidate](gameyob-m3d2b.md). All agreed hardware tests passed. M3d.2c remains open pending final joint review.
+The project owner accepted the local combined candidate on Nintendo DSi XL Macro. It builds on the [accepted M3d.2b Macro and Quick Menu candidate](gameyob-m3d2b.md). All agreed hardware tests passed. The project owner approved the final joint review and closed M3d.2c for the accepted Macro scope.
 
 ## Native action review and implementation
 
@@ -92,4 +92,4 @@ The review inspected both GameYob commits against the M3d.2b base and verified t
 
 The review found no blocker for the accepted Macro scope. An unavailable display lease or capture handoff timeout can still decline a modal request without presenting a separate error. Intact dual-screen and upper-backlight validation remain deferred. The existing [EZ-Flash and NiFi redistribution prerequisites](gameyob.md#redistribution-prerequisites-for-this-revision) remain open, and the GameYob candidate stays local.
 
-Final joint approval is pending. M3d.2d remains queued.
+The project owner approved the final joint review. [M3d.2d](gameyob-m3d2d.md) extends the accepted build with Reset and Emulator Menu.

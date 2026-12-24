@@ -34,6 +34,11 @@ unsigned scriptLength;
 unsigned stateChecks, stateSaves, stateLoads, slotRefreshes, soundRefreshes;
 bool stateExists = true, stateDisappears, failSnapshot;
 #endif
+#ifdef TEST_NATIVE_ACTIONS
+bool nativePaused, exerciseNativeMenu, nativeTargetScale, nativeMenuLid, nativeSoundOn, nativeSoundOff;
+bool nativeMenuQuit;
+unsigned resetRequests, nativeOpens, nativeFrames, nativeNavigations, nativeCloses;
+#endif
 }
 
 volatile SharedData *sharedData = &shared;
@@ -56,6 +61,48 @@ extern "C" [[noreturn]] void __wrap_exit(int status)
     std::puts("PASS SDK exit handoff");
     std::fflush(stdout);
     std::_Exit(0);
+}
+#endif
+
+#ifdef TEST_NATIVE_ACTIONS
+bool fastForwardKey, fastForwardMode, hyperSound = true;
+u8 buttonsPressed;
+
+void resetGameboy()
+{
+    assert(!drawingDisabled && !shared.scalingOn && muted && irqEnabled && VRAM_E[0] == 0x1234);
+    ++resetRequests;
+}
+
+void pauseGameboy() { assert(!nativePaused); nativePaused = true; }
+
+void displayMenu()
+{
+    assert(exerciseNativeMenu && nativePaused && (muted || soundDisabled) && irqEnabled);
+    assert(!drawingDisabled && !shared.scalingOn && VRAM_E[0] == 0x1234);
+    assert(!fastForwardKey && !fastForwardMode && buttonsPressed == 0xff && shared.hyperSound);
+    ++nativeOpens;
+    nativeMenu = true;
+    pendingTasks = 2;
+}
+
+void updateMenu()
+{
+    assert(nativeMenu && nativePaused && !pendingTasks && irqEnabled && awake);
+    assert(!shared.scalingOn && (muted || soundDisabled) && !resetRequests);
+    assert(!(keysPressed & (KEY_A | KEY_TOUCH | KEY_SELECT)));
+    if (keysPressed & KEY_R) ++nativeNavigations;
+    if (!(keysPressed & KEY_B)) return;
+    assert(nativeNavigations == 1);
+    ++nativeCloses;
+    nativeMenu = nativePaused = false;
+    if (nativeSoundOn) {
+        soundDisabled = false;
+        muted = true;  // Native Sound setting starts by muting the channels.
+    }
+    if (nativeSoundOff) soundDisabled = true;
+    shared.scalingOn = nativeTargetScale;
+    pendingTasks = 2;  // Native close schedules the route for the current options.
 }
 #endif
 
@@ -168,9 +215,34 @@ void updateScreens(bool wait)
 
 void swiWaitForVBlank()
 {
-    assert(irqEnabled && ++frames < 100);
+    assert(irqEnabled && ++frames < 200);
     dsFrameCounter = dsFrameCounter + 1;
     if (pendingTasks) --pendingTasks;
+#ifdef TEST_NATIVE_ACTIONS
+    if (exerciseNativeMenu && nativeMenu) {
+        ++nativeFrames;
+        if (nativeMenuQuit) {
+            held = nativeFrames <= 3 ? 0 : KEY_L | KEY_R | KEY_DOWN | KEY_B;
+            macrofrontend::SampleQuitShortcut();
+        }
+        else if (nativeFrames <= 3) held = KEY_A | KEY_TOUCH;
+        else if (nativeFrames == 4 && nativeMenuLid) {
+            awake = false;
+            macrofrontend::LidChanged(true);
+        }
+        else if (nativeFrames == 5 && nativeMenuLid) {
+            awake = true;
+            held = KEY_A;
+            macrofrontend::LidChanged(false);
+        }
+        else if (nativeFrames == 4) held = 0;
+        else if (nativeFrames == 6) held = 0;
+        else if (nativeFrames == 7) held = KEY_R;
+        else if (nativeFrames == 9) held = KEY_B;
+        else held = 0;
+    }
+    if (exerciseNativeMenu && nativeCloses) held = KEY_B | KEY_TOUCH;
+#endif
     if (captureFrames && !failCapture && --captureFrames == 0) REG_DISPCAPCNT &= ~DCAP_ENABLE;
     if (shared.scalingOn && !restoreCalls) {
         if (++transferFrame == 2 && !failTransfer) {
@@ -506,6 +578,54 @@ void SnapshotCase(std::string_view scenario)
 }
 #endif
 
+#ifdef TEST_NATIVE_ACTIONS
+void NativeActionCase(std::string_view scenario)
+{
+    const bool reset = scenario.starts_with("reset-");
+    const bool confirm = scenario == "reset-confirm";
+    const bool scaled = scenario != "native-menu-scale-on";
+    nativeTargetScale = scenario != "native-menu-scale-off";
+    nativeMenuLid = scenario == "native-menu-lid";
+    const bool preMuted = scenario == "native-menu-pre-muted";
+    nativeSoundOn = scenario == "native-menu-sound-on";
+    nativeSoundOff = scenario == "native-menu-sound-off";
+    exerciseNativeMenu = !reset;
+    nativeMenuQuit = scenario == "native-menu-quit";
+    expectExit = nativeMenuQuit;
+    expectedSaves = nativeMenuQuit;
+    muted = preMuted;
+    soundDisabled = nativeSoundOn;
+    fastForwardKey = fastForwardMode = true;
+    ActionSession(false, scaled);
+    const unsigned resetScript[] = {
+        0, KEY_DOWN, 0, KEY_DOWN, 0, KEY_DOWN, 0, KEY_A, 0, 0,
+        confirm ? KEY_A : KEY_B, 0, 0, KEY_B, 0, 0,
+    };
+    const unsigned menuScript[] = {0, KEY_UP, 0, KEY_UP, 0, KEY_A, 0, 0};
+    if (reset) UseScript(resetScript);
+    else UseScript(menuScript);
+    held = KEY_L | KEY_R | KEY_SELECT;
+    readKeys();
+    assert(serviceQuickMenuInput(true));
+    assert(!pendingTasks && !drawingDisabled && !nativeMenu && !nativePaused && irqEnabled);
+    assert(stateSaves == 0 && stateLoads == 0 && resetRequests == unsigned(confirm));
+    assert(nativeOpens == unsigned(!reset) && nativeCloses == nativeOpens);
+    assert(restoreCalls == unsigned(reset) && shared.scalingOn == (reset || nativeTargetScale));
+    assert(soundDisabled == nativeSoundOff && muted == (preMuted || nativeSoundOff));
+    assert(bankWrites == 4 && VRAM_E[0] == 0x1234);
+    if (!reset) {
+        assert(keysPressed == 0 && keysForceReleased == int(KEY_B | KEY_TOUCH));
+        readKeys();
+        assert(!keysPressed);
+        held = 0;
+        readKeys();
+        held = KEY_B;
+        readKeys();
+        assert(keysPressed == int(KEY_B));
+    }
+}
+#endif
+
 int main(int argc, char **argv)
 {
     assert(argc == 2);
@@ -519,6 +639,9 @@ int main(int argc, char **argv)
 #endif
 #ifdef TEST_SNAPSHOTS
     else if (scenario.starts_with("snapshot-")) SnapshotCase(scenario);
+#endif
+#ifdef TEST_NATIVE_ACTIONS
+    else if (scenario.starts_with("reset-") || scenario.starts_with("native-menu-")) NativeActionCase(scenario);
 #endif
     else menuSession(scenario);
     std::printf("PASS %s\n", argv[1]);

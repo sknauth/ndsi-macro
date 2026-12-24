@@ -19,6 +19,8 @@ def main():
     with TemporaryDirectory(prefix="gameyob-m3d2b-host-") as temp:
         native = (gameyob / "arm9/source/inputhelper.cpp").read_text()
         adapter = (gameyob / "arm9/include/macrofrontend.h").read_text()
+        adapter_source = (gameyob / "arm9/source/macrofrontend.cpp").read_text()
+        native_actions = "void RunNativeMenu(" in adapter_source
         quit_enabled = "void SampleQuitShortcut();" in adapter
         snapshots_enabled = "bool saveState(int stateNum)" in native
         begin = native.index("int readKeysLastFrameCounter=0;")
@@ -31,11 +33,12 @@ def main():
         executable = Path(temp) / "frontend"
         quit_flags = ["-DTEST_QUIT", library / "src/quit_policy.cpp", "-Wl,--wrap=exit"] if quit_enabled else []
         snapshot_flags = ["-DTEST_SNAPSHOTS"] if snapshots_enabled else []
+        native_flags = ["-DTEST_NATIVE_ACTIONS"] if native_actions else []
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", gameyob / "arm9/source", "-I", gameyob / "arm9/include",
             "-I", gameyob / "include", "-I", temp, "-I", library / "include", tests / "frontend.cpp",
-            library / "src/menu.cpp", library / "src/settings.cpp", "-Wl,--wrap=fopen", *quit_flags, *snapshot_flags, "-o", executable,
+            library / "src/menu.cpp", library / "src/settings.cpp", "-Wl,--wrap=fopen", *quit_flags, *snapshot_flags, *native_flags, "-o", executable,
         ], check=True)
         cases = ["preferences-and-chord", "scaled", "unscaled-muted", "sound-off", "peer-timeout",
                      "capture-timeout", "bank-conflict", "lid-releases-wake-keys",
@@ -47,6 +50,10 @@ def main():
             cases += ["snapshot-save", "snapshot-load", "snapshot-missing",
                       "snapshot-disappeared", "snapshot-save-failed", "snapshot-load-failed",
                       "snapshot-load-muted", "snapshot-load-sound-off"]
+        if native_actions:
+            cases += ["reset-confirm", "reset-cancel", "native-menu-scaled", "native-menu-scale-off",
+                      "native-menu-scale-on", "native-menu-pre-muted", "native-menu-sound-on",
+                      "native-menu-sound-off", "native-menu-lid", "native-menu-quit"]
         for case in cases:
             subprocess.run([executable, case], check=True)
         if snapshots_enabled:
