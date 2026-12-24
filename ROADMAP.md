@@ -97,12 +97,13 @@ The project owner approved the four stages below. Preserve native menus, persist
 
 - [x] **M3d.2a — Native Baseline.** [Final joint review and hardware acceptance](docs/emulators/gameyob.md#final-m3d2a-joint-review) are complete for Nintendo DSi XL Macro on unmodified v0.5-hotfix `ed65554`. The [failed `45599fb` baseline and diagnostic findings](docs/emulators/gameyob-m3d2a-regressions.md) remain historical references. The warning assessments, outstanding intact dual-screen validation and binary redistribution prerequisites remain recorded.
 - [x] **M3d.2b — Macro Mode, Quick Menu and Resume.** The owner accepted the [local candidate on Nintendo DSi XL Macro](docs/emulators/gameyob-m3d2b.md#hardware-acceptance-results) and approved the [final joint review](docs/emulators/gameyob-m3d2b.md#final-architecture-and-code-review). The accepted scope retains the scaling and overlay strategy. Intact dual-screen and upper-backlight checks and the redistribution prerequisites remain open.
-- [ ] **M3d.2c — Unified Quit, Save State and Load State.** The [local combined candidate](docs/emulators/gameyob-m3d2c.md) passed automated verification. Hardware acceptance and final joint review are pending.
+- [ ] **M3d.2c — Unified Quit, Save State and Load State.** All agreed [Nintendo DSi XL Macro hardware tests](docs/emulators/gameyob-m3d2c.md#hardware-acceptance) passed. The [architecture and code review](docs/emulators/gameyob-m3d2c.md#final-architecture-and-code-review) is recorded for final joint approval. Intact dual-screen and upper-backlight validation and the redistribution prerequisites remain open.
 - [ ] **M3d.2d — Reset and Emulator Menu.**
 
 ## M4 — Consistent in-game experience
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
+- [ ] Evaluate order-independent arbitration for the GameYob Quick Menu hotkey while preserving native button functions, including standalone R. In the current staged chord, L must be held before pressing R, which makes the shortcut harder to use. This UX item does not block M3d.2c.
 - [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
 - [ ] Add selectable global color themes, with the current blue palette as the starting default.
 - [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
