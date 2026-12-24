@@ -1,6 +1,6 @@
 # M3d.2d — GameYob Reset and Emulator Menu
 
-This local hardware candidate extends [M3d.2c, accepted on Nintendo DSi XL Macro](gameyob-m3d2c.md), with Reset and Emulator Menu. Hardware acceptance and final joint review for M3d.2d are pending.
+The project owner accepted the local M3d.2d candidate after all agreed Nintendo DSi XL Macro hardware tests passed. It extends [M3d.2c](gameyob-m3d2c.md) with Reset and Emulator Menu. M3d.2d remains open pending final joint approval.
 
 ## Native action integration
 
@@ -52,15 +52,28 @@ ARM7 and ARM7i are byte-identical to M3d.2c. ARM9i contents differ at the same s
 - The GameYob runner also passed on the M3d.2b base (11 cases), M3d.2c Quit commit (18 cases) and accepted combined M3d.2c revision (26 adapter cases and the native snapshot I/O case).
 - `python3 tests/gimlids-m2a/run.py ../GimliDS --libmacro libmacro` and `python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro` passed on `88c4712ff29d072ac27c2176adad56119461dea4`. `python3 tests/stellads-m3d1a/run.py ../StellaDS --libmacro libmacro` passed 26 adapter cases and the native snapshot-path case on `02f0e26abeec7683dc7db68b50e265187910027a`.
 
-## Hardware checklist
+## Hardware acceptance
 
-Use the verified artifact and disposable saves. Record the device, loader, settings and results by test ID. Start with Nintendo DSi XL Macro and retain the intact-device deferrals until an intact unit is available.
+The project owner reported that all agreed hardware tests passed on Nintendo DSi XL Macro with `GameYob-M3d2d-full-quick-menu.nds`. The result is recorded in aggregate. The rows below identify the scope of the agreed checklist and the deferred intact-device variants.
 
-| Tests | Focus | Status |
+| Tests | Focus | Recorded outcome |
 | --- | --- | --- |
-| [HWR-GYB-10](../testing/hardware-regression.md#gameyob) | Reset cancel and confirm, comparison with native Reset, GB/GBC display and audio, SRAM readback | Pending |
-| HWR-GYB-11 | Native menu navigation and submenus, changes to scaling and sound, Advance Frame, native snapshots, ROM Exit and shared Quit | Pending |
-| HWR-GYB-01 through HWR-GYB-09 and HWR-GEN-02 through HWR-GEN-04 | Regression coverage for chooser and direct launch, native menu and Suspend, staged chord, Resume, capture and lid, Unified Quit, native-slot snapshots and detectable errors | Pending |
+| [HWR-GYB-10](../testing/hardware-regression.md#gameyob) | Reset cancel and confirm, comparison with native Reset, GB/GBC display and audio, SRAM readback | Covered by aggregate Macro pass |
+| HWR-GYB-11 | Native menu navigation and submenus, changes to scaling and sound, Advance Frame, native snapshots, ROM Exit and shared Quit | Covered by aggregate Macro pass |
+| HWR-GYB-01 through HWR-GYB-09 and HWR-GEN-02 through HWR-GEN-04 | Chooser and direct launch, native menu and Suspend, staged chord, Resume, capture and lid, Unified Quit, native-slot snapshots and detectable errors | Covered by aggregate Macro pass |
 | HWR-CAP-02 and intact variants of HWR-GYB-02, 04, 06, 07, 08, 10 and 11 | Intact dual-screen routes and both backlights, including return after setting changes | Deferred |
 
-The M3d.2c native snapshot payload and SRAM write-status limitations still apply. Physical display timing, audio and storage readback are part of device acceptance.
+## Final architecture and code review
+
+The review compared GameYob `38d7b86` with the accepted M3d.2c revision `a1fa204`. The only source diff is the ARM9 frontend adapter. The local artifact matched the recorded SHA-256 and both pinned build outputs byte for byte. The libmacro tree and both ARM7 payloads matched M3d.2c. All four GameYob host runs were repeated, with 11 cases for M3d.2b, 18 for Quit only, 26 plus native snapshot I/O for M3d.2c, and 36 plus native snapshot I/O for M3d.2d. The GimliDS/libmacro and StellaDS suites also passed again.
+
+| Area | Finding |
+| --- | --- |
+| Shared policy and native action boundary | Libmacro still owns the menu, availability and dialog. Reset cancellation retains the selected row. Confirmation unwinds the overlay and schedules the same deferred reset as a mapped native Reset. The native foreground consumes the request, preserving the existing initialization and persistence behavior. |
+| Native menu and display ownership | The handoff unwinds the overlay and uses native Menu/Pause, `displayMenu()` and `updateMenu()`. Native options own the resulting route, so the adapter does not reapply the initial scaling choice on exit. The linked navigation path has 14,772 B before deeper callees. That figure is a static frame count and excludes deeper native calls and IRQ nesting. |
+| Audio and input | The adapter keeps its temporary mute through the native menu and respects the resulting native Sound setting. Entry and exit block carried input, and native navigation waits for release after lid wake. Quick Menu reentry stays gated during the native menu. The shared Quit sampler resumes after handoff and still routes Quit through the existing foreground path. |
+| Exceptional paths | The existing display lease or capture handoff can decline entry. The display queue wait is bounded. If it expires on native menu entry or exit, the queued callbacks remain responsible for finishing the route, with no separate timeout message. The accepted Macro run establishes ordinary operation on the reported device. The native FIFO remains asynchronous, and runtime stack high-water remains unmeasured. |
+
+The review found no blocker for the agreed Macro scope. Intact dual-screen and upper-backlight validation remain deferred. The [native snapshot and SRAM limits](gameyob-m3d2c.md#native-action-review-and-implementation) and [EZ-Flash and NiFi redistribution prerequisites](gameyob.md#redistribution-prerequisites-for-this-revision) retain their scope. The candidate stays local.
+
+The [M3d joint review](m3d-joint-review.md) brings together the M3d.2d decision and the overall M3d acceptance scope. Both await joint approval.

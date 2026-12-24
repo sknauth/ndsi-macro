@@ -76,6 +76,8 @@ The initial static source analysis (AP01–AP12) is documented. The GimliDS base
 
 ### M3d — Integrate StellaDS, then GameYob
 
+The [overall joint review](docs/emulators/m3d-joint-review.md) is prepared for the accepted Nintendo DSi XL Macro scope. M3d stays open pending joint approval.
+
 #### M3d.1 — StellaDS integration
 
 Complete for Nintendo DSi XL Macro with the accepted `StellaDS-M3d1c2-native-actions.nds`. The outstanding validation and native persistence items below retain their scope.
@@ -98,9 +100,11 @@ The project owner approved the four stages below. Preserve native menus, persist
 - [x] **M3d.2a — Native Baseline.** [Final joint review and hardware acceptance](docs/emulators/gameyob.md#final-m3d2a-joint-review) are complete for Nintendo DSi XL Macro on unmodified v0.5-hotfix `ed65554`. The [failed `45599fb` baseline and diagnostic findings](docs/emulators/gameyob-m3d2a-regressions.md) remain historical references. The warning assessments, outstanding intact dual-screen validation and binary redistribution prerequisites remain recorded.
 - [x] **M3d.2b — Macro Mode, Quick Menu and Resume.** The owner accepted the [local candidate on Nintendo DSi XL Macro](docs/emulators/gameyob-m3d2b.md#hardware-acceptance-results) and approved the [final joint review](docs/emulators/gameyob-m3d2b.md#final-architecture-and-code-review). The accepted scope retains the scaling and overlay strategy. Intact dual-screen and upper-backlight checks and the redistribution prerequisites remain open.
 - [x] **M3d.2c — Unified Quit, Save State and Load State.** All agreed [Nintendo DSi XL Macro hardware tests](docs/emulators/gameyob-m3d2c.md#hardware-acceptance) passed and the owner approved the [final joint review](docs/emulators/gameyob-m3d2c.md#final-architecture-and-code-review). Intact dual-screen and upper-backlight validation and the redistribution prerequisites remain open.
-- [ ] **M3d.2d — Reset and Emulator Menu.** The [local full Quick Menu candidate](docs/emulators/gameyob-m3d2d.md) passed automated verification. Hardware acceptance and final joint review are pending.
+- [ ] **M3d.2d — Reset and Emulator Menu.** All agreed [Nintendo DSi XL Macro hardware tests](docs/emulators/gameyob-m3d2d.md#hardware-acceptance) passed. The [architecture and code review](docs/emulators/gameyob-m3d2d.md#final-architecture-and-code-review) is recorded for final joint approval.
 
 ## M4 — Consistent in-game experience
+
+M4 begins after final joint approval of M3d.
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
 - [ ] Evaluate order-independent arbitration for the GameYob Quick Menu hotkey while preserving native button functions, including standalone R. In the current staged chord, L must be held before pressing R, which makes the shortcut harder to use. This UX item does not block M3d.2c.
