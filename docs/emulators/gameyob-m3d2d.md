@@ -1,6 +1,6 @@
 # M3d.2d — GameYob Reset and Emulator Menu
 
-The project owner accepted the local M3d.2d candidate after all agreed Nintendo DSi XL Macro hardware tests passed. It extends [M3d.2c](gameyob-m3d2c.md) with Reset and Emulator Menu. M3d.2d remains open pending final joint approval.
+The project owner accepted the local M3d.2d candidate after all agreed Nintendo DSi XL Macro hardware tests passed. It extends [M3d.2c](gameyob-m3d2c.md) with Reset and Emulator Menu. The project owner granted final joint approval and closed M3d.2d for the accepted Nintendo DSi XL Macro scope.
 
 ## Native action integration
 
@@ -76,4 +76,4 @@ The review compared GameYob `38d7b86` with the accepted M3d.2c revision `a1fa204
 
 The review found no blocker for the agreed Macro scope. Intact dual-screen and upper-backlight validation remain deferred. The [native snapshot and SRAM limits](gameyob-m3d2c.md#native-action-review-and-implementation) and [EZ-Flash and NiFi redistribution prerequisites](gameyob.md#redistribution-prerequisites-for-this-revision) retain their scope. The candidate stays local.
 
-The [M3d joint review](m3d-joint-review.md) brings together the M3d.2d decision and the overall M3d acceptance scope. Both await joint approval.
+The [final joint approval](m3d-joint-review.md#joint-approval-and-closure) closes M3d.2d and overall M3d for the accepted Nintendo DSi XL Macro scope.
