@@ -5,10 +5,12 @@
 #define LIBMACRO_MENU_H
 
 #include <cstdint>
+#include <libmacro/settings.h>
 
 namespace libmacro {
 
-enum class Action { Resume, SaveState, LoadState, Reset, EmulatorMenu, Quit };
+// GlobalSettings is handled within RunQuickMenu when the adapter enables it.
+enum class Action { Resume, SaveState, LoadState, Reset, GlobalSettings, EmulatorMenu, Quit };
 
 constexpr unsigned ActionBit(Action action) { return 1u << static_cast<unsigned>(action); }
 
@@ -26,6 +28,8 @@ struct MenuUi {
     void (*waitFrame)();
     // Row-major pixels. Index zero is transparent; indices 1–5 form the panel palette.
     void (*present)(const std::uint8_t *pixels);
+    // Optional adapter boundary for platforms with a constrained foreground stack.
+    SettingsResult (*saveSettings)(GlobalSettings) = SaveGlobalSettings;
 };
 
 Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial);

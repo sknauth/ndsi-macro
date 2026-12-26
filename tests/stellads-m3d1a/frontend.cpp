@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <string_view>
@@ -450,10 +451,14 @@ void macro_frontend::ShowNativeControlPanel()
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
 {
     assert(std::strcmp(mode, "r") == 0);
-    assert(std::strcmp(path, "/_nds/libmacro/settings.ini") == 0 ||
-           std::strcmp(path, "/_nds/TWiLightMenu/settings.ini") == 0);
-    const char *text = std::strstr(path, "libmacro") ? globalIni : launcherIni;
-    if (!text) return nullptr;
+    const char *text = nullptr;
+    if (std::strcmp(path, "/_nds/libmacro/settings.ini") == 0) text = globalIni;
+    else if (std::strcmp(path, "/_nds/TWiLightMenu/settings.ini") == 0) text = launcherIni;
+    else assert(std::strcmp(path, "/_nds/libmacro/settings.bak") == 0);
+    if (!text) {
+        errno = ENOENT;
+        return nullptr;
+    }
     FILE *file = std::tmpfile();
     assert(file);
     std::fputs(text, file);

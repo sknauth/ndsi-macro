@@ -1,6 +1,7 @@
 #include "MacroMode.h"
 
 #include <cassert>
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -15,12 +16,17 @@ extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
     const char *contents;
     if (std::strcmp(path, "/_nds/libmacro/settings.ini") == 0)
         contents = globalIni;
+    else if (std::strcmp(path, "/_nds/libmacro/settings.bak") == 0)
+        contents = nullptr;
     else {
         assert(std::strcmp(path, "/_nds/TWiLightMenu/settings.ini") == 0);
         ++launcherReads;
         contents = launcherIni;
     }
-    if (!contents) return nullptr;
+    if (!contents) {
+        errno = ENOENT;
+        return nullptr;
+    }
 
     FILE *file = std::tmpfile();
     assert(file);

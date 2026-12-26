@@ -11,8 +11,19 @@ struct Preferences {
     bool confirmQuit;
 };
 
-// Reads the optional global and TWiLight files on the caller's active volume.
+// Call after mounting FAT and before changing the media directory. On DS this
+// pins the startup volume for the settings editor as well as startup reads.
 Preferences LoadPreferences();
+
+enum class MacroOverride { Inherit, Off, On };
+struct GlobalSettings {
+    MacroOverride macroMode = MacroOverride::Inherit;
+    bool confirmQuit = false;
+};
+
+enum class SettingsResult { Ok, Unsupported, StorageError };
+SettingsResult ReadGlobalSettings(GlobalSettings &settings);
+SettingsResult SaveGlobalSettings(GlobalSettings settings);
 
 }
 

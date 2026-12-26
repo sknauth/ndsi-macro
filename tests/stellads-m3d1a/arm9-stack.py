@@ -36,7 +36,7 @@ def frame_bytes(body, symbol):
     pushed = sum(len(registers.split(",")) * 4
                  for registers in re.findall(r"\bpush\s+\{([^}]+)\}", prologue))
     local = sum(int(size) for size in re.findall(r"\bsub\s+sp,\s*(?:sp,\s*)?#(\d+)", prologue))
-    if symbol in {"_FAT_directory_getNextEntry", "_FAT_directory_addEntry"}:
+    if symbol in {"_FAT_directory_getNextEntry", "_FAT_directory_addEntry", "_FAT_rename_r", "_FAT_unlink_r"}:
         # Thumb loads the negative frame size from a literal pool and adds it to SP.
         literal = re.search(rf"ldr\s+r4,.*\(([0-9a-f]+) <{re.escape(symbol)}\+", prologue)
         assert literal and re.search(r"add\s+sp, r4", prologue), symbol
@@ -52,6 +52,74 @@ def frame_bytes(body, symbol):
 
 def references(body, target):
     return re.search(rf"\b(?:blx?|b(?:\.n)?)\s+[0-9a-f]+ <{re.escape(target)}>", body)
+
+
+def check_settings(bodies, symbols, dtcm_budget):
+    def symbol_containing(text):
+        match, = (symbol for symbol in bodies if text in symbol)
+        return match
+
+    def size(path):
+        return sum(frame_bytes(bodies[symbol], symbol) for symbol in path)
+
+    selector = symbol_containing("::SelectQuickMenuAction(")
+    quick = symbol_containing("libmacro::RunQuickMenu(")
+    page = symbol_containing("::RunGlobalSettings(")
+    read_global = symbol_containing("libmacro::ReadGlobalSettings(")
+    scan = symbol_containing("::Scan(__sFILE*")
+    save = symbol_containing("libmacro::SaveGlobalSettings(")
+    wrapper = "macro_frontend::(anonymous namespace)::SaveSettings(libmacro::GlobalSettings)"
+    callback = symbol_containing("::_FUN(libmacro::GlobalSettings const*)")
+    bridge = "StellaCallSettingsSave"
+    for caller, callee in ((selector, quick), (quick, page), (page, read_global),
+                           (read_global, scan), (wrapper, bridge), (callback, save),
+                           (save, scan), (save, "rename"), (save, "unlink"), (save, "mkdir")):
+        assert references(bodies[caller], callee), (caller, callee)
+    assert re.search(r"blx\s+r\d+", bodies[page])  # MenuUi save callback.
+    assert re.search(r"mov\s+sp, r0\n.*mov\s+r0, r1\n.*blx\s+r2\n.*mov\s+sp, r4", bodies[bridge])
+    stack_base = int(re.search(r"^([0-9a-f]+) b .*::settingsSaveStack$", symbols, re.M)[1], 16)
+    stack_size = 4096
+    assert stack_base % 8 == 0 and 0x02000000 <= stack_base < 0x02400000
+    assert f".word\t0x{stack_base + stack_size:08x}" in bodies[wrapper]
+    # The SDK dispatches IRQ callbacks in System mode on the active stack.
+    # Reserve 1 KiB on the settings stack in addition to the reviewed FAT chains.
+    assert re.search(r"orr\s+r3, r3, #31\n.*msr\s+CPSR_fc, r3", bodies["got_handler"])
+    irq_reserve = 1024
+
+    read = ("fgets", "_fgets_r", "__srefill_r", "__sread", "_read_r", "_FAT_read_r",
+            *FAT_NEXT, *SD_READ)
+    flush = ("fclose", "_fclose_r", *FLUSH, *WRITE, *SD_WRITE)
+    copy = ("fputs", "_fputs_r", "__sfvwrite_r", "_fflush_r", *FLUSH, *WRITE, *SD_WRITE)
+    page_prefix = (*FOREGROUND, selector, quick, page)
+    dtcm_paths = {
+        "Settings, read/open": (*page_prefix, read_global, *OPEN, *DIRECTORY_SCAN, *FAT_NEXT, *SD_WRITE),
+        "Settings, read/scan": (*page_prefix, read_global, scan, *read),
+        "Settings, switch stack": (*page_prefix, wrapper, bridge),
+    }
+    alt_prefix = (callback, save)
+    alt_paths = {
+        "Settings, create directory": (*alt_prefix, "_FAT_mkdir_r", *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
+        "Settings, create staging file": (*alt_prefix, *OPEN, *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
+        "Settings, read existing file": (*alt_prefix, scan, *read),
+        "Settings, copy to staging": (*alt_prefix, scan, *copy),
+        "Settings, close staging": (*alt_prefix, *flush),
+        "Settings, rename/create new entry": (*alt_prefix, "rename", "_rename_r", "_FAT_rename_r",
+                                               *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
+        "Settings, rename/remove old entry": (*alt_prefix, "rename", "_rename_r", "_FAT_rename_r",
+                                               "_FAT_directory_removeEntry", "_FAT_directory_incrementDirEntryPosition",
+                                               *FAT_NEXT, *SD_WRITE),
+        "Settings, remove temporary or backup": (*alt_prefix, "unlink", "_unlink_r", "_FAT_unlink_r",
+                                                   *DIRECTORY_SCAN, *FAT_NEXT, *SD_WRITE),
+    }
+    margins = []
+    for label, budget, paths in (("Settings on DTCM stack", dtcm_budget, dtcm_paths),
+                                 ("Settings on main-RAM save stack", stack_size - irq_reserve, alt_paths)):
+        print(f"{label}: {budget} bytes available for reviewed paths")
+        for name, path in paths.items():
+            used = size(path)
+            margins.append(budget - used)
+            print(f"{name}: {used} bytes, headroom {margins[-1]:+d} bytes")
+    return margins
 
 
 def main():
@@ -124,6 +192,9 @@ def main():
         total = usage(path)
         margins.append(budget - total)
         print(f"{label}: {total} bytes, headroom {margins[-1]:+d} bytes")
+    if "StellaCallSettingsSave" in bodies:
+        margins.extend(check_settings(bodies, symbols, budget))
+    print(f"Minimum reviewed headroom: {min(margins):+d} bytes")
     return int(min(margins) <= 0)
 
 

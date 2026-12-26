@@ -70,11 +70,11 @@ std::string snapshotPath;
 std::string resetCalls;
 bool nativeSwap = false;
 
-void SelectByDown(unsigned steps)
+void SelectBySteps(unsigned steps, u32 direction = KEY_DOWN)
 {
     input = {0, 0}; // Open overlay and draw the first frame.
     for (unsigned step = 0; step < steps; ++step) {
-        input.push_back(KEY_DOWN);
+        input.push_back(direction);
         input.push_back(0);
     }
     input.insert(input.end(), {KEY_A, 0, 0});
@@ -170,7 +170,10 @@ u8 MainMenu(C64 *machine)
     assert(machine->IsPaused());
     if (macroMode) assert(REG_POWERCNT & POWER_SWAP_LCDS);
     const auto actions = frontend::QuickMenuActions(*machine, true);
-    assert(actions.available == (ActionBit(Action::Resume) | ActionBit(Action::Quit)));
+    constexpr unsigned nativeActions = ActionBit(Action::Resume) | ActionBit(Action::SaveState) |
+        ActionBit(Action::LoadState) | ActionBit(Action::Reset) | ActionBit(Action::EmulatorMenu) |
+        ActionBit(Action::Quit);
+    assert((actions.available & nativeActions) == (ActionBit(Action::Resume) | ActionBit(Action::Quit)));
     assert(actions.supported & ActionBit(Action::EmulatorMenu));
     ++menuOpens;
     if (nativeSwap) REG_POWERCNT ^= POWER_SWAP_LCDS;
@@ -443,24 +446,24 @@ int main(int argc, char **argv)
         macroMode = true;
         std::strcpy(CartFilename, "game.CRT");
         std::strcpy(TheDrivePrefs.DrivePath[0], "drive.d64");
-        SelectByDown(1);
+        SelectBySteps(1);
         AnswerDialog(KEY_A);
         OpenQuickMenu(c64);
         assert(saves == 1 && loads == 0 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
         FILE *file = std::fopen("sav/game.gss", "wb");
         assert(file && std::fclose(file) == 0);
-        SelectByDown(2);
+        SelectBySteps(2);
         AnswerDialog(KEY_A);
         OpenQuickMenu(c64);
         assert(loads == 1 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
         loadResult = SnapshotLoadResult::ResetAfterFailure;
-        SelectByDown(2);
+        SelectBySteps(2);
         AnswerDialog(KEY_A);
         AnswerDialog(KEY_B); // Back from the reopened Quick Menu.
         OpenQuickMenu(c64);
         assert(loads == 2 && !c64.IsPaused());
         saveSuccess = false;
-        SelectByDown(1);
+        SelectBySteps(1);
         AnswerDialog(KEY_A);
         AnswerDialog(KEY_B);
         OpenQuickMenu(c64);
@@ -468,32 +471,32 @@ int main(int argc, char **argv)
         CheckRestoredDisplay(0);
     } else if (scenario == "reset-action") {
         TheDrivePrefs.TrueDrive = true;
-        SelectByDown(3);
+        SelectBySteps(3);
         AnswerDialog(KEY_B);
         AnswerDialog(KEY_B);
         OpenQuickMenu(c64);
         assert(resetCalls.empty() && !c64.IsPaused());
-        SelectByDown(3);
+        SelectBySteps(3);
         AnswerDialog(KEY_A);
         OpenQuickMenu(c64);
         assert(resetCalls == "CKR" && !c64.IsPaused());
         CheckRestoredDisplay(0);
     } else if (scenario == "emulator-menu") {
         macroMode = true;
-        SelectByDown(4);
+        SelectBySteps(2, KEY_UP);
         OpenQuickMenu(c64);
         assert(menuOpens == 1 && keyboardRestores == 1 && !bKeyboardShowing && !c64.IsPaused());
         CheckRestoredDisplay(0);
         REG_POWERCNT = POWER_SWAP_LCDS;
         bKeyboardShowing = 1;
-        SelectByDown(4);
+        SelectBySteps(2, KEY_UP);
         OpenQuickMenu(c64);
         assert(menuOpens == 2 && keyboardRestores == 2 && bKeyboardShowing && !c64.IsPaused());
         CheckRestoredDisplay(POWER_SWAP_LCDS);
         macroMode = false;
         nativeSwap = true;
         c64.paused = true;
-        SelectByDown(4);
+        SelectBySteps(2, KEY_UP);
         OpenQuickMenu(c64);
         assert(menuOpens == 3 && keyboardRestores == 3 && bKeyboardShowing && c64.IsPaused());
         CheckRestoredDisplay(0);

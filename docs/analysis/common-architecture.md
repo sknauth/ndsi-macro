@@ -96,6 +96,8 @@ Do not implement every callback upfront, create a speculative plugin ABI, requir
 
 ## 7. Configuration proposal (AP09 + AP11)
 
+The manual-only UI decision below describes initial scope. The owner approved the [M4a Global Settings page](../emulators/m4a-global-settings.md) to edit the same device-wide preferences in Quick Menu, with changes applied on relaunch and no writes to TWiLight settings.
+
 Provisional INI at `<resolved device>:/_nds/libmacro/settings.ini` with a schema version. One optional global file serves all integrated emulators on the device; manual editing is sufficient. No per-emulator or per-game variants of Macro Mode or quit confirmation and no dedicated configuration UI for these preferences are required. No parser dependency is selected. Native config files and per-game databases remain authoritative for native settings.
 
 ```ini

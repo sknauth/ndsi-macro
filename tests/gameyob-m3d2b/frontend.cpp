@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <string_view>
@@ -153,8 +154,11 @@ extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
     const char *content = nullptr;
     if (std::string_view(path) == "/_nds/libmacro/settings.ini") content = globalSettings;
     else if (std::string_view(path) == "/_nds/TWiLightMenu/settings.ini") content = twilightSettings;
-    else assert(false);
-    if (!content) return nullptr;
+    else assert(std::string_view(path) == "/_nds/libmacro/settings.bak");
+    if (!content) {
+        errno = ENOENT;
+        return nullptr;
+    }
     FILE *fixture = std::tmpfile();
     assert(fixture);
     std::fputs(content, fixture);

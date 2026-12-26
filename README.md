@@ -20,7 +20,7 @@ The [experiments](experiments/README.md) form an independent learning path from 
 - Full single-screen usability, including virtual keyboards where applicable.
 - Seamless integration with TWiLight Menu++, including its Macro Mode setting as a default, direct content launch and return to the launcher where supported.
 - Continued support for standalone operation and normal dual-screen devices.
-- Device-wide Macro Mode and configurable quit confirmation, without emulator-specific overrides or dedicated settings menus for either preference.
+- Device-wide Macro Mode and configurable quit confirmation, without emulator-specific overrides.
 - Preserve native emulation performance and avoid unnecessary changes to emulation cores.
 - Develop a native KC85/3 and KC85/4 emulator (working name: `KC85DS`) using the shared frontend.
 
@@ -41,7 +41,7 @@ These six references cover independently authored native architectures, devkitAR
 
 Each emulator remains an independent native application, retaining its core, ARM7 firmware, rendering, audio, timing, menus and persistence formats. `libmacro` supplies the shared policy, Quick Menu and dialog. GimliDS retains hardware access and native operations. The Quick Menu uses emulator capabilities and current state to determine which actions are available.
 
-Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses `confirm_quit=on/off` in the global libmacro configuration and defaults to off. Both settings can be edited in the shared INI. Both quit entry points use the same safe shutdown.
+Macro Mode and normal quit confirmation are device-wide preferences for all integrated emulators. Macro Mode uses a global libmacro override when explicitly set, otherwise the read-only TWiLight Menu++ preference, then a built-in fallback. Quit confirmation uses `confirm_quit=on/off` in the global libmacro configuration and defaults to off. The [M4a candidates](docs/emulators/m4a-global-settings.md) edit both preferences in **Quick Menu → Global Settings**, with explicit saving and application on next launch. Existing INI files remain compatible; routine changes no longer require hand editing. All normal quit entry points use the same safe shutdown.
 
 Each emulator fork keeps an upstream-only default branch. The project keeps its integration work on separate branches and uses version-controlled regression tests to check updates. See the [integration and verification workflow](docs/emulators/integration-workflow.md) for branch policy and reproducible build and test commands.
 

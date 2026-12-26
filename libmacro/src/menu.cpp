@@ -30,7 +30,8 @@ constexpr std::uint8_t Digits[][7] = {
 constexpr std::uint8_t Question[] = {14,17,1,2,4,0,4};
 constexpr std::uint8_t Colon[] = {0,4,4,0,4,4,0};
 constexpr std::uint8_t Blank[] = {0,0,0,0,0,0,0};
-constexpr const char *Labels[] = {"RESUME", "SAVE STATE", "LOAD STATE", "RESET", "EMULATOR MENU", "QUIT"};
+constexpr const char *Labels[] = {"RESUME", "SAVE STATE", "LOAD STATE", "RESET", "GLOBAL SETTINGS",
+                                  "EMULATOR MENU", "QUIT"};
 constexpr int ActionCount = sizeof(Labels) / sizeof(*Labels);
 constexpr std::uint8_t Background = 1, Ink = 2, Selection = 3, Muted = 4, Border = 5;
 std::uint8_t pixels[PanelWidth * PanelHeight];
@@ -75,6 +76,78 @@ void Release(const MenuUi &ui)
     while (ui.held() & ~key::Lid) ui.waitFrame();
 }
 
+std::uint32_t ReadNavigation(const MenuUi &ui)
+{
+    Release(ui);
+    std::uint32_t pressed;
+    do {
+        ui.waitFrame();
+        pressed = ui.held() & (key::A | key::B | key::Up | key::Down);
+    } while (!pressed);
+    return pressed;
+}
+
+void SettingsError(const MenuUi &ui, SettingsResult result)
+{
+    if (result == SettingsResult::Unsupported)
+        RunDialog(ui, "SETTINGS NOT CHANGED", "UNSUPPORTED SETTINGS FILE", false);
+    else
+        RunDialog(ui, "SETTINGS STORAGE ERROR", "CHECK STORAGE AND RETRY", false);
+}
+
+[[gnu::noinline]] void RunGlobalSettings(const MenuUi &ui)
+{
+    GlobalSettings original;
+    const auto loaded = ReadGlobalSettings(original);
+    if (loaded != SettingsResult::Ok) {
+        SettingsError(ui, loaded);
+        return;
+    }
+
+    auto draft = original;
+    int selected = 0;
+    for (;;) {
+        const bool changed = draft.macroMode != original.macroMode || draft.confirmQuit != original.confirmQuit;
+        Panel(0, PanelHeight, "GLOBAL SETTINGS");
+        Rect(7, 28 + selected * 16, PanelWidth - 14, 14, Selection);
+        Text(12, 31, "MACRO MODE:", Ink);
+        const char *mode = "INHERIT";
+        if (draft.macroMode == MacroOverride::On) mode = "ON";
+        if (draft.macroMode == MacroOverride::Off) mode = "OFF";
+        Text(120, 31, mode, Ink);
+        Text(12, 47, "CONFIRM QUIT:", Ink);
+        Text(120, 47, draft.confirmQuit ? "ON" : "OFF", Ink);
+        Text(12, 63, "SAVE CHANGES", changed ? Ink : Muted);
+        Text(10, 87, draft.macroMode == MacroOverride::Off ? "OFF EXPECTS TWO SCREENS" :
+                                                          "INHERIT USES TWILIGHT DEFAULT", Ink);
+        Text(10, 100, "APPLIES AFTER RELAUNCH", Ink);
+        Text(10, 113, "A: SELECT   B: CANCEL", Ink);
+        ui.present(pixels);
+
+        const auto pressed = ReadNavigation(ui);
+        if (pressed & key::B) {
+            Release(ui);
+            return;
+        }
+        if (pressed & key::Up) selected = (selected + 2) % 3;
+        else if (pressed & key::Down) selected = (selected + 1) % 3;
+        else if (selected == 0) {
+            draft.macroMode = draft.macroMode == MacroOverride::Inherit ? MacroOverride::On :
+                              draft.macroMode == MacroOverride::On ? MacroOverride::Off : MacroOverride::Inherit;
+        } else if (selected == 1) {
+            draft.confirmQuit = !draft.confirmQuit;
+        } else if (changed) {
+            Release(ui);
+            const auto saved = ui.saveSettings(draft);
+            if (saved == SettingsResult::Ok) {
+                RunDialog(ui, "GLOBAL SETTINGS SAVED", "APPLIES AFTER RELAUNCH", false);
+                return;
+            }
+            SettingsError(ui, saved);
+        }
+    }
+}
+
 }
 
 Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
@@ -106,13 +179,7 @@ Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
             ui.present(pixels);
             presentedSelection = selected;
         }
-        Release(ui);
-
-        std::uint32_t pressed;
-        do {
-            ui.waitFrame();
-            pressed = ui.held() & (key::A | key::B | key::Up | key::Down);
-        } while (!pressed);
+        const auto pressed = ReadNavigation(ui);
 
         if (pressed & key::B) {
             Release(ui);
@@ -122,7 +189,12 @@ Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
         else if (pressed & key::Down) selected = (selected + 1) % count;
         else if (actions.available & ActionBit(items[selected])) {
             Release(ui);
-            return items[selected];
+            if (items[selected] == Action::GlobalSettings) {
+                RunGlobalSettings(ui);
+                presentedSelection = -1;
+            } else {
+                return items[selected];
+            }
         }
     }
 }

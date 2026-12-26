@@ -85,7 +85,7 @@ def main():
         if not args.libmacro:
             parser.error("--libmacro is required for the M3b checkout")
         compiler.append("-DGIMLIDS_M3B")
-        quit_sources.append(library / "src" / "menu.cpp")
+        quit_sources.extend([library / "src" / "menu.cpp", library / "src" / "settings.cpp"])
     if m3c:
         compiler.append("-DGIMLIDS_M3C")
 
@@ -107,7 +107,8 @@ def main():
                 cases += ["macro-keyboard", "quick-resume", "quick-quit"]
                 menu = build / "menu"
                 subprocess.run([*compiler, tests.parent / "libmacro-menu" / "menu.cpp",
-                                library / "src" / "menu.cpp", "-o", menu], check=True)
+                                library / "src" / "menu.cpp", library / "src" / "settings.cpp",
+                                "-o", menu], check=True)
                 subprocess.run([menu], cwd=build, check=True)
             if m3c:
                 cases += ["snapshot-context", "snapshot-actions", "reset-action", "emulator-menu"]

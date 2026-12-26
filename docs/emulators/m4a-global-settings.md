@@ -1,0 +1,25 @@
+# M4a — Global Settings
+
+Hardware acceptance and final review are pending. The candidates are for local testing only. The existing GameYob redistribution restrictions still apply.
+
+## Approved scope
+
+- **Quick Menu → Global Settings** edits the device-wide Macro Mode override (`Inherit`, `On`, `Off`) and Confirm Quit (`Off`, `On`). Use D-pad Up/Down to select a row, A to cycle its value or choose **Save Changes**, and B to discard the draft. The editor shows saved values when reopened, but the running emulator keeps its existing display and quit policy until process relaunch. Resume, Reset and ROM reload are not relaunches. Routine configuration requires no file editing.
+- libmacro owns the editor and `/_nds/libmacro/settings.ini` on the volume selected by the native emulator at startup. The pinned devkitARM build uses the same default devoptab as the unqualified startup reader, then uses its explicit volume name even if the media directory changes. There are no emulator-specific overrides and no writes to TWiLight or native emulator settings. Macro Mode precedence and the default-off quit confirmation are unchanged. Themes and other UX changes remain outside M4a.
+- Existing version-one files remain readable. Changing settings preserves unrelated sections, keys and standalone comments. Edited keys are rewritten; comments attached to those lines are not retained. Unsupported schemas, binary data and lines too long for safe editing are not rewritten. A failed save is reported and leaves the draft available for retry or cancellation.
+- A save writes and closes `settings.tmp` before replacing the primary INI. For replacement the old INI is moved to `settings.bak`; an install failure attempts to restore it. If the primary is absent, startup and the editor can read the backup. This is not power-failure-atomic on FAT and does not guarantee recovery from torn FAT metadata. Do not remove the card or power off during a save.
+- The three adapters use their existing pause, overlay and input gates. StellaDS keeps the synchronous, nonrecursive overlay's OAM and palette backup in main RAM. Only foreground configuration saves switch to a separate, 8-byte-aligned 4 KiB main-RAM stack. The switch preserves the original stack and does not mask IRQs; the pinned libnds IRQ dispatcher calls handlers in System mode on whichever foreground stack is active. The save-stack check reserves space for those handlers in addition to the reviewed FAT paths. Native snapshots still run on the original DTCM stack after the overlay unwinds. This does not change ARM7, native memory-map policy, rendering assignments or timing paths.
+
+## Hardware acceptance checklist
+
+Use disposable media and known-good content, with the three candidate hashes recorded together. For a first-save test on a converted device, begin with TWiLight Macro Mode On and a backup of any existing shared settings. Do not save an effective Macro Mode Off on a converted device: some native views may use the missing LCD. Check both directions on an intact device instead. If TWiLight itself updates its settings file as part of launcher use, distinguish that from any writes by the candidate.
+
+| Test | Selected variants | Result |
+| --- | --- | --- |
+| `HWR-CAP-14` | Edit/cancel and gameplay restoration in each emulator; native GimliDS keyboard/main menu, StellaDS panel route, GameYob scaled and unscaled variants. | Not run |
+| `HWR-CAP-15` | Internal SD: one fresh directory creation and a replacement in each candidate. Verify that each emulator observes the other candidates' saved preferences, and the writer does not change policy mid-session. For StellaDS, also exercise first creation and repeat a native snapshot after the settings save (`HWR-STL-07`). | Not run |
+| `HWR-CAP-16` | Block staging on disposable media, retry after removing the blocker, and check future-version preservation. | Not run |
+| `HWR-CAP-01`, `HWR-CAP-07`, `HWR-CAP-08`, `HWR-CAP-10`, `HWR-CAP-12`, `HWR-CAP-13`, `HWR-GEN-04` | Focused Macro routing, Quick Menu navigation and availability, confirm/cancel/quit via the Quick Menu and the held chord, launcher return and relaunch. | Not run |
+| `HWR-CAP-02`, `HWR-CAP-03`, `HWR-CAP-04` | Intact dual-screen routing, Macro On/Off and Inherit precedence (including missing-file fallback), standalone and distinct SD/flashcard preference selection. Keep uncovered variants pending. | Not run |
+
+See the [hardware regression catalog](../testing/hardware-regression.md#capability-dependent-tests) for the procedures. No device performance, flashcart driver stack bounds, power-loss durability or hardware acceptance claims are made here.
