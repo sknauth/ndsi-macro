@@ -10,9 +10,36 @@ Hardware acceptance and final review are pending. The candidates are for local t
 - A save writes and closes `settings.tmp` before replacing the primary INI. For replacement the old INI is moved to `settings.bak`; an install failure attempts to restore it. If the primary is absent, startup and the editor can read the backup. This is not power-failure-atomic on FAT and does not guarantee recovery from torn FAT metadata. Do not remove the card or power off during a save.
 - The three adapters use their existing pause, overlay and input gates. StellaDS keeps the synchronous, nonrecursive overlay's OAM and palette backup in main RAM. Only foreground configuration saves switch to a separate, 8-byte-aligned 4 KiB main-RAM stack. The switch preserves the original stack and does not mask IRQs; the pinned libnds IRQ dispatcher calls handlers in System mode on whichever foreground stack is active. The save-stack check reserves space for those handlers in addition to the reviewed FAT paths. Native snapshots still run on the original DTCM stack after the overlay unwinds. This does not change ARM7, native memory-map policy, rendering assignments or timing paths.
 
+## Local hardware candidates
+
+The binaries and `SHA256SUMS` are in `../m4a-hardware/` relative to the project root. Verify them with `cd ../m4a-hardware && sha256sum -c SHA256SUMS`. The source branches are `m4a/global-settings` in the project and in the isolated emulator checkouts under `../.m4a-candidate.mvpYpH/`. No branches or artifacts were pushed. The original emulator worktrees were not modified.
+
+| Artifact | Emulator commit | Size (bytes) | SHA-256 |
+| --- | --- | ---: | --- |
+| `GimliDS-M4a-global-settings.nds` | `ca4eedf977de4065ab9ce4475a740d5d0f53aed3` | 891,392 | `a142aebdddbfaffc970abb8706a1169a3ecb2d5b0bcccf5badba78a14f84dc86` |
+| `StellaDS-M4a-global-settings.nds` | `30a1e9d47ed7bb934c1b1408249d8059dd257823` | 1,284,096 | `701d691734696c8a222c7d069592bde31e3a5f9b17d2927b274b78bccb173d5c` |
+| `GameYob-M4a-global-settings.nds` | `f2e4f77e809784652d8ed7652dcde51a37466c08` | 427,008 | `a40dbf2048b9e2dcf23fff354953bc233ae0e5e510ecff16eb2b9c1b5ed3f961` |
+
+All three used libmacro and tests from project commit `6ccabccf90dd2936b0366520418d7e825c14f3bf` (libmacro tree `2aacfcfff18125a095d9037d8c92881a973e4d34`). Builds were made from clean checkouts with a read-only libmacro mount in `devkitpro/devkitarm@sha256:a998edf6b06416b5c053edbcd879abfa22b1b88e9cd3f267f5c4ee9fec71a93a` (devkitARM r65-1 with GCC 14.2.0, libnds 1.8.3-1, libfat-nds 1.1.5-1, ndstool 2.3.1-1). GimliDS and StellaDS used `SOURCE_DATE_EPOCH=1798112750` and `make clean && make -j1 LIBMACRO_DIR=/libmacro`. GameYob used the [pinned GameYob command](gameyob-m3d2c.md#local-candidate-and-reproducible-build) with `SOURCE_DATE_EPOCH=1504544685` after `make clean`. GimliDS emitted the serial LTO notice, StellaDS emitted no warnings, and GameYob emitted its nine inherited compiler warnings. All ARM7 payloads match the previously accepted candidates, including GameYob's ARM7i.
+
+### Automated verification
+
+The clean-checkout host runs passed under GCC 14.2.0:
+
+```sh
+python3 tests/libmacro-settings/run.py
+python3 tests/gimlids-m2b/run.py ../GimliDS --libmacro libmacro
+python3 tests/stellads-m3d1a/run.py ../StellaDS --libmacro libmacro
+python3 tests/gameyob-m3d2b/run.py ../GameYob --libmacro libmacro
+```
+
+The settings tests cover first creation, replacement, mount pinning, launcher inheritance, unknown-key preservation, unsupported files, staging and install failure, backup recovery, menu cancellation and explicit saving. The existing suites cover native integration and snapshot/quit regressions.
+
+The [linked StellaDS ARM9 check](integration-workflow.md#stellads-arm9-stack-budget) passed. The native snapshot creation path still has a minimum reviewed margin of **56 bytes**. Settings reads have at least **744 bytes** on the DTCM stack. The deepest reviewed settings save path used **2,648 bytes** of the 4,096-byte main-RAM stack, leaving **424 bytes** after reserving 1,024 bytes for SDK IRQ callbacks. These are static linked measurements of reviewed internal-SD paths, not runtime high-water marks or bounds for flashcart DLDI drivers. Logs, the linked StellaDS disassembly and symbol listing are under `../.m4a-candidate.mvpYpH/verified/`.
+
 ## Hardware acceptance checklist
 
-Use disposable media and known-good content, with the three candidate hashes recorded together. For a first-save test on a converted device, begin with TWiLight Macro Mode On and a backup of any existing shared settings. Do not save an effective Macro Mode Off on a converted device: some native views may use the missing LCD. Check both directions on an intact device instead. If TWiLight itself updates its settings file as part of launcher use, distinguish that from any writes by the candidate.
+Use disposable media and known-good content, with the three candidate hashes recorded together. For GameYob, hold L first, then R, then press SELECT to avoid its native R binding. For a first-save test on a converted device, begin with TWiLight Macro Mode On and a backup of any existing shared settings. Do not save an effective Macro Mode Off on a converted device: some native views may use the missing LCD. Check both directions on an intact device instead. If TWiLight itself updates its settings file as part of launcher use, distinguish that from any writes by the candidate.
 
 | Test | Selected variants | Result |
 | --- | --- | --- |
