@@ -114,7 +114,7 @@ M4 remains queued.
 - [ ] Discuss whether reset confirmation should be configurable.
 - [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
 - [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
-- [ ] Validate [shared Global Settings](docs/emulators/m4a-global-settings.md) on hardware in GimliDS, StellaDS and GameYob. The approved Quick Menu page edits device-wide Macro Mode and Confirm Quit; saved values apply on next launch.
+- [x] [Shared Global Settings](docs/emulators/m4a-global-settings.md) passed all agreed hardware tests on GimliDS, StellaDS and GameYob. Device-wide Macro Mode and Confirm Quit changes apply on next launch.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.

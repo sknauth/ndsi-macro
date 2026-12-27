@@ -1,6 +1,6 @@
 # M4a — Global Settings
 
-Hardware acceptance and final review are pending. The candidates are for local testing only. The existing GameYob redistribution restrictions still apply.
+M4a is complete. The project owner reported that all M4a hardware tests passed on GimliDS, StellaDS and GameYob and requested milestone closure. The candidates remain local; the existing GameYob redistribution restrictions still apply.
 
 ## Approved scope
 
@@ -41,12 +41,14 @@ The [linked StellaDS ARM9 check](integration-workflow.md#stellads-arm9-stack-bud
 
 Use disposable media and known-good content, with the three candidate hashes recorded together. For GameYob, hold L first, then R, then press SELECT to avoid its native R binding. For a first-save test on a converted device, begin with TWiLight Macro Mode On and a backup of any existing shared settings. Do not save an effective Macro Mode Off on a converted device: some native views may use the missing LCD. Check both directions on an intact device instead. If TWiLight itself updates its settings file as part of launcher use, distinguish that from any writes by the candidate.
 
-| Test | Selected variants | Result |
-| --- | --- | --- |
-| `HWR-CAP-14` | Edit/cancel and gameplay restoration in each emulator; native GimliDS keyboard/main menu, StellaDS panel route, GameYob scaled and unscaled variants. | Not run |
-| `HWR-CAP-15` | Internal SD: one fresh directory creation and a replacement in each candidate. Verify that each emulator observes the other candidates' saved preferences, and the writer does not change policy mid-session. For StellaDS, also exercise first creation and repeat a native snapshot after the settings save (`HWR-STL-07`). | Not run |
-| `HWR-CAP-16` | Block staging on disposable media, retry after removing the blocker, and check future-version preservation. | Not run |
-| `HWR-CAP-01`, `HWR-CAP-07`, `HWR-CAP-08`, `HWR-CAP-10`, `HWR-CAP-12`, `HWR-CAP-13`, `HWR-GEN-04` | Focused Macro routing, Quick Menu navigation and availability, confirm/cancel/quit via the Quick Menu and the held chord, launcher return and relaunch. | Not run |
-| `HWR-CAP-02`, `HWR-CAP-03`, `HWR-CAP-04` | Intact dual-screen routing, Macro On/Off and Inherit precedence (including missing-file fallback), standalone and distinct SD/flashcard preference selection. Keep uncovered variants pending. | Not run |
+The owner reported a pass for all agreed M4a tests on all three emulators in aggregate. The rows below record the checklist scope, not independently reported per-variant results. The device, screen modes and optional storage and launcher variants were not identified separately.
 
-See the [hardware regression catalog](../testing/hardware-regression.md#capability-dependent-tests) for the procedures. No device performance, flashcart driver stack bounds, power-loss durability or hardware acceptance claims are made here.
+| Test | Checklist scope |
+| --- | --- |
+| `HWR-CAP-14` | Edit/cancel and gameplay restoration in each emulator; native GimliDS keyboard/main menu, StellaDS panel route, GameYob scaled and unscaled variants. |
+| `HWR-CAP-15` | Internal SD: one fresh directory creation and a replacement in each candidate. Verify that each emulator observes the other candidates' saved preferences, and the writer does not change policy mid-session. For StellaDS, also exercise first creation and repeat a native snapshot after the settings save (`HWR-STL-07`). |
+| `HWR-CAP-16` | Block staging on disposable media, retry after removing the blocker, and check future-version preservation. |
+| `HWR-CAP-01`, `HWR-CAP-07`, `HWR-CAP-08`, `HWR-CAP-10`, `HWR-CAP-12`, `HWR-CAP-13`, `HWR-GEN-04` | Focused Macro routing, Quick Menu navigation and availability, confirm/cancel/quit via the Quick Menu and the held chord, launcher return and relaunch. |
+| `HWR-CAP-02`, `HWR-CAP-03`, `HWR-CAP-04` | Intact dual-screen routing, Macro On/Off and Inherit precedence (including missing-file fallback), standalone and distinct SD/flashcard preference selection. Unspecified optional variants are not claimed individually. |
+
+See the [hardware regression catalog](../testing/hardware-regression.md#capability-dependent-tests) for the procedures. The aggregate hardware acceptance does not establish performance measurements, flashcart driver stack bounds, or power-loss durability.
