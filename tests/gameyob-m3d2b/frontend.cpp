@@ -605,7 +605,11 @@ void NativeActionCase(std::string_view scenario)
         0, KEY_DOWN, 0, KEY_DOWN, 0, KEY_DOWN, 0, KEY_A, 0, 0,
         confirm ? KEY_A : KEY_B, 0, 0, KEY_B, 0, 0,
     };
+#ifdef TEST_OPTIONS_PAGE
+    const unsigned menuScript[] = {0, libmacro::key::X, 0, KEY_UP, 0, KEY_A, 0, 0};
+#else
     const unsigned menuScript[] = {0, KEY_UP, 0, KEY_UP, 0, KEY_A, 0, 0};
+#endif
     if (reset) UseScript(resetScript);
     else UseScript(menuScript);
     held = KEY_L | KEY_R | KEY_SELECT;

@@ -34,6 +34,8 @@ def main():
         quit_flags = ["-DTEST_QUIT", library / "src/quit_policy.cpp", "-Wl,--wrap=exit"] if quit_enabled else []
         snapshot_flags = ["-DTEST_SNAPSHOTS"] if snapshots_enabled else []
         native_flags = ["-DTEST_NATIVE_ACTIONS"] if native_actions else []
+        if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
+            native_flags.append("-DTEST_OPTIONS_PAGE")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", gameyob / "arm9/source", "-I", gameyob / "arm9/include",

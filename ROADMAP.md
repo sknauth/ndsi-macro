@@ -109,15 +109,22 @@ M4 remains queued.
 - [ ] Standardize menu navigation, hotkeys and common actions.
 - [ ] Evaluate order-independent arbitration for the GameYob Quick Menu hotkey while preserving native button functions, including standalone R. In the current staged chord, L must be held before pressing R, which makes the shortcut harder to use. This UX item does not block M3d.2c.
 - [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
-- [ ] Add selectable global color themes, with the current blue palette as the starting default.
 - [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
 - [ ] Discuss whether reset confirmation should be configurable.
 - [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
 - [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
-- [x] [Shared Global Settings](docs/emulators/m4a-global-settings.md) passed all agreed hardware tests on GimliDS, StellaDS and GameYob. Device-wide Macro Mode and Confirm Quit changes apply on next launch.
 - [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.
+
+### M4a - Global settings
+- [x] [Shared Global Settings](docs/emulators/m4a-global-settings.md) passed all agreed hardware tests on GimliDS, StellaDS and GameYob. Device-wide Macro Mode and Confirm Quit changes apply on next launch.
+
+### M4a2 - Quick Menu navigation refinement
+- [ ] Validate the [two-page Quick Menu](docs/emulators/m4a2-quick-menu-navigation.md) on GimliDS, StellaDS and GameYob. Resume, Save State, Load State, Reset and Quit stay on the primary page; X opens Options for Global Settings and Emulator Menu, and B returns.
+
+### M4b - UI Color themes
+- [ ] Add selectable global color themes, with the current blue palette as the starting default.
 
 ## M5 — Seamless TWiLight Menu++ integration
 

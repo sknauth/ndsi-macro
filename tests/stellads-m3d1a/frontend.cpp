@@ -291,6 +291,17 @@ void CheckReset(bool accepted)
     assert((volume == std::vector<unsigned>{0, 127}));
 }
 
+std::vector<std::vector<u16>> NativePanelAnswers()
+{
+#if defined(TEST_OPTIONS_PAGE) && defined(TEST_GLOBAL_SETTINGS)
+    return {{0, libmacro::key::X, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+#elif defined(TEST_OPTIONS_PAGE)
+    return {{0, libmacro::key::X, 0}, {KEY_A, 0}};
+#else
+    return {{0, KEY_UP, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+#endif
+}
+
 void CheckActionReturn(bool reset, bool initiallyMuted)
 {
     globalIni = "[meta]\nformat_version=1\n[global]\nmacro_mode=on\n";
@@ -300,7 +311,7 @@ void CheckActionReturn(bool reset, bool initiallyMuted)
     lateNativeInput = true;
     answers = reset ? std::vector<std::vector<u16>>{{0, KEY_DOWN, 0}, {KEY_DOWN, 0},
                                                    {KEY_DOWN, 0}, {KEY_A, 0}, {KEY_A, 0}}
-                    : std::vector<std::vector<u16>>{{0, KEY_UP, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+                    : NativePanelAnswers();
     onVBlank = FeedVisiblePanels;
     assert(Input(Quick, true) == 0);
     assert(held == (KEY_A | KEY_TOUCH));
@@ -335,7 +346,7 @@ void CheckNativePanel()
     globalIni = "[meta]\nformat_version=1\n[global]\nmacro_mode=on\n";
     macro_frontend::LoadPreferences();
     macro_frontend::ShowGame();
-    answers = {{0, KEY_UP, 0}, {KEY_UP, 0}, {KEY_A, 0}};
+    answers = NativePanelAnswers();
     onVBlank = FeedVisiblePanels;
     assert(Input(Quick, true) == 0);
     assert(nativePanels == 1 && REG_POWERCNT == MainTop);

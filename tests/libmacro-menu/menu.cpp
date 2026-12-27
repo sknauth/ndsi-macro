@@ -67,6 +67,33 @@ int main()
     assert(input.empty() && frames.size() == 1);
     std::puts("PASS wrap, cancel and mandatory Resume");
 
+#ifdef TEST_OPTIONS_PAGE
+    const unsigned settings = ActionBit(Action::GlobalSettings);
+    const unsigned emulator = ActionBit(Action::EmulatorMenu);
+    const unsigned reset = ActionBit(Action::Reset);
+    const unsigned load = ActionBit(Action::LoadState);
+    const MenuActions all{save | load | reset | quit | settings | emulator, reset | quit | emulator};
+    frames.clear();
+    input = {key::X | key::A, key::X | key::A, 0, key::A, 0, key::B, key::B | key::A, 0, key::A, 0};
+    assert(RunQuickMenu(ui, all, Action::Reset) == Action::Reset);
+    assert(input.empty() && frames.size() == 3 && frames[0] == frames[2]);
+    assert(Pixel(frames[0], 7, 64) == 3 && Pixel(frames[0], 7, 88) == 1);
+    assert(Pixel(frames[0], 130, 112) == 2); // First lit pixel of X:OPTIONS.
+    assert(Pixel(frames[1], 7, 28) == 3 && Pixel(frames[1], 7, 52) == 1);
+    std::puts("PASS Options hotkey, disabled Settings, Back and primary focus");
+
+    frames.clear();
+    input = {key::X, 0, key::X, 0, key::Down, 0, key::A, 0};
+    assert(RunQuickMenu(ui, all, Action::Resume) == Action::EmulatorMenu);
+    assert(input.empty() && frames.size() == 3 && Pixel(frames[2], 7, 40) == 3);
+
+    frames.clear();
+    input = {key::X, 0, key::Up, 0, key::A, 0, key::B, 0, key::B, 0};
+    assert(RunQuickMenu(ui, {0, 0}, Action::Resume) == Action::Resume);
+    assert(input.empty() && frames.size() == 3 && Pixel(frames[1], 7, 28) == 1);
+    std::puts("PASS Options native handoff and empty capability page");
+#endif
+
     frames.clear();
     held = key::A;
     input = {key::A, 0, key::A | key::B, 0};

@@ -86,6 +86,8 @@ def main():
             parser.error("--libmacro is required for the M3b checkout")
         compiler.append("-DGIMLIDS_M3B")
         quit_sources.extend([library / "src" / "menu.cpp", library / "src" / "settings.cpp"])
+        if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
+            compiler.append("-DTEST_OPTIONS_PAGE")
     if m3c:
         compiler.append("-DGIMLIDS_M3C")
 

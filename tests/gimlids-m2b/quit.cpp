@@ -9,6 +9,9 @@
 #include <deque>
 #include <string>
 #include <string_view>
+#ifdef TEST_OPTIONS_PAGE
+#include <libmacro/hotkeys.h>
+#endif
 #ifdef GIMLIDS_M3C
 #include "NativeActions.h"
 #include <cstring>
@@ -78,6 +81,15 @@ void SelectBySteps(unsigned steps, u32 direction = KEY_DOWN)
         input.push_back(0);
     }
     input.insert(input.end(), {KEY_A, 0, 0});
+}
+
+void SelectEmulatorMenu()
+{
+#ifdef TEST_OPTIONS_PAGE
+    input = {0, 0, libmacro::key::X, 0, KEY_UP, 0, KEY_A, 0, 0};
+#else
+    SelectBySteps(2, KEY_UP);
+#endif
 }
 
 void AnswerDialog(u32 key)
@@ -483,20 +495,20 @@ int main(int argc, char **argv)
         CheckRestoredDisplay(0);
     } else if (scenario == "emulator-menu") {
         macroMode = true;
-        SelectBySteps(2, KEY_UP);
+        SelectEmulatorMenu();
         OpenQuickMenu(c64);
         assert(menuOpens == 1 && keyboardRestores == 1 && !bKeyboardShowing && !c64.IsPaused());
         CheckRestoredDisplay(0);
         REG_POWERCNT = POWER_SWAP_LCDS;
         bKeyboardShowing = 1;
-        SelectBySteps(2, KEY_UP);
+        SelectEmulatorMenu();
         OpenQuickMenu(c64);
         assert(menuOpens == 2 && keyboardRestores == 2 && bKeyboardShowing && !c64.IsPaused());
         CheckRestoredDisplay(POWER_SWAP_LCDS);
         macroMode = false;
         nativeSwap = true;
         c64.paused = true;
-        SelectBySteps(2, KEY_UP);
+        SelectEmulatorMenu();
         OpenQuickMenu(c64);
         assert(menuOpens == 3 && keyboardRestores == 3 && bKeyboardShowing && c64.IsPaused());
         CheckRestoredDisplay(0);

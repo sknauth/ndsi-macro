@@ -17,6 +17,7 @@ constexpr std::uint32_t Up = 1u << 6;
 constexpr std::uint32_t Down = 1u << 7;
 constexpr std::uint32_t R = 1u << 8;
 constexpr std::uint32_t L = 1u << 9;
+constexpr std::uint32_t X = 1u << 10;
 constexpr std::uint32_t Touch = 1u << 12;
 constexpr std::uint32_t Lid = 1u << 13;
 

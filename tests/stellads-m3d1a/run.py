@@ -23,9 +23,14 @@ def main():
         end = native.index("if (keys_pressed != last_keys_pressed)", start)
         (Path(temp) / "native-screenshot.inc").write_text(native[start:end], encoding="utf-8")
         executable = Path(temp) / "frontend"
+        menu_flags = []
+        if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
+            menu_flags.append("-DTEST_OPTIONS_PAGE")
+        if "Action::GlobalSettings" in (source / "MacroFrontend.cpp").read_text():
+            menu_flags.append("-DTEST_GLOBAL_SETTINGS")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
-            "-I", tests, "-I", source, "-I", temp, "-I", library / "include",
+            *menu_flags, "-I", tests, "-I", source, "-I", temp, "-I", library / "include",
             tests / "frontend.cpp", library / "src" / "menu.cpp", library / "src" / "settings.cpp",
             library / "src" / "quit_policy.cpp",
             "-Wl,--wrap=fopen", "-o", executable,

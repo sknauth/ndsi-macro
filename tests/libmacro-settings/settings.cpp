@@ -84,14 +84,15 @@ void Wait()
 void Present(const std::uint8_t *) { ++presentations; }
 const MenuUi ui{Held, Wait, Present};
 
-// Start on the settings row; each input pair includes the physical release.
+// Open Options; the settings row is selected. Each input pair includes the release.
 void RunSettingsMenu(std::initializer_list<std::uint32_t> presses)
 {
+    events = {0, key::X, key::X | key::A, 0};
     for (const auto press : presses) events.insert(events.end(), {press, 0});
+    events.insert(events.end(), {key::B, 0}); // Back from the primary menu.
     held = key::QuickMenu | key::A;
-    events.push_front(0);
     const auto settings = ActionBit(Action::GlobalSettings);
-    assert(RunQuickMenu(ui, {settings, settings}, Action::GlobalSettings) == Action::Resume);
+    assert(RunQuickMenu(ui, {settings, settings}, Action::Resume) == Action::Resume);
     assert(events.empty() && held == 0);
 }
 }

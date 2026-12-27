@@ -76,13 +76,13 @@ void Release(const MenuUi &ui)
     while (ui.held() & ~key::Lid) ui.waitFrame();
 }
 
-std::uint32_t ReadNavigation(const MenuUi &ui)
+std::uint32_t ReadNavigation(const MenuUi &ui, std::uint32_t extra = 0)
 {
     Release(ui);
     std::uint32_t pressed;
     do {
         ui.waitFrame();
-        pressed = ui.held() & (key::A | key::B | key::Up | key::Down);
+        pressed = ui.held() & (key::A | key::B | key::Up | key::Down | extra);
     } while (!pressed);
     return pressed;
 }
@@ -152,48 +152,63 @@ void SettingsError(const MenuUi &ui, SettingsResult result)
 
 Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
 {
-    Action items[ActionCount];
-    int count = 0;
-    int selected = 0;
+    struct Page {
+        Action items[ActionCount];
+        int count = 0;
+        int selected = 0;
+    } primary, options;
     actions.supported |= ActionBit(Action::Resume);
     actions.available |= ActionBit(Action::Resume);
     for (int index = 0; index < ActionCount; ++index) {
         const auto action = static_cast<Action>(index);
         if (!(actions.supported & ActionBit(action))) continue;
-        if (action == initial) selected = count;
-        items[count++] = action;
+        auto &page = action == Action::GlobalSettings || action == Action::EmulatorMenu ? options : primary;
+        if (&page == &primary && action == initial) page.selected = page.count;
+        page.items[page.count++] = action;
     }
 
+    bool inOptions = false;
     int presentedSelection = -1;
     for (;;) {
-        if (selected != presentedSelection) {
-            Panel(0, PanelHeight, "QUICK MENU");
-            for (int index = 0; index < count; ++index) {
+        auto &page = inOptions ? options : primary;
+        if (page.selected != presentedSelection) {
+            Panel(0, PanelHeight, inOptions ? "OPTIONS" : "QUICK MENU");
+            for (int index = 0; index < page.count; ++index) {
                 const int y = 28 + index * 12;
-                if (index == selected) Rect(7, y, PanelWidth - 14, 11, Selection);
-                const auto action = items[index];
+                if (index == page.selected) Rect(7, y, PanelWidth - 14, 11, Selection);
+                const auto action = page.items[index];
                 Text(12, y + 2, Labels[static_cast<unsigned>(action)],
                      (actions.available & ActionBit(action)) ? Ink : Muted);
             }
-            Text(10, 112, "A: SELECT   B: RESUME", Ink);
+            if (!page.count) Text(12, 30, "NO OPTIONS AVAILABLE", Muted);
+            Text(10, 112, inOptions ? "A:SELECT  B:BACK" : "A:SELECT  B:RESUME  X:OPTIONS", Ink);
             ui.present(pixels);
-            presentedSelection = selected;
+            presentedSelection = page.selected;
         }
-        const auto pressed = ReadNavigation(ui);
+        const auto pressed = ReadNavigation(ui, inOptions ? 0 : key::X);
 
         if (pressed & key::B) {
-            Release(ui);
-            return Action::Resume;
-        }
-        if (pressed & key::Up) selected = (selected + count - 1) % count;
-        else if (pressed & key::Down) selected = (selected + 1) % count;
-        else if (actions.available & ActionBit(items[selected])) {
-            Release(ui);
-            if (items[selected] == Action::GlobalSettings) {
-                RunGlobalSettings(ui);
-                presentedSelection = -1;
-            } else {
-                return items[selected];
+            if (!inOptions) {
+                Release(ui);
+                return Action::Resume;
+            }
+            inOptions = false;
+            presentedSelection = -1;
+        } else if (pressed & key::X) {
+            inOptions = true;
+            options.selected = 0;
+            presentedSelection = -1;
+        } else if (page.count) {
+            if (pressed & key::Up) page.selected = (page.selected + page.count - 1) % page.count;
+            else if (pressed & key::Down) page.selected = (page.selected + 1) % page.count;
+            else if (actions.available & ActionBit(page.items[page.selected])) {
+                Release(ui);
+                if (page.items[page.selected] == Action::GlobalSettings) {
+                    RunGlobalSettings(ui);
+                    presentedSelection = -1;
+                } else {
+                    return page.items[page.selected];
+                }
             }
         }
     }
