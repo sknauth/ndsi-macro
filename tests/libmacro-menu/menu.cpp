@@ -110,4 +110,16 @@ int main()
     assert(RunDialog(ui, "QUIT GIMLIDS?", "", true));
     assert(input.empty() && frames.size() == 2 && frames[0] == frames[1]);
     std::puts("PASS dialog release gate and standalone title pixels");
+#ifdef TEST_DISMISS_DIALOG
+    frames.clear();
+    for (auto answer : {key::A, key::B, key::A | key::B}) {
+        held = key::B;
+        input = {key::B, 0, answer, 0};
+        assert(!RunDialog(ui, "QUIT STOPPED", "WRITE FAILED", false));
+        assert(input.empty() && held == 0);
+    }
+    assert(frames.size() == 3 && frames[0] == frames[1] && frames[1] == frames[2]);
+    assert(Pixel(frames[0], 95, 80) == 2); // Final S in DISMISS, beyond the old RETURN footer.
+    std::puts("PASS informational dialog dismisses identically with A, B or both");
+#endif
 }

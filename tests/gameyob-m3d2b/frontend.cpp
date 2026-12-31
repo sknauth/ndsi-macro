@@ -26,7 +26,7 @@ bool awake = true, irqEnabled = true, drawingDisabled, muted;
 bool failTransfer, failCapture, lidExercise, scaledBeforeLid;
 const char *globalSettings, *twilightSettings;
 #ifdef TEST_QUIT
-bool nativeMenu, chooser, expectExit, expectPanelOnTop;
+bool nativeMenu, chooser, expectExit, expectPanelOnTop, failFullSave, expectNoQuitPanel;
 unsigned fullSaves, autosaveUpdates, autosaveSyncs, expectedSaves, expectedSyncs;
 const unsigned *inputScript;
 unsigned scriptLength;
@@ -50,13 +50,14 @@ bool autoSavingEnabled, gbsMode;
 bool isMenuOn() { return nativeMenu; }
 bool isFileChooserOn() { return chooser; }
 
-int saveGame() { assert(muted && awake); ++fullSaves; return 0; }
+int saveGame() { assert(muted && awake); ++fullSaves; return failFullSave ? -1 : 0; }
 void updateAutosave() { assert(muted && awake); ++autosaveUpdates; }
 void gameboySyncAutosave() { assert(muted && awake); ++autosaveSyncs; }
 
 extern "C" [[noreturn]] void __wrap_exit(int status)
 {
     assert(expectExit && status == 0 && !restoreCalls && !drawingDisabled && muted && !unmutes);
+    if (expectNoQuitPanel) assert(panelFrames == 0);
     assert(fullSaves == expectedSaves && autosaveUpdates == expectedSyncs && autosaveSyncs == expectedSyncs);
     assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_MAIN_SPRITE));
     std::puts("PASS SDK exit handoff");
@@ -518,11 +519,19 @@ void QuitCase(std::string_view scenario)
     chooser = scenario == "quit-chooser";
     const bool quickConfirm = scenario == "quit-quick-confirm";
     const bool quickCancel = scenario == "quit-quick-cancel";
-    const bool shortcut = scenario == "quit-shortcut";
-    autoSavingEnabled = shortcut || quickConfirm;
+    const bool blocked = scenario == "quit-shortcut-blocked";
+    const bool shortcut = scenario == "quit-shortcut" || blocked;
+    failFullSave = blocked;
+    autoSavingEnabled = (shortcut && !blocked) || quickConfirm;
     expectedSyncs = quickConfirm;
     expectedSaves = off;
     expectExit = off || quickConfirm || chooser;
+#ifdef TEST_SHORTCUT_BYPASS
+    if (shortcut && !blocked) {
+        expectExit = expectNoQuitPanel = true;
+        expectedSyncs = 1;
+    }
+#endif
     globalSettings = off || chooser ? nullptr : "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
     LoadPreferences();
     ActionSession(nativeMenu || chooser, quickConfirm);
@@ -563,7 +572,7 @@ void QuitCase(std::string_view scenario)
         RequestQuit();
     }
 
-    assert(!expectExit && !fullSaves && !autosaveSyncs && !drawingDisabled && !muted);
+    assert(!expectExit && fullSaves == unsigned(blocked) && !autosaveSyncs && !drawingDisabled && !muted);
     assert(VRAM_E[0] == 0x1234 && mutes == 1 && unmutes == 1);
     if (nativeMenu) assert(REG_POWERCNT == originalRoute && REG_DISPCNT_SUB == (1u << 16));
 }
@@ -583,14 +592,19 @@ void SnapshotCase(std::string_view scenario)
     failSnapshot = scenario == "snapshot-save-failed" || scenario == "snapshot-load-failed";
     ActionSession(false, true);
     const unsigned script[] = {
-        KEY_DOWN, 0, secondRow ? KEY_DOWN : KEY_A, 0, KEY_A, 0, KEY_B, 0, KEY_B, 0, 0, 0,
+        KEY_DOWN, 0, secondRow ? KEY_DOWN : KEY_A, 0, KEY_A, 0,
+        load && !failSnapshot ? KEY_A : KEY_B, 0, KEY_B, 0, 0, 0,
     };
     UseScript(script);
     macrofrontend::RunMenu();
     assert(stateSaves == unsigned(save) && slotRefreshes == unsigned(save) && stateLoads == unsigned(load));
     assert(stateChecks == (load || stateDisappears ? 2u : 1u));
-    const bool error = failSnapshot || stateDisappears;
-    assert(bankWrites == (error ? 8u : 4u));
+#ifdef TEST_SNAPSHOT_RESULT
+    const bool showedResult = save || load || stateDisappears;
+#else
+    const bool showedResult = failSnapshot || stateDisappears;
+#endif
+    assert(bankWrites == (showedResult ? 8u : 4u));
     assert(soundRefreshes == unsigned(load && !failSnapshot));
     assert(restoreCalls == 1 && mutes == unsigned(!soundDisabled) && unmutes == unsigned(!preMuted && !soundDisabled));
     assert(muted == preMuted && shared.scalingOn);
@@ -610,6 +624,12 @@ void NativeActionCase(std::string_view scenario)
     nativeSoundOff = scenario == "native-menu-sound-off";
     exerciseNativeMenu = !reset;
     nativeMenuQuit = scenario == "native-menu-quit";
+#ifdef TEST_SHORTCUT_BYPASS
+    if (nativeMenuQuit) {
+        globalSettings = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+        macrofrontend::LoadPreferences();
+    }
+#endif
     expectExit = nativeMenuQuit;
     expectedSaves = nativeMenuQuit;
     muted = preMuted;

@@ -2,6 +2,7 @@
 #include <libmacro/menu.h>
 #include <libmacro/settings.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cerrno>
 #include <cmath>
@@ -101,7 +102,16 @@ void Wait()
     held = events.front();
     events.pop_front();
 }
-void Present(const std::uint8_t *) { ++presentations; }
+void Present(const std::uint8_t *pixels)
+{
+    ++presentations;
+    if (pixels[0] != panel::Border) return; // Modal dialog, not a full-height page.
+    for (int y = 91; y < 111; ++y) {
+        const auto *row = pixels + y * PanelWidth;
+        assert(std::all_of(row + 2, row + PanelWidth - 2,
+                           [](std::uint8_t index) { return index == panel::Background; }));
+    }
+}
 const MenuUi ui{Held, Wait, Present};
 
 // Open Options; the settings row is selected. Each input pair includes the release.

@@ -34,6 +34,7 @@ struct MenuUi {
 
 // Opens the primary page with the requested primary action focused, if supported.
 Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial);
+// True only when A confirms. In an informational dialog either button dismisses.
 bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool confirmation,
                const char *confirmControls = "A: QUIT     B: CANCEL");
 

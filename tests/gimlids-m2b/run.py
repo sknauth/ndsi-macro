@@ -81,13 +81,19 @@ def main():
         quit_sources.append(library / "src" / "quit_policy.cpp")
     m3b = (source / "FrontendOverlay.cpp").is_file()
     m3c = (source / "NativeActions.cpp").is_file()
+    shortcut_bypass = m3b and "QuitOrigin::HeldShortcut" in (source / "Quit.cpp").read_text()
+    if shortcut_bypass:
+        compiler.append("-DTEST_SHORTCUT_BYPASS")
     if m3b:
         if not args.libmacro:
             parser.error("--libmacro is required for the M3b checkout")
         compiler.append("-DGIMLIDS_M3B")
         quit_sources.extend([library / "src" / "menu.cpp", library / "src" / "settings.cpp"])
-        if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
+        menu_source = (library / "src/menu.cpp").read_text()
+        if "X:OPTIONS" in menu_source:
             compiler.append("-DTEST_OPTIONS_PAGE")
+        if "A OR B: DISMISS" in menu_source:
+            compiler.append("-DTEST_DISMISS_DIALOG")
     if m3c:
         compiler.append("-DGIMLIDS_M3C")
 
@@ -115,6 +121,8 @@ def main():
             if m3c:
                 cases += ["snapshot-context", "snapshot-actions", "reset-action", "emulator-menu"]
                 run_snapshot_test(source, tests.parent / "gimlids-m3c", build, compiler)
+            if shortcut_bypass:
+                cases += ["hold-with-confirm-on", "shortcut-blocked"]
             for case in cases:
                 subprocess.run([quit_test, case], cwd=build, check=True)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

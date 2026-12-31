@@ -31,6 +31,12 @@ def main():
             menu_flags.append("-DTEST_GLOBAL_SETTINGS")
         if "ActivePanelPalette" in adapter:
             menu_flags.append("-DTEST_THEME_ADAPTER")
+        shortcut_bypass = "QuitOrigin::HeldShortcut" in adapter
+        if shortcut_bypass:
+            menu_flags.append("-DTEST_SHORTCUT_BYPASS")
+        snapshot_result = "bool SaveState();" in (source / "savestate.h").read_text()
+        if snapshot_result:
+            menu_flags.append("-DTEST_SNAPSHOT_RESULT")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
             *menu_flags, "-I", tests, "-I", source, "-I", temp, "-I", library / "include",
@@ -38,12 +44,17 @@ def main():
             library / "src" / "quit_policy.cpp",
             "-Wl,--wrap=fopen", "-o", executable,
         ], check=True)
-        for case in ("routing", "swap-touch", "buffered-presentations", "macro-resume", "macro-game-resume",
+        cases = ("routing", "swap-touch", "buffered-presentations", "macro-resume", "macro-game-resume",
                      "dual-back-muted", "dual-swapped-resume", "bank-conflict", "native-quit-off",
                      "native-quit-cancel", "savekey-busy-retry", "quick-menu-quit", "quit-hold",
                      "startup-quit-hold", "submenu-hold", "native-save", "native-load", "missing-save",
                      "busy-save", "reset-confirm", "reset-cancel", "native-panel", "reset-audio-input",
-                     "panel-audio-input", "panel-muted-input", "snapshot-chord"):
+                     "panel-audio-input", "panel-muted-input", "snapshot-chord")
+        if shortcut_bypass:
+            cases += ("shortcut-savekey-busy",)
+        if snapshot_result:
+            cases += ("snapshot-save-result-error", "snapshot-load-result-error")
+        for case in cases:
             subprocess.run([executable, case], check=True)
         path_test = Path(temp) / "snapshot-path"
         subprocess.run([

@@ -8,6 +8,8 @@
 
 namespace libmacro {
 
+enum class QuitOrigin { Menu, HeldShortcut };
+
 struct QuitActions {
     void *context;
     bool (*isPaused)(void *);
@@ -33,7 +35,8 @@ public:
 
     bool Pending() const { return pending && !accepted; }
     std::uint32_t Filter(std::uint32_t held);
-    void Request(bool confirm, const QuitActions &actions);
+    // Pass HeldShortcut only when servicing a completed hold in the foreground.
+    void Request(bool confirm, const QuitActions &actions, QuitOrigin origin = QuitOrigin::Menu);
     bool Accepted() const { return accepted; }
 
 private:

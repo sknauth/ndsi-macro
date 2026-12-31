@@ -38,6 +38,9 @@ void (*onVBlank)() = nullptr;
 std::vector<unsigned> volume;
 bool saveKeyBusy = false;
 bool hasSave = true;
+#ifdef TEST_SNAPSHOT_RESULT
+bool snapshotOk = true;
+#endif
 unsigned saves = 0, loads = 0, resets = 0, nativePanels = 0;
 bool lateNativeInput = false;
 unsigned screenshots = 0;
@@ -63,7 +66,10 @@ u16 lastTile = 0xffff;
 
 void FeedVisiblePanels()
 {
-    if (!(REG_DISPCNT & DISPLAY_SPR_ACTIVE)) return;
+    if (!(REG_DISPCNT & DISPLAY_SPR_ACTIVE)) {
+        lastTile = 0xffff;
+        return;
+    }
     assert(!(REG_IE & IRQ_TIMER2));
     if (OAM[2] != lastTile) {
         lastTile = OAM[2];
@@ -283,10 +289,16 @@ void CheckSnapshot(bool load, bool available)
     answers = {{0, KEY_DOWN, 0}};
     if (load) answers.push_back({KEY_DOWN, 0});
     answers.push_back(available ? std::vector<u16>{KEY_A, 0} : std::vector<u16>{KEY_A, 0, KEY_B, 0});
+#ifdef TEST_SNAPSHOT_RESULT
+    if (available) answers.push_back({0, static_cast<u16>(load ? KEY_B : KEY_A), 0});
+#endif
     onVBlank = FeedVisiblePanels;
     assert(Input(Quick, true) == 0);
     assert(saves == static_cast<unsigned>(!load && available));
     assert(loads == static_cast<unsigned>(load && available));
+#ifdef TEST_SNAPSHOT_RESULT
+    assert(displayedPanels == answers.size());
+#endif
     assert((volume == std::vector<unsigned>{0, 127}));
 }
 
@@ -366,6 +378,9 @@ void CheckNativePanel()
 
 void CheckQuitHold(bool startup)
 {
+#ifdef TEST_SHORTCUT_BYPASS
+    globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+#endif
     macro_frontend::LoadPreferences();
     const auto dispatch = [startup](bool quits = false) {
         if (startup) return macro_frontend::ReadStartupInput();
@@ -391,6 +406,29 @@ void CheckQuitHold(bool startup)
     assert(dispatch(true) == 0);
     assert(macro_frontend::QuitAccepted() && busyChecks == 1);
 }
+
+#ifdef TEST_SHORTCUT_BYPASS
+void CheckShortcutSaveKeyBusy()
+{
+    globalIni = "[meta]\nformat_version=1\n[global]\nconfirm_quit=on\n";
+    macro_frontend::LoadPreferences();
+    saveKeyBusy = true;
+    answers = {{0, KEY_B, 0}};
+    onVBlank = FeedVisiblePanels;
+    Samples(QuitKeys, 121);
+    assert(Input(QuitKeys, true) == 0);
+    assert(!macro_frontend::QuitAccepted() && busyChecks == 1 && displayedPanels == 1);
+    assert((REG_IE & IRQ_TIMER2) && (volume == std::vector<unsigned>{0, 127}));
+    assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD));
+    saveKeyBusy = false;
+    Samples(0, 1);
+    Samples(QuitKeys, 120);
+    assert(Input(QuitKeys) == 0 && !macro_frontend::QuitAccepted());
+    Samples(QuitKeys, 1);
+    assert(Input(QuitKeys, true) == 0 && macro_frontend::QuitAccepted());
+    assert(busyChecks == 2 && displayedPanels == 1 && !(REG_IE & IRQ_TIMER2));
+}
+#endif
 
 void CheckSubmenuHold()
 {
@@ -454,8 +492,13 @@ bool SaveStateAvailable(bool load)
     assert(!(REG_IE & IRQ_TIMER2));
     return !load || hasSave;
 }
+#ifdef TEST_SNAPSHOT_RESULT
+bool SaveState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++saves; return snapshotOk; }
+bool LoadState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++loads; return snapshotOk; }
+#else
 void SaveState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++saves; }
 void LoadState() { assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2)); ++loads; }
+#endif
 void macro_frontend::PressConsoleReset()
 {
     assert(VRAM_E_CR == (VRAM_ENABLE | VRAM_E_LCD) && !(REG_IE & IRQ_TIMER2));
@@ -544,9 +587,18 @@ int main(int argc, char **argv)
     else if (test == "quick-menu-quit") CheckQuickMenuQuit();
     else if (test == "quit-hold") CheckQuitHold(false);
     else if (test == "startup-quit-hold") CheckQuitHold(true);
+#ifdef TEST_SHORTCUT_BYPASS
+    else if (test == "shortcut-savekey-busy") CheckShortcutSaveKeyBusy();
+#endif
     else if (test == "submenu-hold") CheckSubmenuHold();
     else if (test == "native-save") CheckSnapshot(false, true);
     else if (test == "native-load") CheckSnapshot(true, true);
+#ifdef TEST_SNAPSHOT_RESULT
+    else if (test == "snapshot-save-result-error" || test == "snapshot-load-result-error") {
+        snapshotOk = false;
+        CheckSnapshot(test == "snapshot-load-result-error", true);
+    }
+#endif
     else if (test == "missing-save") CheckSnapshot(true, false);
     else if (test == "busy-save") CheckSnapshot(false, false);
     else if (test == "reset-confirm") CheckReset(true);

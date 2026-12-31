@@ -38,6 +38,11 @@ def main():
             native_flags.append("-DTEST_OPTIONS_PAGE")
         if "ActivePanelPalette" in adapter_source:
             native_flags.append("-DTEST_THEME_ADAPTER")
+        shortcut_bypass = "RequestShortcutQuit" in native
+        if shortcut_bypass:
+            native_flags.append("-DTEST_SHORTCUT_BYPASS")
+        if "ShowSnapshotResult" in adapter_source:
+            snapshot_flags.append("-DTEST_SNAPSHOT_RESULT")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", gameyob / "arm9/source", "-I", gameyob / "arm9/include",
@@ -50,6 +55,8 @@ def main():
         if quit_enabled:
             cases += ["quit-shortcut", "quit-native-cancel", "quit-native-off",
                       "quit-quick-confirm", "quit-quick-cancel", "quit-chooser", "quit-native-dual-cancel"]
+        if shortcut_bypass:
+            cases += ["quit-shortcut-blocked"]
         if snapshots_enabled:
             cases += ["snapshot-save", "snapshot-load", "snapshot-missing",
                       "snapshot-disappeared", "snapshot-save-failed", "snapshot-load-failed",

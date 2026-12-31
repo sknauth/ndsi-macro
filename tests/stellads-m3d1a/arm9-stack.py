@@ -24,7 +24,6 @@ SD_READ = ("sdio_ReadSectors", "fifoSendDatamsg", "fifoInternalSend.part.0", "fi
 SD_WRITE = ("sdio_WriteSectors", *SD_READ[1:])
 STAT = ("stat", "_FAT_stat_r", *DIRECTORY_SCAN)
 ADD_ENTRY = ("_FAT_directory_addEntry", "_FAT_directory_entryExists", "_FAT_directory_getNextEntry")
-SAVE_IO = ("SaveState() [clone .part.0]",)
 OPEN = ("fopen", "_fopen_r", "_open_r", "_FAT_open_r")
 FLUSH = ("__sflush_r",)
 WRITE = ("__swrite", "_write_r", "_FAT_write_r", "_FAT_file_extend_r",
@@ -171,10 +170,15 @@ def main():
         assert references(bodies["EnsureSaveStateDirectory()"], directory_status)
         assert references(bodies[directory_status], "stat")
         assert references(bodies["EnsureSaveStateDirectory()"], "mkdir")
-        assert references(bodies["SaveState()"], SAVE_IO[0])
-        assert re.search(r"pop\s+\{r4, lr\}.*\n.*\bb\s+.*<SaveState\(\) \[clone .part.0\]>",
-                         bodies["SaveState()"])
-        ensure_dir = ("SaveState()", "EnsureSaveStateDirectory()")
+        save = "SaveState()"
+        save_clone = "SaveState() [clone .part.0]"
+        assert references(bodies[save], "EnsureSaveStateDirectory()")
+        if save_clone in bodies:
+            assert references(bodies[save], save_clone)
+            assert re.search(r"pop\s+\{r4, lr\}.*\n.*\bb\s+.*<SaveState\(\) \[clone .part.0\]>", bodies[save])
+        save_io = (save_clone if save_clone in bodies else save,)
+        assert references(bodies[save_io[0]], "fopen")
+        ensure_dir = (save, "EnsureSaveStateDirectory()")
         # These alternatives account for directory scan at a FAT cluster boundary,
         # dirty cache eviction, stdio callbacks, cluster extension and close-time
         # flush/sync. Indirect callbacks are matched to this executable's SD VFS.
@@ -183,17 +187,24 @@ def main():
             "Availability, FAT cluster boundary": (*availability, *FAT_NEXT, *SD_WRITE),
             "Save, directory check": (*ensure_dir, directory_status, *STAT, *FAT_NEXT, *SD_WRITE),
             "Save, create directory": (*ensure_dir, "_FAT_mkdir_r", *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
-            "Save, open/create file": (*SAVE_IO, *OPEN, *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
-            "Save, write and extend": (*SAVE_IO, "fwrite", "_fwrite_r", "__sfvwrite_r",
+            "Save, open/create file": (*save_io, *OPEN, *ADD_ENTRY, *FAT_NEXT, *SD_WRITE),
+            "Save, write and extend": (*save_io, "fwrite", "_fwrite_r", "__sfvwrite_r",
                                        "_fflush_r", *FLUSH, *WRITE, *SD_WRITE),
-            "Save, flush on close": (*SAVE_IO, "fclose", "_fclose_r", *FLUSH, *WRITE, *SD_WRITE),
-            "Save, sync on close": (*SAVE_IO, "fclose", "_fclose_r", "__sclose", "_close_r",
+            "Save, flush on close": (*save_io, "fclose", "_fclose_r", *FLUSH, *WRITE, *SD_WRITE),
+            "Save, sync on close": (*save_io, "fclose", "_fclose_r", "__sclose", "_close_r",
                                     "_FAT_close_r", "_FAT_syncToDisc.part.0",
                                     *PARTIAL_READ, *SD_WRITE),
             "Load, open file": ("LoadState()", *OPEN, *DIRECTORY_SCAN, *FAT_NEXT, *SD_WRITE),
             "Load, read": ("LoadState()", "fread", "_fread_r", "__srefill_r", "__sread",
                            "_read_r", "_FAT_read_r", *FAT_NEXT, *SD_READ),
         }
+        result_dialog = "macro_frontend::(anonymous namespace)::ShowDialog(char const*, char const*, bool)"
+        if result_dialog in bodies:
+            dialog = "libmacro::RunDialog(libmacro::MenuUi const&, char const*, char const*, bool, char const*)"
+            present = "macro_frontend::(anonymous namespace)::Present(unsigned char const*)"
+            assert references(outer, result_dialog) and references(bodies[result_dialog], dialog)
+            assert not any(references(bodies[result_dialog], symbol) for symbol in snapshot_functions)
+            paths["Snapshot acknowledgement, presentation"] = (result_dialog, dialog, present, "swiWaitForVBlank")
         print(f"Quick Menu foreground frame: {frame_bytes(outer, FOREGROUND[-1])} bytes")
         print(f"Separate overlay frame: {frame_bytes(bodies[selector], selector)} bytes")
 

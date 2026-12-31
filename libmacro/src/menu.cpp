@@ -128,9 +128,6 @@ void SettingsError(const MenuUi &ui, SettingsResult result)
         Text(12, 61, "COLOR THEME:", RowInk(selected == 2));
         Text(ValueX, 61, ThemeLabel(draft.theme), RowInk(selected == 2));
         Text(12, 76, "SAVE CHANGES", RowInk(selected == 3, changed));
-        Text(10, 91, draft.macroMode == MacroOverride::Off ? "OFF EXPECTS TWO SCREENS" :
-                                                          "INHERIT USES TWILIGHT DEFAULT", Ink);
-        Text(10, 102, "APPLIES AFTER RELAUNCH", Ink);
         Text(10, 113, "A: SELECT   B: CANCEL", Ink);
         ui.present(pixels);
 
@@ -152,7 +149,7 @@ void SettingsError(const MenuUi &ui, SettingsResult result)
             Release(ui);
             const auto saved = ui.saveSettings(draft);
             if (saved == SettingsResult::Ok) {
-                RunDialog(ui, "GLOBAL SETTINGS SAVED", "APPLIES AFTER RELAUNCH", false);
+                RunDialog(ui, "GLOBAL SETTINGS SAVED", "", false);
                 return;
             }
             SettingsError(ui, saved);
@@ -232,7 +229,7 @@ bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool con
     constexpr int Top = 30;
     Panel(Top, 68, title);
     Text(10, Top + 32, detail, Ink);
-    Text(10, Top + 50, confirmation ? confirmControls : "A OR B: RETURN", Ink);
+    Text(10, Top + 50, confirmation ? confirmControls : "A OR B: DISMISS", Ink);
     ui.present(pixels);
     Release(ui);
 
@@ -242,7 +239,7 @@ bool RunDialog(const MenuUi &ui, const char *title, const char *detail, bool con
         buttons = ui.held() & (key::A | key::B);
     } while (!buttons);
     Release(ui);
-    return buttons == key::A;
+    return confirmation && buttons == key::A;
 }
 
 }

@@ -25,14 +25,14 @@ std::uint32_t Quit::Filter(std::uint32_t held)
     return accepted ? 0 : held & ~blocked;
 }
 
-void Quit::Request(bool confirm, const QuitActions &actions)
+void Quit::Request(bool confirm, const QuitActions &actions, QuitOrigin origin)
 {
     active = true;
     pending = false;
     const bool restoreRunning = !actions.isPaused(actions.context);
     if (restoreRunning) actions.setPaused(actions.context, true);
 
-    if (!confirm || actions.confirm()) {
+    if (origin == QuitOrigin::HeldShortcut || !confirm || actions.confirm()) {
         const char *error = actions.flushPendingWrites(actions.context);
         if (error) actions.showError(error);
         else accepted = true;

@@ -56,7 +56,7 @@ std::array<u16, 32 * 24> tileMap;
 std::string dialogue;
 #ifdef GIMLIDS_M3B
 constexpr u32 QuickChord = KEY_L | KEY_R | KEY_SELECT;
-unsigned shown = 0;
+unsigned shown = 0, dialogFrames = 0;
 bool drewOnSub = false;
 
 std::deque<u32> DialogInput(u32 held, u32 answer)
@@ -216,6 +216,8 @@ void swiWaitForVBlank()
         assert(oam[46] == 11 * 32 && oam[48] == 0x0200);
         drewOnSub = sub;
         ++shown;
+        // Dialogs are transparent at row 0 and start their border at row 30.
+        if (tiles[0] == 0 && tiles[24 * 16 + 6 * 2] == 0x5555) ++dialogFrames;
     }
 #endif
     physicalKeys = input.empty() ? 0 : input.front();
@@ -259,7 +261,8 @@ int main(int argc, char **argv)
     std::fill_n(SPRITE_PALETTE_SUB, 16, 42);
 #endif
 
-    if (scenario == "hold") {
+    if (scenario == "hold" || scenario == "hold-with-confirm-on") {
+        confirmQuit = scenario == "hold-with-confirm-on";
         physicalKeys = KEY_L | KEY_R;
         assert(ReadMenuKeys() == physicalKeys);
         physicalKeys = Chord;
@@ -295,7 +298,12 @@ int main(int argc, char **argv)
         input = {Chord, Chord, 0, KEY_B, 0};
 #endif
         Tick(TwoSeconds + 1);
+#ifdef TEST_SHORTCUT_BYPASS
+        // A menu request remains confirmable even when a hold is pending.
+        RequestQuit(c64);
+#else
         assert(ReadQuitFilteredKeys(physicalKeys) == 0);
+#endif
         assert(!QuitAccepted() && !c64.IsPaused() && cart.attempts == 0 && fastDrive.checks == 0);
 #ifndef GIMLIDS_M3B
         assert(dialogue.find("QUIT GIMLIDS?") != std::string::npos);
@@ -304,6 +312,25 @@ int main(int argc, char **argv)
 #endif
         assert(ReadQuitFilteredKeys(KEY_B) == KEY_B);
         CheckRestoredDisplay(0);
+#ifdef TEST_SHORTCUT_BYPASS
+    } else if (scenario == "shortcut-blocked") {
+        macroMode = confirmQuit = true;
+        fastDrive.status = DiskQuitStatus::Busy;
+        physicalKeys = Chord;
+        input = DialogInput(Chord, KEY_B);
+        Tick(TwoSeconds + 1);
+        assert(ReadMenuKeys() == 0);
+        assert(!QuitAccepted() && !c64.IsPaused() && fastDrive.checks == 1 && trueDrive.checks == 0);
+        CheckRestoredDisplay(0);
+        fastDrive.status = DiskQuitStatus::Ready;
+        physicalKeys = 0;
+        Tick(1);
+        physicalKeys = Chord;
+        Tick(TwoSeconds);
+        assert(ReadMenuKeys() == 0 && !QuitAccepted());
+        Tick(1);
+        assert(ReadMenuKeys() == 0 && QuitAccepted() && fastDrive.checks == 2 && trueDrive.checks == 1);
+#endif
     } else if (scenario == "dual-cancel-paused") {
         confirmQuit = true;
         c64.paused = true;
@@ -458,16 +485,20 @@ int main(int argc, char **argv)
         macroMode = true;
         std::strcpy(CartFilename, "game.CRT");
         std::strcpy(TheDrivePrefs.DrivePath[0], "drive.d64");
+        const auto beforeSaveNotice = dialogFrames;
         SelectBySteps(1);
         AnswerDialog(KEY_A);
         OpenQuickMenu(c64);
         assert(saves == 1 && loads == 0 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
+        assert(dialogFrames > beforeSaveNotice);
         FILE *file = std::fopen("sav/game.gss", "wb");
         assert(file && std::fclose(file) == 0);
+        const auto beforeLoadNotice = dialogFrames;
         SelectBySteps(2);
-        AnswerDialog(KEY_A);
+        AnswerDialog(KEY_B);
         OpenQuickMenu(c64);
         assert(loads == 1 && snapshotPath == "sav/game.gss" && !c64.IsPaused());
+        assert(dialogFrames > beforeLoadNotice);
         loadResult = SnapshotLoadResult::ResetAfterFailure;
         SelectBySteps(2);
         AnswerDialog(KEY_A);
