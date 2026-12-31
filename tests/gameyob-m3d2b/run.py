@@ -36,6 +36,8 @@ def main():
         native_flags = ["-DTEST_NATIVE_ACTIONS"] if native_actions else []
         if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
             native_flags.append("-DTEST_OPTIONS_PAGE")
+        if "ActivePanelPalette" in adapter_source:
+            native_flags.append("-DTEST_THEME_ADAPTER")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++20", "-Wall", "-Wextra", "-Werror",
             "-I", tests, "-I", gameyob / "arm9/source", "-I", gameyob / "arm9/include",

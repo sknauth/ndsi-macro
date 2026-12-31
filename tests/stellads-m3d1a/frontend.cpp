@@ -157,6 +157,10 @@ void CheckPageVisible(int page, u16 color)
 
 void CheckBufferedPresentations()
 {
+#ifdef TEST_THEME_ADAPTER
+    globalIni = "[meta]\nformat_version=1\n[global]\ntheme=high_contrast\n";
+    macro_frontend::LoadPreferences();
+#endif
     std::fill_n(VRAM_E, 32768, 0x7777);
     std::fill_n(OAM, 512, 0xa051);
     std::fill_n(SPRITE_PALETTE, 256, 0x5ca1);
@@ -166,6 +170,12 @@ void CheckBufferedPresentations()
     std::array<std::uint8_t, libmacro::PanelWidth * libmacro::PanelHeight> pixels;
     {
         const macro_frontend::MainOverlay overlay;
+#ifdef TEST_THEME_ADAPTER
+        const auto &colors = libmacro::ActivePanelPalette();
+        assert(std::equal(colors.begin(), colors.end(), SPRITE_PALETTE));
+        assert(SPRITE_PALETTE[libmacro::panel::SelectedInk] == 0);
+        assert(SPRITE_PALETTE[colors.size()] == 0x5ca1);
+#endif
         const auto firstPresentation = waits;
         onVBlank = [] {
             assert(!(REG_DISPCNT & DISPLAY_SPR_ACTIVE));

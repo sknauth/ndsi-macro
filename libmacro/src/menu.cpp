@@ -33,7 +33,13 @@ constexpr std::uint8_t Blank[] = {0,0,0,0,0,0,0};
 constexpr const char *Labels[] = {"RESUME", "SAVE STATE", "LOAD STATE", "RESET", "GLOBAL SETTINGS",
                                   "EMULATOR MENU", "QUIT"};
 constexpr int ActionCount = sizeof(Labels) / sizeof(*Labels);
-constexpr std::uint8_t Background = 1, Ink = 2, Selection = 3, Muted = 4, Border = 5;
+using namespace panel;
+
+Color RowInk(bool focused, bool available = true)
+{
+    if (focused) return available ? SelectedInk : SelectedMuted;
+    return available ? Ink : Muted;
+}
 std::uint8_t pixels[PanelWidth * PanelHeight];
 
 const std::uint8_t *Glyph(char c)
@@ -107,20 +113,24 @@ void SettingsError(const MenuUi &ui, SettingsResult result)
     auto draft = original;
     int selected = 0;
     for (;;) {
-        const bool changed = draft.macroMode != original.macroMode || draft.confirmQuit != original.confirmQuit;
+        const bool changed = draft.macroMode != original.macroMode || draft.confirmQuit != original.confirmQuit ||
+                             draft.theme != original.theme;
+        constexpr int ValueX = 99;
         Panel(0, PanelHeight, "GLOBAL SETTINGS");
-        Rect(7, 28 + selected * 16, PanelWidth - 14, 14, Selection);
-        Text(12, 31, "MACRO MODE:", Ink);
+        Rect(7, 28 + selected * 15, PanelWidth - 14, 13, Selection);
+        Text(12, 31, "MACRO MODE:", RowInk(selected == 0));
         const char *mode = "INHERIT";
         if (draft.macroMode == MacroOverride::On) mode = "ON";
         if (draft.macroMode == MacroOverride::Off) mode = "OFF";
-        Text(120, 31, mode, Ink);
-        Text(12, 47, "CONFIRM QUIT:", Ink);
-        Text(120, 47, draft.confirmQuit ? "ON" : "OFF", Ink);
-        Text(12, 63, "SAVE CHANGES", changed ? Ink : Muted);
-        Text(10, 87, draft.macroMode == MacroOverride::Off ? "OFF EXPECTS TWO SCREENS" :
+        Text(ValueX, 31, mode, RowInk(selected == 0));
+        Text(12, 46, "CONFIRM QUIT:", RowInk(selected == 1));
+        Text(ValueX, 46, draft.confirmQuit ? "ON" : "OFF", RowInk(selected == 1));
+        Text(12, 61, "COLOR THEME:", RowInk(selected == 2));
+        Text(ValueX, 61, ThemeLabel(draft.theme), RowInk(selected == 2));
+        Text(12, 76, "SAVE CHANGES", RowInk(selected == 3, changed));
+        Text(10, 91, draft.macroMode == MacroOverride::Off ? "OFF EXPECTS TWO SCREENS" :
                                                           "INHERIT USES TWILIGHT DEFAULT", Ink);
-        Text(10, 100, "APPLIES AFTER RELAUNCH", Ink);
+        Text(10, 102, "APPLIES AFTER RELAUNCH", Ink);
         Text(10, 113, "A: SELECT   B: CANCEL", Ink);
         ui.present(pixels);
 
@@ -129,13 +139,15 @@ void SettingsError(const MenuUi &ui, SettingsResult result)
             Release(ui);
             return;
         }
-        if (pressed & key::Up) selected = (selected + 2) % 3;
-        else if (pressed & key::Down) selected = (selected + 1) % 3;
+        if (pressed & key::Up) selected = (selected + 3) % 4;
+        else if (pressed & key::Down) selected = (selected + 1) % 4;
         else if (selected == 0) {
             draft.macroMode = draft.macroMode == MacroOverride::Inherit ? MacroOverride::On :
                               draft.macroMode == MacroOverride::On ? MacroOverride::Off : MacroOverride::Inherit;
         } else if (selected == 1) {
             draft.confirmQuit = !draft.confirmQuit;
+        } else if (selected == 2) {
+            draft.theme = NextTheme(draft.theme);
         } else if (changed) {
             Release(ui);
             const auto saved = ui.saveSettings(draft);
@@ -178,7 +190,7 @@ Action RunQuickMenu(const MenuUi &ui, MenuActions actions, Action initial)
                 if (index == page.selected) Rect(7, y, PanelWidth - 14, 11, Selection);
                 const auto action = page.items[index];
                 Text(12, y + 2, Labels[static_cast<unsigned>(action)],
-                     (actions.available & ActionBit(action)) ? Ink : Muted);
+                     RowInk(index == page.selected, actions.available & ActionBit(action)));
             }
             if (!page.count) Text(12, 30, "NO OPTIONS AVAILABLE", Muted);
             Text(10, 112, inOptions ? "A:SELECT  B:BACK" : "A:SELECT  B:RESUME  X:OPTIONS", Ink);

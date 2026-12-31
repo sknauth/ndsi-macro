@@ -15,6 +15,51 @@
 
 namespace libmacro {
 namespace {
+constexpr std::uint16_t Rgb5(unsigned r, unsigned g, unsigned b)
+{
+    return r | (g << 5) | (b << 10);
+}
+
+struct ThemePreset {
+    const char *id;
+    const char *label;
+    PanelPalette colors;
+};
+
+// Original RGB555 palettes inspired by DSi XL shell colors. Entries follow
+// panel::Color: transparent, backdrop, ink, focus, muted, frame, focused ink and muted.
+constexpr ThemePreset Presets[] = {
+    {"blue", "BLUE", {0, Rgb5(3,5,9), Rgb5(31,31,31), Rgb5(5,12,21), Rgb5(17,18,19), Rgb5(9,18,24),
+                      Rgb5(31,31,31), Rgb5(22,23,26)}},
+    {"wine_red", "WINE RED", {0, Rgb5(7,3,5), Rgb5(31,27,28), Rgb5(22,9,13), Rgb5(20,15,17),
+                               Rgb5(23,11,15), Rgb5(31,30,30), Rgb5(30,24,25)}},
+    {"dark_brown", "DARK BROWN", {0, Rgb5(6,4,3), Rgb5(31,27,22), Rgb5(19,12,8), Rgb5(20,17,14),
+                                   Rgb5(21,14,9), Rgb5(31,31,29), Rgb5(28,25,22)}},
+    {"yellow", "YELLOW", {0, Rgb5(6,5,2), Rgb5(31,29,21), Rgb5(27,22,6), Rgb5(20,18,11),
+                            Rgb5(23,19,6), Rgb5(4,3,1), Rgb5(11,9,3)}},
+    {"green", "GREEN", {0, Rgb5(3,6,3), Rgb5(27,31,24), Rgb5(12,21,9), Rgb5(16,21,14),
+                          Rgb5(13,22,10), Rgb5(2,5,2), Rgb5(6,9,4)}},
+    {"high_contrast", "HIGH CONTRAST", {0, Rgb5(0,0,0), Rgb5(31,31,31), Rgb5(24,24,24), Rgb5(20,20,20),
+                                        Rgb5(31,31,31), Rgb5(0,0,0), Rgb5(9,9,9)}},
+};
+constexpr auto ThemeCount = static_cast<unsigned>(Theme::Count);
+static_assert(sizeof(Presets) / sizeof(*Presets) == ThemeCount);
+
+Theme activeTheme = Theme::Blue;
+
+const ThemePreset &Preset(Theme theme)
+{
+    const auto index = static_cast<unsigned>(theme);
+    return Presets[index < ThemeCount ? index : 0];
+}
+
+Theme ParseTheme(const char *id)
+{
+    for (unsigned index = 0; index < ThemeCount; ++index)
+        if (strcmp(id, Presets[index].id) == 0) return static_cast<Theme>(index);
+    return Theme::Blue;
+}
+
 enum Path { Root, Directory, Global, Backup, Staging, Launcher };
 char paths[][64] = {"/_nds", "/_nds/libmacro", "/_nds/libmacro/settings.ini",
                     "/_nds/libmacro/settings.bak", "/_nds/libmacro/settings.tmp",
@@ -75,7 +120,8 @@ bool WriteValues(FILE *file, GlobalSettings settings)
     if (settings.macroMode == MacroOverride::On) macro = "macro_mode=on\n";
     if (settings.macroMode == MacroOverride::Off) macro = "macro_mode=off\n";
     return fputs(macro, file) >= 0 &&
-           fputs(settings.confirmQuit ? "confirm_quit=on\n" : "confirm_quit=off\n", file) >= 0;
+           fputs(settings.confirmQuit ? "confirm_quit=on\n" : "confirm_quit=off\n", file) >= 0 &&
+           fputs("theme=", file) >= 0 && fputs(Preset(settings.theme).id, file) >= 0 && fputc('\n', file) != EOF;
 }
 
 // Foreground only. Keep the line buffers off the small DS ARM9 stack.
@@ -97,6 +143,8 @@ ScanResult Scan(FILE *file, bool global, FILE *copy = nullptr, GlobalSettings ed
     bool needsNewline = false;
     SettingValue macro;
     SettingValue quit;
+    Theme theme = Theme::Blue;
+    bool themeSeen = false;
 
     for (;;) {
         // Find the terminator written by fgets even if an input line contains NUL.
@@ -145,6 +193,11 @@ ScanResult Scan(FILE *file, bool global, FILE *copy = nullptr, GlobalSettings ed
                     quit.Read(value, truncated, true);
                     editedKey = true;
                 }
+                if (global && strcmp(name, "theme") == 0) {
+                    theme = truncated || themeSeen ? Theme::Blue : ParseTheme(value);
+                    themeSeen = true;
+                    editedKey = true;
+                }
             }
         }
         if (copy && ioOk && editable && !editedKey) {
@@ -160,7 +213,7 @@ ScanResult Scan(FILE *file, bool global, FILE *copy = nullptr, GlobalSettings ed
     if (copy && ioOk && editable && validVersion && !valuesWritten)
         ioOk = (!needsNewline || fputc('\n', copy) != EOF) &&
                fputs("\n[global]\n", copy) >= 0 && WriteValues(copy, edits);
-    return {{macro.value, quit.value == MacroOverride::On}, !global || validVersion,
+    return {{macro.value, quit.value == MacroOverride::On, theme}, !global || validVersion,
             editable, ioOk && !ferror(file)};
 }
 
@@ -187,6 +240,9 @@ bool RemoveIfPresent(Path path)
 }
 }
 
+const char *ThemeLabel(Theme theme) { return Preset(theme).label; }
+const PanelPalette &ActivePanelPalette() { return Preset(activeTheme).colors; }
+
 SettingsResult ReadGlobalSettings(GlobalSettings &settings)
 {
     settings = {};
@@ -206,6 +262,7 @@ Preferences LoadPreferences()
 #endif
     GlobalSettings settings;
     ReadGlobalSettings(settings);
+    activeTheme = settings.theme;
     if (settings.macroMode == MacroOverride::Inherit) {
         if (FILE *file = fopen(paths[Launcher], "r")) {
             const auto result = Scan(file, false);

@@ -4,6 +4,7 @@
 
 #include <cassert>
 #include <cerrno>
+#include <cmath>
 #include <cstdio>
 #include <deque>
 #include <filesystem>
@@ -11,6 +12,7 @@
 #include <iterator>
 #include <string>
 #include <string_view>
+#include <set>
 #include <sys/iosupport.h>
 #include <sys/stat.h>
 
@@ -63,6 +65,24 @@ std::string Contents(const char *path)
     std::ifstream file(Local(path), std::ios::binary);
     assert(file);
     return {std::istreambuf_iterator<char>(file), {}};
+}
+
+// Approximate the host-side contrast of the exact 5-bit channel values.
+// This models sRGB; it does not measure a Nintendo DS LCD.
+double Rgb555Luminance(std::uint16_t color)
+{
+    const auto linear = [](unsigned channel) {
+        const double s = channel / 31.0;
+        return s <= 0.04045 ? s / 12.92 : std::pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * linear(color & 31u) + 0.7152 * linear((color >> 5) & 31u) +
+           0.0722 * linear((color >> 10) & 31u);
+}
+
+double Contrast(std::uint16_t a, std::uint16_t b)
+{
+    const double ratio = (Rgb555Luminance(a) + 0.05) / (Rgb555Luminance(b) + 0.05);
+    return ratio < 1 ? 1 / ratio : ratio;
 }
 
 void CheckPreferences(bool macro, bool quit)
@@ -158,7 +178,7 @@ int main()
     CheckPreferences(false, false);
     GlobalSettings values;
     assert(ReadGlobalSettings(values) == SettingsResult::Ok);
-    assert(values.macroMode == MacroOverride::Inherit && !values.confirmQuit);
+    assert(values.macroMode == MacroOverride::Inherit && !values.confirmQuit && values.theme == Theme::Blue);
     assert(!fs::exists(Local("/_nds")));
     assert(SaveGlobalSettings({MacroOverride::On, true}) == SettingsResult::Ok);
     CheckPreferences(true, true);
@@ -183,6 +203,52 @@ int main()
     assert(Contents(Twilight) == LauncherOn);
     assert(volumeLookups == 1);
     std::puts("PASS version-one round trip, unknown keys, pinned volume and read-only launcher");
+
+    const PanelPalette blue = {0, 3 | (5 << 5) | (9 << 10), 0x7fff,
+                               5 | (12 << 5) | (21 << 10), 17 | (18 << 5) | (19 << 10),
+                               9 | (18 << 5) | (24 << 10), 0x7fff, 22 | (23 << 5) | (26 << 10)};
+    const PanelPalette highContrast = {0, 0, 0x7fff, 24 | (24 << 5) | (24 << 10),
+                                       20 | (20 << 5) | (20 << 10), 0x7fff, 0, 9 | (9 << 5) | (9 << 10)};
+    assert(ActivePanelPalette() == blue);
+    std::set<PanelPalette> palettes;
+    auto theme = Theme::Blue;
+    const struct { const char *id; const char *label; } themes[] = {
+        {"blue", "BLUE"}, {"wine_red", "WINE RED"}, {"dark_brown", "DARK BROWN"},
+        {"yellow", "YELLOW"}, {"green", "GREEN"}, {"high_contrast", "HIGH CONTRAST"},
+    };
+    for (const auto &preset : themes) {
+        assert(std::string_view(ThemeLabel(theme)) == preset.label);
+        assert(SaveGlobalSettings({MacroOverride::Inherit, true, theme}) == SettingsResult::Ok);
+        assert(Contents(Ini).find(std::string("theme=") + preset.id + "\n") != std::string::npos);
+        assert(ReadGlobalSettings(values) == SettingsResult::Ok && values.theme == theme);
+        CheckPreferences(true, true);
+        const auto &palette = ActivePanelPalette();
+        assert(palette[panel::Transparent] == 0 && palette[panel::Ink] != palette[panel::Muted]);
+        const double normal = Contrast(palette[panel::Ink], palette[panel::Background]);
+        const double disabled = Contrast(palette[panel::Muted], palette[panel::Background]);
+        const double selected = Contrast(palette[panel::SelectedInk], palette[panel::Selection]);
+        const double selectedDisabled = Contrast(palette[panel::SelectedMuted], palette[panel::Selection]);
+        assert(normal >= 4.5 && selected >= 4.5);
+        assert(disabled >= 3 && selectedDisabled >= 3 && normal > disabled && selected > selectedDisabled);
+        assert(palettes.insert(palette).second);
+        theme = NextTheme(theme);
+    }
+    assert(theme == Theme::Blue);
+    assert(ActivePanelPalette() == highContrast);
+    const auto launcherWithTheme = std::string(LauncherOn) + "theme=wine_red\n";
+    Put(Twilight, launcherWithTheme);
+    Put(Ini, "[meta]\nformat_version=1\n[global]\nmacro_mode=inherit\n");
+    CheckPreferences(true, false);
+    assert(ActivePanelPalette() == blue && Contents(Twilight) == launcherWithTheme);
+    for (const auto *invalid : {"", "theme=not_a_theme\n", "theme=amber_terminal\n", "theme=green_phosphor\n",
+                                "theme=dark_violet\n", "theme=wine_red\ntheme=yellow\n"}) {
+        Put(Ini, std::string(SharedOff) + invalid);
+        assert(ReadGlobalSettings(values) == SettingsResult::Ok && values.theme == Theme::Blue);
+        CheckPreferences(false, false);
+        assert(ActivePanelPalette() == blue);
+    }
+    Put(Twilight, LauncherOn);
+    std::puts("PASS six themes, RGB555 text contrast, exact High Contrast, retired/invalid fallback and read-only launcher");
 
     const std::string binary = std::string(SharedOff) + std::string("key=\0binary\n", 12);
     for (const auto &bad : {std::string("[meta]\nformat_version=2\n"),
@@ -228,15 +294,26 @@ int main()
     RunSettingsMenu({key::A, key::A, key::B | key::A, key::B}); // Draft canceled, B wins.
     assert(writes == 0 && Contents(Ini) == SharedOff);
     failClose = true;
-    RunSettingsMenu({key::A, key::A, key::A, key::Down, key::A, key::Down, key::A,
+    RunSettingsMenu({key::A, key::A, key::A, key::Down, key::A, key::Down, key::Down, key::A,
                      key::A, key::B, key::B}); // Error, acknowledge, cancel retained draft.
     assert(writes == 1 && Contents(Ini) == SharedOff);
     failClose = false;
     const auto running = LoadPreferences();
-    RunSettingsMenu({key::A, key::A, key::A, key::Down, key::A, key::Down, key::A, key::A, key::B});
+    RunSettingsMenu({key::A, key::A, key::A, key::Down, key::A, key::Down, key::Down, key::A, key::A, key::B});
     assert(writes == 2 && presentations > 8);
     assert(!running.macroMode && !running.confirmQuit);
     CheckPreferences(true, true);
     assert(Contents(Twilight) == LauncherOn);
     std::puts("PASS menu release, unchanged save, cancel, storage error and explicit save");
+
+    RunSettingsMenu({key::A, key::Down, key::Down, key::A, key::B, key::B});
+    assert(writes == 2 && ActivePanelPalette() == blue);
+    assert(ReadGlobalSettings(values) == SettingsResult::Ok && values.theme == Theme::Blue);
+    RunSettingsMenu({key::A, key::Down, key::Down, key::A, key::Down, key::A, key::A, key::B});
+    assert(writes == 3 && ActivePanelPalette() == blue);
+    assert(ReadGlobalSettings(values) == SettingsResult::Ok && values.theme == Theme::WineRed);
+    assert(values.macroMode == MacroOverride::On && values.confirmQuit);
+    CheckPreferences(true, true);
+    assert(ActivePanelPalette() != blue);
+    std::puts("PASS cancel and explicit theme-only save with palette deferred until next launch");
 }

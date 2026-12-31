@@ -111,6 +111,17 @@ def check_settings(bodies, symbols, dtcm_budget):
         "Settings, remove temporary or backup": (*alt_prefix, "unlink", "_unlink_r", "_FAT_unlink_r",
                                                    *DIRECTORY_SCAN, *FAT_NEXT, *SD_WRITE),
     }
+    # The current writer calls a separate value formatter for known keys.
+    # Account for that frame when it is present in the linked candidate.
+    formatters = [symbol for symbol in bodies if "::WriteValues(__sFILE*" in symbol]
+    if formatters:
+        formatter, = formatters
+        assert references(bodies[scan], formatter) and references(bodies[save], formatter)
+        assert references(bodies[formatter], "fputs")
+        alt_paths["Settings, copy known values"] = (*alt_prefix, scan, formatter, *copy)
+        if references(bodies[formatter], "fputc"):
+            alt_paths["Settings, write value terminator"] = (
+                *alt_prefix, scan, formatter, "fputc", "_putc_r", "__swbuf_r", "_fflush_r", *FLUSH, *WRITE, *SD_WRITE)
     margins = []
     for label, budget, paths in (("Settings on DTCM stack", dtcm_budget, dtcm_paths),
                                  ("Settings on main-RAM save stack", stack_size - irq_reserve, alt_paths)):

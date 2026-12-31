@@ -360,11 +360,23 @@ void nativeInputRelease()
 
 void bufferedTiles()
 {
+#ifdef TEST_THEME_ADAPTER
+    const auto defaultPalette = libmacro::ActivePanelPalette();
+    globalSettings = "[meta]\nformat_version=1\n[global]\ntheme=green\n";
+    macrofrontend::LoadPreferences();
+    assert(libmacro::ActivePanelPalette() != defaultPalette);
+    std::fill_n(SPRITE_PALETTE, 256, 0x5ca1);
+#endif
     VRAM_E_CR = VRAM_ENABLE | VRAM_E_MAIN_SPRITE;
     REG_DISPCNT = 1u << 16;
     std::array<std::uint8_t, libmacro::PanelWidth * libmacro::PanelHeight> pixels{};
     {
         macrofrontend::Overlay overlay(false);
+#ifdef TEST_THEME_ADAPTER
+        const auto &colors = libmacro::ActivePanelPalette();
+        assert(std::equal(colors.begin(), colors.end(), SPRITE_PALETTE));
+        assert(SPRITE_PALETTE[colors.size()] == 0x5ca1);
+#endif
         pixels.fill(1);
         macrofrontend::Present(pixels.data());
         assert(REG_DISPCNT & DISPLAY_SPR_ACTIVE);
@@ -377,6 +389,9 @@ void bufferedTiles()
         assert(OAM[2] == macrofrontend::TilesPerPage);
     }
     assert(!(REG_DISPCNT & DISPLAY_SPR_ACTIVE) && VRAM_E[0] == 0 && OAM[2] == 0);
+#ifdef TEST_THEME_ADAPTER
+    assert(std::all_of(SPRITE_PALETTE, SPRITE_PALETTE + 256, [](u16 word) { return word == 0x5ca1; }));
+#endif
 }
 
 namespace native_display {

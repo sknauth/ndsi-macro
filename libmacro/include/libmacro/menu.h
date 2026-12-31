@@ -26,7 +26,7 @@ constexpr int PanelHeight = 128;
 struct MenuUi {
     std::uint32_t (*held)();
     void (*waitFrame)();
-    // Row-major pixels. Index zero is transparent; indices 1–5 form the panel palette.
+    // Row-major 4bpp indices; see panel::Color and ActivePanelPalette().
     void (*present)(const std::uint8_t *pixels);
     // Optional adapter boundary for platforms with a constrained foreground stack.
     SettingsResult (*saveSettings)(GlobalSettings) = SaveGlobalSettings;

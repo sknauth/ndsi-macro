@@ -26,8 +26,11 @@ def main():
         menu_flags = []
         if "X:OPTIONS" in (library / "src/menu.cpp").read_text():
             menu_flags.append("-DTEST_OPTIONS_PAGE")
-        if "Action::GlobalSettings" in (source / "MacroFrontend.cpp").read_text():
+        adapter = (source / "MacroFrontend.cpp").read_text()
+        if "Action::GlobalSettings" in adapter:
             menu_flags.append("-DTEST_GLOBAL_SETTINGS")
+        if "ActivePanelPalette" in adapter:
+            menu_flags.append("-DTEST_THEME_ADAPTER")
         subprocess.run([
             os.environ.get("CXX", "c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
             *menu_flags, "-I", tests, "-I", source, "-I", temp, "-I", library / "include",

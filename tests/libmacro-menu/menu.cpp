@@ -55,6 +55,10 @@ int main()
     assert(Pixel(frames[1], 7, 40) == 3);
     assert(Pixel(frames[2], 7, 52) == 3);
     assert(Pixel(frames[2], 7, 64) == 1);  // Unsupported actions consume no rows.
+#if __has_include(<libmacro/theme.h>)
+    assert(Pixel(frames[0], 12, 30) == panel::SelectedInk);
+    assert(Pixel(frames[1], 13, 42) == panel::SelectedMuted);
+#endif
     std::puts("PASS capability and availability filtering");
 
     frames.clear();
