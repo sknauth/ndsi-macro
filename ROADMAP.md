@@ -102,18 +102,10 @@ The project owner approved the four stages below. Preserve native menus, persist
 - [x] **M3d.2c — Unified Quit, Save State and Load State.** All agreed [Nintendo DSi XL Macro hardware tests](docs/emulators/gameyob-m3d2c.md#hardware-acceptance) passed and the owner approved the [final joint review](docs/emulators/gameyob-m3d2c.md#final-architecture-and-code-review). Intact dual-screen and upper-backlight validation and the redistribution prerequisites remain open.
 - [x] **M3d.2d — Reset and Emulator Menu.** All agreed [Nintendo DSi XL Macro hardware tests](docs/emulators/gameyob-m3d2d.md#hardware-acceptance) passed and the owner approved the [final joint review](docs/emulators/m3d-joint-review.md#joint-approval-and-closure).
 
-## M4 — Consistent in-game experience
-
-M4 remains queued.
+## M4 — Consistent in-game user experience aka UX
 
 - [ ] Standardize menu navigation, hotkeys and common actions.
-- [ ] Evaluate order-independent arbitration for the GameYob Quick Menu hotkey while preserving native button functions, including standalone R. In the current staged chord, L must be held before pressing R, which makes the shortcut harder to use. This UX item does not block M3d.2c.
 - [ ] Refine Quick Menu behavior and shared configuration after M3 integration. Keep Macro Mode and quit confirmation centrally configured.
-- [ ] Evaluate the visual transition from Quick Menu to the smaller quit confirmation dialog. The design decision remains open.
-- [ ] Discuss whether reset confirmation should be configurable.
-- [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
-- [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
-- [ ] Expose native save/load capabilities without introducing a common serialization format; validate operation results and safe transitions.
 - [ ] Account for different system requirements, including virtual keyboards and optional emulator capabilities.
 - [ ] Test usability and regressions in Macro and dual-screen modes.
 
@@ -127,6 +119,12 @@ M4 remains queued.
 - [x] [Shared color themes](docs/emulators/m4b-color-themes.md#hardware-acceptance) completed hardware acceptance. Global Settings offers DSi XL-inspired Wine Red, Dark Brown, Yellow, Green and Blue (default), plus High Contrast. Saved themes apply on next launch.
 
 The [two pre-existing native GameYob display issues](docs/emulators/gameyob-native-display-investigation.md) were reproduced on unmodified `ed65554`. Their correction is deferred outside M4b.
+
+### M4c - UX discussion
+
+- [ ] Discuss whether reset confirmation should be configurable.
+- [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
+- [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
 
 ## M5 — Seamless TWiLight Menu++ integration
 
