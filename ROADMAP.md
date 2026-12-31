@@ -124,7 +124,9 @@ M4 remains queued.
 - [x] The [two-page Quick Menu](docs/emulators/m4a2-quick-menu-navigation.md#hardware-acceptance) passed the owner’s hardware test. Resume, Save State, Load State, Reset and Quit stay on the primary page; X opens Options for Global Settings and Emulator Menu, and B returns.
 
 ### M4b - UI Color themes
-- [ ] Add selectable global color themes, with the current blue palette as the starting default.
+- [x] [Shared color themes](docs/emulators/m4b-color-themes.md#hardware-acceptance) completed hardware acceptance. Global Settings offers DSi XL-inspired Wine Red, Dark Brown, Yellow, Green and Blue (default), plus High Contrast. Saved themes apply on next launch.
+
+The [two pre-existing native GameYob display issues](docs/emulators/gameyob-native-display-investigation.md) were reproduced on unmodified `ed65554`. Their correction is deferred outside M4b.
 
 ## M5 — Seamless TWiLight Menu++ integration
 
