@@ -120,11 +120,23 @@ The project owner approved the four stages below. Preserve native menus, persist
 
 The [two pre-existing native GameYob display issues](docs/emulators/gameyob-native-display-investigation.md) were reproduced on unmodified `ed65554`. Their correction is deferred outside M4b.
 
-### M4c - UX discussion
+### M4c — Dialog and Quit behavior refinement
 
-- [ ] Discuss whether reset confirmation should be configurable.
-- [ ] Evaluate consistent A/B semantics across confirmation and informational dialogs.
-- [ ] Discuss letting the held two-second Quit shortcut bypass confirmation while native and Quick Menu Quit continue to respect global `confirm_quit`. Keep the shared readiness check and native cleanup for all entry points.
+- [x] Ensure consistent A/B semantics across shared menus
+  and dialogs. Use "A OR B: DISMISS" for informational
+  and error dialogs supporting both buttons.
+- [x] Let the held two-second Quit shortcut bypass
+  confirmation while retaining shared readiness checks
+  and native cleanup. Native and Quick Menu Quit
+  continue to respect the global confirm_quit setting.
+
+Design decisions:
+- Reset confirmation remains mandatory in Quick Menu.
+- Existing dialog dimensions are retained.
+- Comprehensive hotkey redesign is deferred to a
+  dedicated milestone.
+
+[M4c r2](docs/emulators/m4c-dialog-and-quit.md#hardware-acceptance) is complete after the owner reported that all hardware tests passed on GimliDS, StellaDS and GameYob. Save State and Load State run immediately and then show a dismissible result; the explanatory Global Settings text was removed.
 
 ## M5 — Seamless TWiLight Menu++ integration
 
