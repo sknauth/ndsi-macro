@@ -2,6 +2,8 @@
 
 M3d.2a is complete for Nintendo DSi XL Macro. The project owner approved the final joint review and accepted [GameYob `ed655549c316af20cd2839eea64cee59534c54d5`](#v05-hotfix-r65-candidate) as the integration baseline. The unmodified source builds reproducibly with the pinned devkitARM r65 toolchain, and all agreed GB and GBC hardware checks passed, including SRAM persistence with and without autosave. Intact dual-screen validation and the redistribution prerequisites remain open.
 
+A later [hardware comparison](gameyob-native-display-investigation.md#hardware-comparison-and-disposition) reproduced scrambled text on first native menu invocation and an occasional graphical line at ROM startup on unmodified `ed65554`. Both are pre-existing native display issues. Their correction is deferred; the report documents the console initialization finding separately from the unlocalized startup-line cause.
+
 ## Historical `45599fb` candidate
 
 The audited [GameYob revision `45599fbb2f08b2f8042e7f9f47578ef078f2e889`](https://github.com/Stewmath/GameYob/tree/45599fbb2f08b2f8042e7f9f47578ef078f2e889), titled `CAMERA: Fixed settings menu`, built byte for byte in two independent clean checkouts. It failed native Quit and ROM replacement on the owner's Nintendo DSi XL Macro. The artifact and [diagnostic findings](gameyob-m3d2a-regressions.md) remain available. Native fixes and further fault diagnostics are deferred. The fork's upstream-only default branch keeps its existing policy. The working TWiLight Menu++ binary remains a hardware comparison reference with unresolved exact build provenance.
